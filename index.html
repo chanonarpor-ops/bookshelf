@@ -301,14 +301,15 @@ body:has(#reader.on:not(.hide-ui):not(.noting)) .toast{bottom:calc(var(--gbh,0px
 .hide-ui header,.hide-ui .arr,.hide-ui #pdrops,.hide-ui #zpill,.hide-ui #gobar{opacity:0;pointer-events:none}
 .hide-ui #gobar{transform:translateY(100%)}
 .hide-ui header{transform:translateY(-100%)}
-/* brightness: a black layer over the whole reader (a web page cannot set the phone's own backlight); a swipe up/down on the page changes it while the buttons are showing */
+/* brightness: a black layer over the whole reader (a web page cannot set the phone's own backlight); a swipe right/left on the page changes it while the buttons are showing */
 #dimv{position:absolute;inset:0;z-index:30;background:#000;opacity:0;pointer-events:none}
 #brt{position:absolute;left:50%;top:calc(var(--hh,100px) + 12px);transform:translateX(-50%);z-index:31;display:flex;align-items:center;gap:9px;padding:7px 14px;border-radius:999px;background:rgba(0,0,0,.78);color:#fff;font:600 14px/1 'Sarabun',sans-serif;box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.28);pointer-events:none;opacity:0;transition:opacity .2s}
 #brt.on{opacity:1}
+#reader.hide-ui #brt{opacity:0}      /* (hiding the buttons takes the level pill with it, at once) */
 #brt .brb{width:96px;height:7px;border-radius:4px;background:rgba(255,255,255,.28);overflow:hidden}
 #brt .brb i{display:block;height:100%;width:100%;background:var(--gold)}
 #brt b{min-width:38px;text-align:right;font-weight:700}
-#reader:not(.hide-ui):not(.noting) #pages:not(.zm){touch-action:none}      /* the swipe is ours while the buttons show; zoomed in, the page pans as usual */
+#reader:not(.hide-ui):not(.noting) #pages:not(.zm){touch-action:pan-y}      /* sideways swipes are ours while the buttons show (up/down still scrolls the book); zoomed in, the page pans as usual */
 #hdp{position:absolute;left:50%;bottom:calc(var(--gbh,0px) + 14px);transform:translateX(-50%);z-index:4;background:rgba(0,0,0,.75);color:#fff;padding:8px 16px;border-radius:14px;font-size:14px;min-width:200px;text-align:center}
 .hdb{height:5px;background:rgba(255,255,255,.25);border-radius:3px;margin-top:6px;overflow:hidden}
 .hdb i{display:block;height:100%;width:0;background:var(--gold);transition:width .2s}
@@ -851,13 +852,6 @@ nav.sorting .tab:not(.lift){transition:transform .15s}
 .sed .chip[data-sec]:disabled{opacity:.45}
 #sedSoloNote{margin:6px 0 0}
 </style>
-<link rel="manifest" href="manifest.webmanifest">
-<meta name="theme-color" content="#f4e7c9">
-<link rel="icon" type="image/png" href="icon-192.png">
-<link rel="apple-touch-icon" href="icon-192.png">
-<meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="ตู้หนังสือ">
 </head>
 <body>
 <div class="room">
@@ -2461,8 +2455,9 @@ function openEditor(b){
 function paintArrows(){const l=R.book?listFor(R.book):[],i=l.indexOf(R.book);$('#rprev').hidden=i<1;$('#rnext').hidden=i<0||i>=l.length-1}
 function stepBook(d){if(!R.book)return;const l=listFor(R.book),n=l[l.indexOf(R.book)+d];if(n)nav('r-'+n.id,'replace')}
 /* the reader's own buttons and the app's top bar go away together: hiding the UI asks for full screen, showing it leaves full screen */
-function showUI(){if(NT.on)return;const rd=$('#reader');rd.classList.remove('hide-ui');clearTimeout(R.uiT);fs(false);R.uiT=setTimeout(()=>{if(!rd.classList.contains('on')||rd.classList.contains('closing'))return;if($('#gobar').contains(document.activeElement)){showUI();return}rd.classList.add('hide-ui')},5000)}
-function hideUI(){if(NT.on)return;clearTimeout(R.uiT);$('#reader').classList.add('hide-ui')}
+function showUI(ms){ms=typeof ms==='number'?ms:5000;      // (used as an event listener too: then the first argument is the event, not a time)
+  if(NT.on)return;const rd=$('#reader');rd.classList.remove('hide-ui');clearTimeout(R.uiT);fs(false);R.uiT=setTimeout(()=>{if(!rd.classList.contains('on')||rd.classList.contains('closing'))return;if($('#gobar').contains(document.activeElement)){showUI();return}rd.classList.add('hide-ui')},ms)}
+function hideUI(){if(NT.on)return;clearTimeout(R.uiT);$('#reader').classList.add('hide-ui');$('#brt').classList.remove('on')}
 function uiHint(){      // the first time the buttons are hidden: say how to get them back
   let seen=false;try{seen=localStorage.getItem('shelf-fs-hint')==='1';localStorage.setItem('shelf-fs-hint','1')}catch(e){}
   if(!seen)toast('แตะที่หน้าหนังสือเพื่อเรียกปุ่มกลับมา 👆',[],3200);
@@ -4751,7 +4746,7 @@ $('#reye').onclick=()=>{
   toast(eyeLv?'ถนอมสายตา ระดับ '+eyeLv+' จาก 4 ('+EYE_NAMES[eyeLv]+') 🌙':'ปิดโหมดถนอมสายตา',[],1800);
 };
 $('#rfav').onclick=()=>{if(R.book)setFav(R.book,!R.book.fav)};
-$('#pages').addEventListener('click',()=>{if(Date.now()-(R.pzT||0)<450)return;if($('#reader').classList.contains('hide-ui'))showUI();else{hideUI();uiHint()}});   // (a pinch must not count as a tap)
+$('#pages').addEventListener('click',()=>{if(BR.hit){BR.hit=false;return}if(Date.now()-(R.pzT||0)<450)return;if($('#reader').classList.contains('hide-ui'))showUI();else{hideUI();uiHint()}});   // (a pinch, or the click a brightness swipe may leave behind, must not count as a tap; a real tap right after a swipe works at once)
 /* ---- pinch zoom: only the pages grow; the header, buttons, arrows and drops stay exactly where they are ---- */
 const ZMAX=4,pz={on:false,pan:null,raf:0};
 const pgSize=d=>{const w=R.W*R.Z;d.style.width=w+'px';d.style.height=w*(d._hr||1.4142)+'px'};
@@ -4820,36 +4815,38 @@ function pzEnd(){
   $('#zpill').onclick=()=>{const r=box.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2;zoomAt(1,cx,cy,anchorAt(cx,cy));zoomCommit()};
 }
    // (full screen must be asked for inside the tap itself)
-/* ---- brightness: swipe up = brighter, swipe down = dimmer, anywhere on the page while the buttons show (the buttons themselves keep their own taps) ---- */
-const BR={v:1,id:null,x:0,y:0,y0:0,v0:1,act:false,hT:0};
+/* ---- brightness: swipe right = brighter, swipe left = dimmer, anywhere on the page while the buttons show (the buttons themselves keep their own taps; up/down still scrolls the book) ---- */
+const BR={v:1,id:null,x:0,y:0,x0:0,v0:1,act:false,hit:false,hT:0};      // hit: this touch changed the brightness (so the click / the swipe-back that may follow is not a tap or a "go back")
 try{const sv=parseFloat(localStorage.getItem('shelf-bright'));if(sv>=.1&&sv<=1)BR.v=sv}catch(e){}
 function brPaint(){const p=Math.round(BR.v*100);$('#dimv').style.opacity=String(+(1-BR.v).toFixed(3));$('#brtI').style.width=p+'%';$('#brtN').textContent=p+'%';$('#brt').setAttribute('aria-label','ความสว่าง '+p+' เปอร์เซ็นต์')}
 brPaint();
 {
   const box=$('#pages');
   const brOk=()=>{const rd=$('#reader');return rd.classList.contains('on')&&!rd.classList.contains('hide-ui')&&!rd.classList.contains('closing')&&!NT.on&&R.Z<=1.005&&!pz.on&&!pz.pan&&!document.querySelector('.ov')};
-  const brHint=()=>{let seen=false;try{seen=localStorage.getItem('shelf-br-hint')==='1';localStorage.setItem('shelf-br-hint','1')}catch(e){}if(!seen)toast('ตอนเห็นปุ่ม ปัดขึ้น/ลง = ปรับแสง 🔆 แตะหน้าเพื่อซ่อนปุ่มแล้วเลื่อนอ่านได้ตามปกติ',[],4200)};
+  const brHint=()=>{let seen=false;try{seen=localStorage.getItem('shelf-br-hint2')==='1';localStorage.setItem('shelf-br-hint2','1')}catch(e){}if(!seen)toast('ตอนเห็นปุ่ม ปัดขวา = สว่างขึ้น · ปัดซ้าย = มืดลง 🔆 แตะหน้าเพื่อซ่อนปุ่ม',[],3600)};
   const brEnd=()=>{
-    if(BR.act){R.pzT=Date.now();try{localStorage.setItem('shelf-bright',String(BR.v))}catch(e){}clearTimeout(BR.hT);BR.hT=setTimeout(()=>$('#brt').classList.remove('on'),1100);showUI()}
+    if(BR.act){try{localStorage.setItem('shelf-bright',String(BR.v))}catch(e){}clearTimeout(BR.hT);BR.hT=setTimeout(()=>$('#brt').classList.remove('on'),900);showUI(1800)}      // (the buttons go away soon after the last swipe; a tap hides them at once)
     BR.id=null;BR.act=false;
   };
   box.addEventListener('pointerdown',e=>{
+    BR.hit=false;
     if(e.pointerType==='mouse')return;
-    if(BR.id!==null&&e.pointerId!==BR.id){brEnd();return}      // a second finger: that is a pinch, not ours
-    if(!e.isPrimary||!brOk())return;
-    BR.id=e.pointerId;BR.x=e.clientX;BR.y=e.clientY;BR.act=false;
+    if(!e.isPrimary){if(BR.id!==null)brEnd();return}      // a second finger: that is a pinch, not ours
+    BR.id=null;BR.act=false;
+    if(!brOk())return;
+    BR.id=e.pointerId;BR.x=e.clientX;BR.y=e.clientY;
   });
   box.addEventListener('pointermove',e=>{
     if(e.pointerId!==BR.id)return;
     const dx=e.clientX-BR.x,dy=e.clientY-BR.y;
     if(!BR.act){
-      if(Math.abs(dx)>28&&Math.abs(dx)>Math.abs(dy)){BR.id=null;return}      // sideways: not ours
-      if(Math.abs(dy)<12||Math.abs(dy)<Math.abs(dx)*1.3)return;
+      if(Math.abs(dy)>28&&Math.abs(dy)>Math.abs(dx)){BR.id=null;return}      // up/down: the page scrolls, not ours
+      if(Math.abs(dx)<12||Math.abs(dx)<Math.abs(dy)*1.3)return;
       if(!brOk()){BR.id=null;return}
-      BR.act=true;BR.y0=e.clientY;BR.v0=BR.v;clearTimeout(R.uiT);clearTimeout(BR.hT);$('#brt').classList.add('on');brHint();
+      BR.act=true;BR.hit=true;BR.x0=e.clientX;BR.v0=BR.v;clearTimeout(R.uiT);clearTimeout(BR.hT);$('#brt').classList.add('on');brHint();
       try{box.setPointerCapture(e.pointerId)}catch(err){}
     }
-    BR.v=Math.min(1,Math.max(.1,BR.v0-(e.clientY-BR.y0)/Math.max(300,box.clientHeight*.7)));brPaint();
+    BR.v=Math.min(1,Math.max(.1,BR.v0+(e.clientX-BR.x0)/Math.max(240,box.clientWidth*.8)));brPaint();
     if(e.cancelable)e.preventDefault();
   });
   box.addEventListener('pointerup',e=>{if(e.pointerId===BR.id)brEnd()});
@@ -4868,12 +4865,13 @@ addEventListener('drop',e=>{e.preventDefault();const fl=e.dataTransfer?[...e.dat
 let sw=null;
 addEventListener('touchstart',e=>{
   if(e.touches.length!==1||(e.target.closest&&e.target.closest('#gobar'))){sw=null;return}
+  BR.hit=false;
   const t=e.touches[0],row=e.target.closest&&e.target.closest('.row,.tier');
   sw={x:t.clientX,y:t.clientY,t:Date.now(),sl:row?row.scrollLeft:0};
 },{passive:true});
 addEventListener('touchend',e=>{
   if(!sw)return;const t=e.changedTouches[0],dx=t.clientX-sw.x,dy=Math.abs(t.clientY-sw.y),s=sw;sw=null;
-  if(dx<90||dx<dy*2.5||Date.now()-s.t>800||NT.on||R.Z>1.02||$('.ov')||$('#pinsheet')||(window.visualViewport&&visualViewport.scale>1.05))return;
+  if(BR.hit||dx<90||dx<dy*2.5||Date.now()-s.t>800||NT.on||R.Z>1.02||$('.ov')||$('#pinsheet')||(window.visualViewport&&visualViewport.scale>1.05))return;
   if(S.reading)closeBook();
   else if(S.view!=='all'&&s.sl<=0)go('all');
 },{passive:true});
@@ -5589,10 +5587,6 @@ ntBuild();$('#rnote').onclick=ntEnter;
 paintSnd();paintMus();paintRoom();render();decInit();
 load().then(()=>{render();apply()});
 })();
-</script>
-<script>
-/* installable app: the service worker keeps the page (and the PDF libraries) so it opens like an app */
-if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol)){addEventListener('load',()=>{navigator.serviceWorker.register('sw.js').catch(()=>{})})}
 </script>
 </body>
 </html>
