@@ -298,7 +298,9 @@ body:has(#reader.on:not(.hide-ui):not(.noting)) .toast{bottom:calc(var(--gbh,0px
 #rhd.on.u{background:linear-gradient(135deg,#ffe08a,#ff9f2e);box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.55)}
 .arr{position:absolute;top:50%;transform:translateY(-50%);z-index:3;width:42px;height:64px;border:0;border-radius:14px;background:rgba(0,0,0,.28);color:rgba(255,255,255,.7);font-size:34px;line-height:1;padding:0 0 4px;transition:opacity .25s}
 .arr.l{left:4px}.arr.r{right:4px}
-.hide-ui header,.hide-ui .arr,.hide-ui #pdrops,.hide-ui #zpill,.hide-ui #gobar{opacity:0;pointer-events:none}
+#rfull{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:3;pointer-events:none;width:64px;height:64px;padding:0;border:0;border-radius:50%;background:rgba(0,0,0,.34);color:rgba(255,255,255,.82);display:flex;align-items:center;justify-content:center;transition:opacity .25s,background .15s;-webkit-tap-highlight-color:transparent}
+#rfull svg{width:34px;height:34px;display:block}
+.hide-ui header,.hide-ui .arr,.hide-ui #pdrops,.hide-ui #zpill,.hide-ui #gobar,.hide-ui #rfull{opacity:0;pointer-events:none}
 .hide-ui #gobar{transform:translateY(100%)}
 .hide-ui header{transform:translateY(-100%)}
 #hdp{position:absolute;left:50%;bottom:calc(var(--gbh,0px) + 14px);transform:translateX(-50%);z-index:4;background:rgba(0,0,0,.75);color:#fff;padding:8px 16px;border-radius:14px;font-size:14px;min-width:200px;text-align:center}
@@ -728,7 +730,7 @@ nav.sorting .tab:not(.lift){transition:transform .15s}
 .pg .an.hl{mix-blend-mode:multiply}
 .pg .an.live{z-index:2}
 #reader.noting-hide .pg .an:not(.live){visibility:hidden}
-#reader.noting header,#reader.noting .arr,#reader.noting #pdrops,#reader.noting #hdp,#reader.noting #gobar{display:none!important}
+#reader.noting header,#reader.noting .arr,#reader.noting #pdrops,#reader.noting #hdp,#reader.noting #gobar,#reader.noting #rfull{display:none!important}
 #reader.noting #pages{padding-bottom:calc(190px + env(safe-area-inset-bottom,0px));-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 #pages.ntd{touch-action:none}
 #nbar,#ndock{display:none;position:absolute;left:0;right:0;z-index:8;background:rgba(26,30,29,.97);color:#f1f1ee;font-family:'Sarabun',system-ui,sans-serif}
@@ -924,6 +926,7 @@ nav.sorting .tab:not(.lift){transition:transform .15s}
   <div id="pdrops" role="group" aria-label="หมุดของเล่มนี้ (กดเพื่อไปหน้านั้น)" hidden></div>
   <div id="hdp" hidden><span id="hdt"></span><div class="hdb"><i id="hdbar"></i></div></div>
   <button type="button" id="zpill" hidden aria-label="ซูมอยู่ แตะเพื่อกลับเป็น 100%"></button>
+  <button type="button" id="rfull" aria-label="เต็มจอ: ซ่อนปุ่มและแถบต่างๆ (แตะที่หน้าหนังสือเพื่อเรียกกลับ)" title="เต็มจอ"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="square" stroke-linejoin="miter"><path d="M10 10 4 4M4 9V4h5"/><path d="M14 10l6-6M15 4h5v5"/><path d="M10 14l-6 6M4 15v5h5"/><path d="M14 14l6 6M20 15v5h-5"/></svg></button>
   <button class="arr l" id="rprev" aria-label="เล่มก่อนหน้า" hidden>‹</button><button class="arr r" id="rnext" aria-label="เล่มถัดไป" hidden>›</button>
 </div>
 
@@ -2388,13 +2391,12 @@ function zoomEl(c){
 }
 function renderStage(dir){
   lrMap=null;
-  const st=$('#stage'),oldRow=$('.row',st),sl=oldRow&&!dir?oldRow.scrollLeft:0,tl=dir||tlSkip?[]:[...st.querySelectorAll('.tier')].map(t=>t.scrollLeft);
+  const st=$('#stage'),rl=dir?[]:[...st.querySelectorAll('.row')].map(r=>r.scrollLeft),tl=dir||tlSkip?[]:[...st.querySelectorAll('.tier')].map(t=>t.scrollLeft);
   const c=catOf(S.view),node=S.locked?lockedEl():S.view==='find'?findEl():S.view==='vault'?vaultEl():S.view==='trash'?trashEl():c?zoomEl(c):overviewEl();
   tonePaint(node);tlSkip=false;
   if(dir)node.classList.add(dir==='in'?'zin':'zout');
   st.replaceChildren(node);
-  const row=$('.row',node);
-  if(row&&sl)row.scrollLeft=sl;
+  if(rl.some(Boolean))node.querySelectorAll('.row').forEach((r,i)=>{if(rl[i])r.scrollLeft=rl[i]});       // (every row keeps its sideways scroll, not only the first one)
   if(tl.some(Boolean))node.querySelectorAll('.tier').forEach((t,i)=>{if(tl[i])t.scrollLeft=tl[i]});
   if(dir==='in'&&!reduce)node.querySelectorAll('.row .book').forEach((e,i)=>{e.style.animation='drop .4s '+Math.min(i*35,500)+'ms both'});
 }
@@ -2429,11 +2431,11 @@ function openEditor(b){
     const paint=()=>{hidBtn.classList.toggle('on',!!b.hid);hidBtn.setAttribute('aria-pressed',String(!!b.hid));hidBtn.textContent=b.hid?'ซ่อนอยู่ 🔒 (แตะเพื่อแสดง)':'ซ่อนเล่มนี้ 🔒'};
     if(b.hid){delete b.hid;sfx('unlock');paint()}else{const run=()=>{b.hid=true;sfx('lock');paint()};vlock?run():vkSetPin('new',run)}}},b.hid?'ซ่อนอยู่ 🔒 (แตะเพื่อแสดง)':'ซ่อนเล่มนี้ 🔒');
   const reset=()=>{delete b.color;delete b.ink;delete b.style;ov.remove();openEditor(b)};
-  const readNow=()=>b.done?'อ่านจบแล้ว ✅':isReading(b)?'อ่านถึงหน้า '+b.pg+' จาก '+b.pages+' 📖':'ยังไม่ได้เริ่มอ่าน';
+  const readNow=()=>b.done?'อ่านจบแล้ว ✅':isRd(b)?'อ่านถึงหน้า '+readPg(b)+' จาก '+b.pages+' 📖':'ยังไม่ได้เริ่มอ่าน';
   const rdNote=h('div',{class:'note',id:'edRead'},readNow());
   const paintRead=()=>{rdNote.textContent=readNow();doneBtn.classList.toggle('on',!!b.done);doneBtn.setAttribute('aria-pressed',String(!!b.done))};
   const doneBtn=h('button',{type:'button',class:'chip'+(b.done?' on':''),id:'edDone','aria-pressed':String(!!b.done),onclick:()=>{if(b.done)delete b.done;else{b.done=true;b.rt=Date.now()}sfx('tick');paintRead()}},'อ่านจบแล้ว ✅');
-  const clrBtn=h('button',{type:'button',class:'chip',id:'edClr',onclick:()=>{delete b.pg;delete b.done;delete b.rt;delete b.ot;sfx('uncheck');paintRead()}},'ล้างความคืบหน้า ↺');
+  const clrBtn=h('button',{type:'button',class:'chip',id:'edClr',onclick:()=>{delete b.pg;delete b.hp;delete b.hrt;delete b.done;delete b.rt;delete b.ot;sfx('uncheck');paintRead()}},'ล้างความคืบหน้า ↺');
   ov.append(h('div',{class:'dlg',role:'dialog','aria-label':'แก้ไขหนังสือ'},
     h('h3',{},'แก้ไขหนังสือ ✏️'),prev,
     h('div',{class:'fld'},h('span',{},'ความหนาของสันขึ้นกับจำนวนหน้า ('+b.pages+' หน้า) และความสูงเท่ากันทั้งหมวด 📏')),
@@ -2452,8 +2454,16 @@ function openEditor(b){
 function paintArrows(){const l=R.book?listFor(R.book):[],i=l.indexOf(R.book);$('#rprev').hidden=i<1;$('#rnext').hidden=i<0||i>=l.length-1}
 function stepBook(d){if(!R.book)return;const l=listFor(R.book),n=l[l.indexOf(R.book)+d];if(n)nav('r-'+n.id,'replace')}
 /* the reader's own buttons and the app's top bar go away together: hiding the UI asks for full screen, showing it leaves full screen */
-function showUI(){if(NT.on)return;const rd=$('#reader');rd.classList.remove('hide-ui');clearTimeout(R.uiT);fs(false);R.uiT=setTimeout(()=>{if(!rd.classList.contains('on')||rd.classList.contains('closing'))return;if($('#gobar').contains(document.activeElement)){showUI();return}rd.classList.add('hide-ui');fs(true)},5000)}
+function showUI(){if(NT.on)return;const rd=$('#reader');rd.classList.remove('hide-ui');clearTimeout(R.uiT);fs(false);R.uiT=setTimeout(()=>{if(!rd.classList.contains('on')||rd.classList.contains('closing'))return;if($('#gobar').contains(document.activeElement)){showUI();return}rd.classList.add('hide-ui')},5000)}
 function hideUI(){if(NT.on)return;clearTimeout(R.uiT);$('#reader').classList.add('hide-ui')}
+/* the full-screen button: hides the reader's own buttons and bars (no browser full screen, so no browser notice); a tap on the page brings them back */
+function fullBtn(){
+  if(NT.on)return;hideUI();sfx('tick');uiHint();
+}
+function uiHint(){      // the first time the buttons are hidden: say how to get them back
+  let seen=false;try{seen=localStorage.getItem('shelf-fs-hint')==='1';localStorage.setItem('shelf-fs-hint','1')}catch(e){}
+  if(!seen)toast('แตะที่หน้าหนังสือเพื่อเรียกปุ่มกลับมา 👆',[],3200);
+}
 document.addEventListener('fullscreenchange',()=>{const e=document.fullscreenElement;if(e&&e.id==='reader'&&!e.classList.contains('on'))fs(false)});   // safety net: never stay full-screen on a closed book
 let fsTold=false;
 function fsTell(){      // the host app may refuse full screen for embedded pages: say so once, instead of silently doing nothing
@@ -2493,9 +2503,12 @@ function updPage(){
 /* where you stopped: b.pg = page, b.rt = when, b.done = reached the last page (or marked by hand) */
 function noteRead(p){
   const b=R.book,n=R.doc&&R.doc.numPages;if(!b||!n)return;
-  if(isHid(b))return;                 // a hidden book (or one on a hidden shelf) can be read as usual, but leaves no trace in "กำลังอ่าน" / where you stopped
-  const fin=n>=2&&p>=n;
-  if((b.pg||1)===p&&(!fin||b.done))return;
+  if(isHid(b)){                       // a hidden book (or one on a hidden shelf): remembers its page (hp) so you can read on, but is never counted as "กำลังอ่าน" (no pg / rt / done)
+    if(b.hp===p)return;b.hp=p;b.hrt=Date.now();R.moved=true;clearTimeout(R.svT);R.svT=setTimeout(()=>flushRead(b),700);return;
+  }
+  const fin=n>=2&&p>=n,again=!!b.done&&!fin&&p>=2;       // (again: a book marked as finished is being read a second time)
+  if(!again&&(b.pg||1)===p&&(!fin||b.done))return;
+  if(again)delete b.done;
   b.pg=p;b.rt=Date.now();if(fin)b.done=true;R.moved=true;
   clearTimeout(R.svT);R.svT=setTimeout(()=>flushRead(b),700);
 }
@@ -2607,7 +2620,8 @@ async function openReader(b){
     R.io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting&&!pz.on){R.io.unobserve(e.target);drawQ(e.target,tok)}}),{root:box,rootMargin:'900px 0px'});      // (not while the fingers are still zooming: the pages are redrawn once, when they let go)
     for(let i=1;i<=doc.numPages;i++){const d=h('div',{class:'pg'});d.dataset.i=i;d._hr=ratio;pgSize(d);box.append(d);R.io.observe(d)}
     pinPaint();gbInit();$('#rnote').hidden=false;ntBadge();
-    const want=b.done?1:Math.max(1,Math.min(b.pg||1,doc.numPages));        // a finished book starts from the first page again
+    const hd=isHid(b),at=(hd?(b.hp||b.pg):(b.pg||b.hp))||1;
+    const want=(hd?(doc.numPages>=2&&at>=doc.numPages):b.done)?1:Math.max(1,Math.min(at,doc.numPages));        // a finished book starts from the first page again
     if(want>1){const el=box.children[want-1];if(el)box.scrollTop=pageY(el)}
     updPage();R.rest=true;
     if(want>1)toast('อ่านต่อจากหน้า '+want+' 📖',[['เริ่มหน้าแรก ⏮️',()=>{box.scrollTop=0;updPage()}]],5000);
@@ -2687,8 +2701,10 @@ const visibleBooks=()=>S.books.filter(b=>!isHid(b));
 const favCount=()=>visibleBooks().filter(b=>b.fav).length,favShelves=()=>visCats().filter(c=>c.fav),favTotal=()=>favCount()+favShelves().length;
 const isReading=b=>!b.done&&(b.pg||0)>1;
 const readCount=()=>visibleBooks().filter(isReading).length;
-const readTxt=b=>b.done?'อ่านจบแล้ว ✅ · '+b.pages+' หน้า':isReading(b)?'อ่านถึงหน้า '+b.pg+' / '+b.pages+' 📖':b.pages+' หน้า 📄';
-const readBar=b=>b.done?h('span',{class:'prog done','aria-hidden':'true'}):isReading(b)?h('span',{class:'prog','aria-hidden':'true'},h('i',{style:'width:'+Math.min(100,Math.round(b.pg/Math.max(1,b.pages)*100))+'%'})):null;
+const readPg=b=>(isHid(b)?b.hp:b.pg)||0;                  // (a hidden book shows its own page here, inside the hidden shelf; it is still never in the reading list)
+const isRd=b=>!b.done&&readPg(b)>1;
+const readTxt=b=>b.done?'อ่านจบแล้ว ✅ · '+b.pages+' หน้า':isRd(b)?'อ่านถึงหน้า '+readPg(b)+' / '+b.pages+' 📖':b.pages+' หน้า 📄';
+const readBar=b=>b.done?h('span',{class:'prog done','aria-hidden':'true'}):isRd(b)?h('span',{class:'prog','aria-hidden':'true'},h('i',{style:'width:'+Math.min(100,Math.round(readPg(b)/Math.max(1,b.pages)*100))+'%'})):null;
 const listFor=b=>isHid(b)?S.books.filter(isHid):inCat(b.cat);
 function setFav(b,on){if(on)b.fav=true;else delete b.fav;dbSave(b);sfx(on?'star':'uncheck');render();paintFav()}
 function paintFav(){const b=R.book,on=!!(b&&b.fav),e=$('#rfav');e.classList.toggle('on',on);e.setAttribute('aria-pressed',String(on));e.textContent=on?'⭐':'☆';e.setAttribute('aria-label',on?'เอาออกจากที่ชอบ':'ใส่ดาว เก็บเป็นที่ชอบ');e.title=on?'เอาออกจากที่ชอบ':'ที่ชอบ ⭐'}
@@ -3088,6 +3104,7 @@ function vaultEl(){
         h('div',{class:'tier',style:'--h:'+ht+'px'},bs.length?bs.map(b=>vSpine(b,ht)):h('span',{class:'none'},'ชั้นนี้ยังไม่มีหนังสือ')),
         h('div',{class:'plank'})));
   };
+  const rdH=S.books.filter(b=>isHid(b)&&isRd(b)).sort((a,c)=>(c.hrt||0)-(a.hrt||0)).slice(0,12);       // what you are reading among the hidden books, latest first (only ever listed here)
   return h('div',{},
     h('div',{class:'head'},h('h2',{},'หนังสือซ่อน 🔒'),h('span',{class:'sp'}),
       delModeBtn(loose.length),
@@ -3095,6 +3112,8 @@ function vaultEl(){
       h('button',{class:'btn alt',id:'vCode',onclick:()=>askPin(async()=>{const L2={...vlock},code=await newRecovery(L2);showCode(VK,code,()=>{vlock=L2;saveVlock();toast('ได้รหัสกู้คืนใหม่แล้ว รหัสเก่าใช้ไม่ได้อีก ✅',[],4000)})},'ใส่ PIN เพื่อสร้างรหัสกู้คืนใหม่ (รหัสเก่าจะใช้ไม่ได้)',true)},'รหัสกู้คืนใหม่ 🧾'),
       h('button',{class:'btn',id:'vLock',onclick:lockVault},'ล็อกแล้วกลับ 🔒'),
       h('p',{},loose.length||hs.length||bin.length?'ของที่ซ่อนจะไม่โผล่ที่ชั้น การค้นหา รายการโปรด กำลังอ่าน หรือถังขยะ เห็นได้เฉพาะตรงนี้หลังใส่ PIN แตะ 🔑 ที่ปกเพื่อเอาเล่มนั้นกลับไปไว้ที่ชั้น (หรือเลือกหลายเล่มแล้วกด "ปลดล็อค" ที่แถบล่าง) ส่วนชั้นที่ซ่อนทั้งชั้นปลดล็อคทีละชั้นที่ตู้ด้านล่าง':'ยังไม่มีของที่ซ่อน 🫥 กด "ซ่อนชั้นนี้" ที่หน้าชั้น หรือกด "แก้ไข" ที่ปกหนังสือแล้วเลือก "ซ่อนเล่มนี้" หรือเลือกหลายเล่มแล้วกด "ซ่อน 🔒" ที่แถบด้านล่าง')),
+    rdH.length?h('section',{class:'vread',id:'vRead'},h('div',{class:'vsh'},h('h3',{},'📖 กำลังอ่าน (ซ่อน)'),h('small',{},rdH.length+' เล่ม · เห็นเฉพาะตรงนี้')),
+      h('div',{class:'case'},h('div',{class:'row vrow'},rdH.map(b=>bookEl(b,{vault:true}))),h('div',{class:'plank'}))):null,
     loose.length||!hs.length?h('section',{class:'vloose'},hs.length?h('div',{class:'vsh'},h('h3',{},'📕 เล่มที่ซ่อนทีละเล่ม'),h('small',{},loose.length+' เล่ม')):null,
       h('div',{class:'case'},h('div',{class:'row vrow'},loose.map(b=>bookEl(b,{vault:true}))),h('div',{class:'plank'}))):null,
     hs.length?h('section',{class:'vcabs'},h('div',{class:'vsh'},h('h3',{},'🗄️ ชั้นที่ซ่อนทั้งชั้น'),h('small',{},hs.length+' ชั้น')),
@@ -4582,7 +4601,7 @@ $('#hideSel').onclick=()=>{const l=S.sel.map(bookOf).filter(Boolean);if(l.length
 $('#unhideSel').onclick=()=>{const l=S.sel.map(bookOf).filter(b=>b&&b.hid);if(l.length)unhideBooks(l)};
 $('#cabSel').onclick=()=>{const l=S.sel.map(bookOf).filter(Boolean);if(l.length)moveCabDialog(l)};
 $('#shSel').onclick=()=>{const l=S.sel.map(bookOf).filter(Boolean);if(l.length)moveShelfDialog(l)};
-document.addEventListener('visibilitychange',()=>{if(document.hidden&&S.vaultOpen){S.vaultOpen=false;dropHidSel();if(S.view==='vault'||(S.reading&&isHid(bookOf(S.reading)||{})))go('all')}});
+/* (the hidden shelf used to lock itself and close the book the moment the page was hidden: screen folded, another app in front. Now it stays as it is; it is locked again when the app is left for good — the state lives only in memory, so a closed or reloaded app starts locked) */
 $('#rclose').onclick=closeBook;
 $('#rprev').onclick=()=>stepBook(-1);$('#rnext').onclick=()=>stepBook(1);
 function hdPaint(){
@@ -4725,7 +4744,8 @@ $('#reye').onclick=()=>{
   toast(eyeLv?'ถนอมสายตา ระดับ '+eyeLv+' จาก 4 ('+EYE_NAMES[eyeLv]+') 🌙':'ปิดโหมดถนอมสายตา',[],1800);
 };
 $('#rfav').onclick=()=>{if(R.book)setFav(R.book,!R.book.fav)};
-$('#pages').addEventListener('click',()=>{if(Date.now()-(R.pzT||0)<450)return;if($('#reader').classList.contains('hide-ui'))showUI();else{hideUI();fs(true,true)}});   // (a pinch must not count as a tap)
+$('#rfull').onclick=fullBtn;
+$('#pages').addEventListener('click',()=>{if(Date.now()-(R.pzT||0)<450)return;if($('#reader').classList.contains('hide-ui'))showUI();else{hideUI();uiHint()}});   // (a pinch must not count as a tap)
 /* ---- pinch zoom: only the pages grow; the header, buttons, arrows and drops stay exactly where they are ---- */
 const ZMAX=4,pz={on:false,pan:null,raf:0};
 const pgSize=d=>{const w=R.W*R.Z;d.style.width=w+'px';d.style.height=w*(d._hr||1.4142)+'px'};
