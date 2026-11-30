@@ -298,8 +298,9 @@ body:has(#reader.on:not(.hide-ui):not(.noting)) .toast{bottom:calc(var(--gbh,0px
 #rhd.on.u{background:linear-gradient(135deg,#ffe08a,#ff9f2e);box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.55)}
 .arr{position:absolute;top:50%;transform:translateY(-50%);z-index:3;width:42px;height:64px;border:0;border-radius:14px;background:rgba(0,0,0,.28);color:rgba(255,255,255,.7);font-size:34px;line-height:1;padding:0 0 4px;transition:opacity .25s}
 .arr.l{left:4px}.arr.r{right:4px}
-#rfull{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:3;pointer-events:none;width:64px;height:64px;padding:0;border:0;border-radius:50%;background:rgba(0,0,0,.34);color:rgba(255,255,255,.82);display:flex;align-items:center;justify-content:center;transition:opacity .25s,background .15s;-webkit-tap-highlight-color:transparent}
-#rfull svg{width:34px;height:34px;display:block}
+#rfull{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:3;pointer-events:none;width:92px;height:92px;padding:0;border:0;border-radius:50%;background:rgba(0,0,0,.34);color:rgba(255,255,255,.82);display:flex;align-items:center;justify-content:center;transition:opacity .25s,background .15s;-webkit-tap-highlight-color:transparent}
+#rfull svg{width:52px;height:52px;display:block}
+#rfull .co{display:none}#reader.isfs #rfull .co{display:block}#reader.isfs #rfull .ex{display:none}
 .hide-ui header,.hide-ui .arr,.hide-ui #pdrops,.hide-ui #zpill,.hide-ui #gobar,.hide-ui #rfull{opacity:0;pointer-events:none}
 .hide-ui #gobar{transform:translateY(100%)}
 .hide-ui header{transform:translateY(-100%)}
@@ -926,7 +927,7 @@ nav.sorting .tab:not(.lift){transition:transform .15s}
   <div id="pdrops" role="group" aria-label="หมุดของเล่มนี้ (กดเพื่อไปหน้านั้น)" hidden></div>
   <div id="hdp" hidden><span id="hdt"></span><div class="hdb"><i id="hdbar"></i></div></div>
   <button type="button" id="zpill" hidden aria-label="ซูมอยู่ แตะเพื่อกลับเป็น 100%"></button>
-  <button type="button" id="rfull" aria-label="เต็มจอ: ซ่อนปุ่มและแถบต่างๆ (แตะที่หน้าหนังสือเพื่อเรียกกลับ)" title="เต็มจอ"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="square" stroke-linejoin="miter"><path d="M10 10 4 4M4 9V4h5"/><path d="M14 10l6-6M15 4h5v5"/><path d="M10 14l-6 6M4 15v5h5"/><path d="M14 14l6 6M20 15v5h-5"/></svg></button>
+  <button type="button" id="rfull" aria-label="เต็มจอ: ซ่อนปุ่มและแถบมือถือ (แตะหน้าหนังสือเพื่อเรียกปุ่มกลับ)" title="เต็มจอ"><svg class="ex" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="square" stroke-linejoin="miter"><path d="M10 10 4 4M4 9V4h5"/><path d="M14 10l6-6M15 4h5v5"/><path d="M10 14l-6 6M4 15v5h5"/><path d="M14 14l6 6M20 15v5h-5"/></svg><svg class="co" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="square" stroke-linejoin="miter"><path d="M4 4l6 6M10 5v5H5"/><path d="M20 4l-6 6M14 5v5h5"/><path d="M4 20l6-6M10 19v-5H5"/><path d="M20 20l-6-6M14 19v-5h5"/></svg></button>
   <button class="arr l" id="rprev" aria-label="เล่มก่อนหน้า" hidden>‹</button><button class="arr r" id="rnext" aria-label="เล่มถัดไป" hidden>›</button>
 </div>
 
@@ -2458,13 +2459,18 @@ function showUI(){if(NT.on)return;const rd=$('#reader');rd.classList.remove('hid
 function hideUI(){if(NT.on)return;clearTimeout(R.uiT);$('#reader').classList.add('hide-ui')}
 /* the full-screen button: hides the reader's own buttons and bars (no browser full screen, so no browser notice); a tap on the page brings them back */
 function fullBtn(){
-  if(NT.on)return;hideUI();sfx('tick');uiHint();
+  if(NT.on)return;sfx('tick');
+  if(fsNow()){fs(false);return}                 // in full screen: leave it (the bars stay as they are)
+  hideUI();fs(true,true);uiHint();              // full screen only when you ask for it (the icon): it lasts until the bars are called back by a tap on the page (the browser's notice shows on every entry; no page can switch it off)
 }
+const onFullIcon=e=>{const r=$('#rfull').getBoundingClientRect();return e.clientX>=r.left&&e.clientX<=r.right&&e.clientY>=r.top&&e.clientY<=r.bottom};
 function uiHint(){      // the first time the buttons are hidden: say how to get them back
   let seen=false;try{seen=localStorage.getItem('shelf-fs-hint')==='1';localStorage.setItem('shelf-fs-hint','1')}catch(e){}
   if(!seen)toast('แตะที่หน้าหนังสือเพื่อเรียกปุ่มกลับมา 👆',[],3200);
 }
-document.addEventListener('fullscreenchange',()=>{const e=document.fullscreenElement;if(e&&e.id==='reader'&&!e.classList.contains('on'))fs(false)});   // safety net: never stay full-screen on a closed book
+const fsNow=()=>!!(document.fullscreenElement||document.webkitFullscreenElement);
+const fsSync=()=>{const e=document.fullscreenElement||document.webkitFullscreenElement,rd=$('#reader'),on=!!e&&e.id==='reader';if(e&&e.id==='reader'&&!rd.classList.contains('on'))fs(false);rd.classList.toggle('isfs',on);const b=$('#rfull');if(b){b.setAttribute('aria-label',on?'ออกจากเต็มจอ':'เต็มจอ: ซ่อนปุ่มและแถบมือถือ (แตะหน้าหนังสือเพื่อเรียกปุ่มกลับ)');b.title=on?'ออกจากเต็มจอ':'เต็มจอ'}};
+document.addEventListener('fullscreenchange',fsSync);document.addEventListener('webkitfullscreenchange',fsSync);   // safety net: never stay full-screen on a closed book; the icon shows which way it goes
 let fsTold=false;
 function fsTell(){      // the host app may refuse full screen for embedded pages: say so once, instead of silently doing nothing
   if(fsTold)return;fsTold=true;let seen=false;
@@ -4745,7 +4751,7 @@ $('#reye').onclick=()=>{
 };
 $('#rfav').onclick=()=>{if(R.book)setFav(R.book,!R.book.fav)};
 $('#rfull').onclick=fullBtn;
-$('#pages').addEventListener('click',()=>{if(Date.now()-(R.pzT||0)<450)return;if($('#reader').classList.contains('hide-ui'))showUI();else{hideUI();uiHint()}});   // (a pinch must not count as a tap)
+$('#pages').addEventListener('click',e=>{if(Date.now()-(R.pzT||0)<450)return;if($('#reader').classList.contains('hide-ui'))showUI();else if(onFullIcon(e))fullBtn();else{hideUI();uiHint()}});   // (a pinch must not count as a tap)
 /* ---- pinch zoom: only the pages grow; the header, buttons, arrows and drops stay exactly where they are ---- */
 const ZMAX=4,pz={on:false,pan:null,raf:0};
 const pgSize=d=>{const w=R.W*R.Z;d.style.width=w+'px';d.style.height=w*(d._hr||1.4142)+'px'};
