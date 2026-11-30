@@ -298,12 +298,17 @@ body:has(#reader.on:not(.hide-ui):not(.noting)) .toast{bottom:calc(var(--gbh,0px
 #rhd.on.u{background:linear-gradient(135deg,#ffe08a,#ff9f2e);box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.55)}
 .arr{position:absolute;top:50%;transform:translateY(-50%);z-index:3;width:42px;height:64px;border:0;border-radius:14px;background:rgba(0,0,0,.28);color:rgba(255,255,255,.7);font-size:34px;line-height:1;padding:0 0 4px;transition:opacity .25s}
 .arr.l{left:4px}.arr.r{right:4px}
-#rfull{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:3;pointer-events:none;width:92px;height:92px;padding:0;border:0;border-radius:50%;background:rgba(0,0,0,.34);color:rgba(255,255,255,.82);display:flex;align-items:center;justify-content:center;transition:opacity .25s,background .15s;-webkit-tap-highlight-color:transparent}
-#rfull svg{width:52px;height:52px;display:block}
-#rfull .co{display:none}#reader.isfs #rfull .co{display:block}#reader.isfs #rfull .ex{display:none}
-.hide-ui header,.hide-ui .arr,.hide-ui #pdrops,.hide-ui #zpill,.hide-ui #gobar,.hide-ui #rfull{opacity:0;pointer-events:none}
+.hide-ui header,.hide-ui .arr,.hide-ui #pdrops,.hide-ui #zpill,.hide-ui #gobar{opacity:0;pointer-events:none}
 .hide-ui #gobar{transform:translateY(100%)}
 .hide-ui header{transform:translateY(-100%)}
+/* brightness: a black layer over the whole reader (a web page cannot set the phone's own backlight); a swipe up/down on the page changes it while the buttons are showing */
+#dimv{position:absolute;inset:0;z-index:30;background:#000;opacity:0;pointer-events:none}
+#brt{position:absolute;left:50%;top:calc(var(--hh,100px) + 12px);transform:translateX(-50%);z-index:31;display:flex;align-items:center;gap:9px;padding:7px 14px;border-radius:999px;background:rgba(0,0,0,.78);color:#fff;font:600 14px/1 'Sarabun',sans-serif;box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.28);pointer-events:none;opacity:0;transition:opacity .2s}
+#brt.on{opacity:1}
+#brt .brb{width:96px;height:7px;border-radius:4px;background:rgba(255,255,255,.28);overflow:hidden}
+#brt .brb i{display:block;height:100%;width:100%;background:var(--gold)}
+#brt b{min-width:38px;text-align:right;font-weight:700}
+#reader:not(.hide-ui):not(.noting) #pages:not(.zm){touch-action:none}      /* the swipe is ours while the buttons show; zoomed in, the page pans as usual */
 #hdp{position:absolute;left:50%;bottom:calc(var(--gbh,0px) + 14px);transform:translateX(-50%);z-index:4;background:rgba(0,0,0,.75);color:#fff;padding:8px 16px;border-radius:14px;font-size:14px;min-width:200px;text-align:center}
 .hdb{height:5px;background:rgba(255,255,255,.25);border-radius:3px;margin-top:6px;overflow:hidden}
 .hdb i{display:block;height:100%;width:0;background:var(--gold);transition:width .2s}
@@ -731,7 +736,7 @@ nav.sorting .tab:not(.lift){transition:transform .15s}
 .pg .an.hl{mix-blend-mode:multiply}
 .pg .an.live{z-index:2}
 #reader.noting-hide .pg .an:not(.live){visibility:hidden}
-#reader.noting header,#reader.noting .arr,#reader.noting #pdrops,#reader.noting #hdp,#reader.noting #gobar,#reader.noting #rfull{display:none!important}
+#reader.noting header,#reader.noting .arr,#reader.noting #pdrops,#reader.noting #hdp,#reader.noting #gobar,#reader.noting #brt{display:none!important}
 #reader.noting #pages{padding-bottom:calc(190px + env(safe-area-inset-bottom,0px));-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 #pages.ntd{touch-action:none}
 #nbar,#ndock{display:none;position:absolute;left:0;right:0;z-index:8;background:rgba(26,30,29,.97);color:#f1f1ee;font-family:'Sarabun',system-ui,sans-serif}
@@ -924,10 +929,11 @@ nav.sorting .tab:not(.lift){transition:transform .15s}
     <div class="rwrap"><input type="range" id="pgRng" min="1" max="1" step="1" aria-label="ลากเพื่อเลื่อนไปหน้าต่าง ๆ"><div class="ticks" id="pgTicks" aria-hidden="true"></div></div>
   </div>
   <div id="eye" aria-hidden="true"></div>
+  <div id="dimv" aria-hidden="true"></div>
+  <div id="brt" role="status" aria-label="ความสว่าง"><span aria-hidden="true">🔆</span><div class="brb" aria-hidden="true"><i id="brtI"></i></div><b id="brtN">100%</b></div>
   <div id="pdrops" role="group" aria-label="หมุดของเล่มนี้ (กดเพื่อไปหน้านั้น)" hidden></div>
   <div id="hdp" hidden><span id="hdt"></span><div class="hdb"><i id="hdbar"></i></div></div>
   <button type="button" id="zpill" hidden aria-label="ซูมอยู่ แตะเพื่อกลับเป็น 100%"></button>
-  <button type="button" id="rfull" aria-label="เต็มจอ: ซ่อนปุ่มและแถบมือถือ (แตะหน้าหนังสือเพื่อเรียกปุ่มกลับ)" title="เต็มจอ"><svg class="ex" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="square" stroke-linejoin="miter"><path d="M10 10 4 4M4 9V4h5"/><path d="M14 10l6-6M15 4h5v5"/><path d="M10 14l-6 6M4 15v5h5"/><path d="M14 14l6 6M20 15v5h-5"/></svg><svg class="co" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="square" stroke-linejoin="miter"><path d="M4 4l6 6M10 5v5H5"/><path d="M20 4l-6 6M14 5v5h5"/><path d="M4 20l6-6M10 19v-5H5"/><path d="M20 20l-6-6M14 19v-5h5"/></svg></button>
   <button class="arr l" id="rprev" aria-label="เล่มก่อนหน้า" hidden>‹</button><button class="arr r" id="rnext" aria-label="เล่มถัดไป" hidden>›</button>
 </div>
 
@@ -2457,20 +2463,11 @@ function stepBook(d){if(!R.book)return;const l=listFor(R.book),n=l[l.indexOf(R.b
 /* the reader's own buttons and the app's top bar go away together: hiding the UI asks for full screen, showing it leaves full screen */
 function showUI(){if(NT.on)return;const rd=$('#reader');rd.classList.remove('hide-ui');clearTimeout(R.uiT);fs(false);R.uiT=setTimeout(()=>{if(!rd.classList.contains('on')||rd.classList.contains('closing'))return;if($('#gobar').contains(document.activeElement)){showUI();return}rd.classList.add('hide-ui')},5000)}
 function hideUI(){if(NT.on)return;clearTimeout(R.uiT);$('#reader').classList.add('hide-ui')}
-/* the full-screen button: hides the reader's own buttons and bars (no browser full screen, so no browser notice); a tap on the page brings them back */
-function fullBtn(){
-  if(NT.on)return;sfx('tick');
-  if(fsNow()){fs(false);return}                 // in full screen: leave it (the bars stay as they are)
-  hideUI();fs(true,true);uiHint();              // full screen only when you ask for it (the icon): it lasts until the bars are called back by a tap on the page (the browser's notice shows on every entry; no page can switch it off)
-}
-const onFullIcon=e=>{const r=$('#rfull').getBoundingClientRect();return e.clientX>=r.left&&e.clientX<=r.right&&e.clientY>=r.top&&e.clientY<=r.bottom};
 function uiHint(){      // the first time the buttons are hidden: say how to get them back
   let seen=false;try{seen=localStorage.getItem('shelf-fs-hint')==='1';localStorage.setItem('shelf-fs-hint','1')}catch(e){}
   if(!seen)toast('แตะที่หน้าหนังสือเพื่อเรียกปุ่มกลับมา 👆',[],3200);
 }
-const fsNow=()=>!!(document.fullscreenElement||document.webkitFullscreenElement);
-const fsSync=()=>{const e=document.fullscreenElement||document.webkitFullscreenElement,rd=$('#reader'),on=!!e&&e.id==='reader';if(e&&e.id==='reader'&&!rd.classList.contains('on'))fs(false);rd.classList.toggle('isfs',on);const b=$('#rfull');if(b){b.setAttribute('aria-label',on?'ออกจากเต็มจอ':'เต็มจอ: ซ่อนปุ่มและแถบมือถือ (แตะหน้าหนังสือเพื่อเรียกปุ่มกลับ)');b.title=on?'ออกจากเต็มจอ':'เต็มจอ'}};
-document.addEventListener('fullscreenchange',fsSync);document.addEventListener('webkitfullscreenchange',fsSync);   // safety net: never stay full-screen on a closed book; the icon shows which way it goes
+document.addEventListener('fullscreenchange',()=>{const e=document.fullscreenElement;if(e&&e.id==='reader'&&!e.classList.contains('on'))fs(false)});   // safety net: never stay full-screen on a closed book
 let fsTold=false;
 function fsTell(){      // the host app may refuse full screen for embedded pages: say so once, instead of silently doing nothing
   if(fsTold)return;fsTold=true;let seen=false;
@@ -2706,7 +2703,8 @@ async function enhance(c,stop,lv){
 const visibleBooks=()=>S.books.filter(b=>!isHid(b));
 const favCount=()=>visibleBooks().filter(b=>b.fav).length,favShelves=()=>visCats().filter(c=>c.fav),favTotal=()=>favCount()+favShelves().length;
 const isReading=b=>!b.done&&(b.pg||0)>1;
-const readCount=()=>visibleBooks().filter(isReading).length;
+const readTop=(l,key=b=>b.rt||0)=>{const m=new Map();for(const b of l){const o=m.get(b.cat);if(!o||key(b)>key(o)||(key(b)===key(o)&&(b.ot||0)>(o.ot||0)))m.set(b.cat,b)}return l.filter(b=>m.get(b.cat)===b)};      // books of one shelf = one series: only the one read last
+const readCount=()=>readTop(visibleBooks().filter(isReading)).length;
 const readPg=b=>(isHid(b)?b.hp:b.pg)||0;                  // (a hidden book shows its own page here, inside the hidden shelf; it is still never in the reading list)
 const isRd=b=>!b.done&&readPg(b)>1;
 const readTxt=b=>b.done?'อ่านจบแล้ว ✅ · '+b.pages+' หน้า':isRd(b)?'อ่านถึงหน้า '+readPg(b)+' / '+b.pages+' 📖':b.pages+' หน้า 📄';
@@ -2864,10 +2862,10 @@ function findShelves(f){
 }
 function findBooks(f,all){
   let l=visibleBooks();
-  if(f.fav)l=l.filter(b=>b.fav);
-  if(f.rd)l=l.filter(isReading);
-  if(f.tags.length)l=l.filter(b=>f.tags.every(t=>tagsOf(b).includes(t)));
   const q=squash(f.q||''),raw=norm(f.q||'');
+  if(f.fav)l=l.filter(b=>b.fav);
+  if(f.rd){l=l.filter(isReading);if(!q)l=readTop(l)}      // (searching inside "reading" still finds every volume)
+  if(f.tags.length)l=l.filter(b=>f.tags.every(t=>tagsOf(b).includes(t)));
   if(f.rd&&S.rdN&&!all&&!q&&l.length>S.rdN)l=l.slice().sort((a,c)=>(c.rt||0)-(a.rt||0)).slice(0,S.rdN);      // only the latest N books you are reading
   if(q)return l.map(b=>({b,s:scoreBook(b,q,raw)})).filter(x=>x.s>0).sort((a,c)=>c.s-a.s||coll.compare(title(a.b),title(c.b))).map(x=>x.b);
   return l.slice().sort(f.sort==='name'?(a,c)=>coll.compare(title(a),title(c)):f.rd?(a,c)=>(c.rt||0)-(a.rt||0):(a,c)=>(c.added||0)-(a.added||0));   // "newest" = most recently read when looking at the books you are reading
@@ -3110,7 +3108,7 @@ function vaultEl(){
         h('div',{class:'tier',style:'--h:'+ht+'px'},bs.length?bs.map(b=>vSpine(b,ht)):h('span',{class:'none'},'ชั้นนี้ยังไม่มีหนังสือ')),
         h('div',{class:'plank'})));
   };
-  const rdH=S.books.filter(b=>isHid(b)&&isRd(b)).sort((a,c)=>(c.hrt||0)-(a.hrt||0)).slice(0,12);       // what you are reading among the hidden books, latest first (only ever listed here)
+  const rdH=readTop(S.books.filter(b=>isHid(b)&&isRd(b)),b=>b.hrt||0).sort((a,c)=>(c.hrt||0)-(a.hrt||0)).slice(0,12);       // what you are reading among the hidden books, latest first (only ever listed here)
   return h('div',{},
     h('div',{class:'head'},h('h2',{},'หนังสือซ่อน 🔒'),h('span',{class:'sp'}),
       delModeBtn(loose.length),
@@ -4070,7 +4068,8 @@ function decFlick(){
   flT=setTimeout(go,900+Math.random()*2500);
 }
 
-/* ---- falling things (one canvas over the whole page; it sleeps while you read or when the tab is hidden) ---- */
+/* ---- falling things (one canvas over the whole page; it sleeps while you read or when the tab is hidden).
+   The page scrolls UNDER a field that repeats every Hp pixels, so what falls is part of the background: scrolling carries it along ---- */
 const FX={cv:null,cx:null,w:0,h:0,dpr:1,ps:[],sp:[],rings:[],raf:0,to:0,last:0,tm:0,nx:0,type:'',lvl:0};
 function fxResize(){
   const cv=FX.cv;FX.dpr=Math.min(devicePixelRatio||1,1.5);FX.w=innerWidth;FX.h=innerHeight;
@@ -4117,48 +4116,50 @@ function fxFrame(ts){
   if(document.hidden||S.reading){FX.cx.clearRect(0,0,FX.w,FX.h);FX.last=0;FX.to=setTimeout(()=>{FX.raf=requestAnimationFrame(fxFrame)},350);return}
   const dt=Math.min(.05,(ts-(FX.last||ts))/1000);FX.last=ts;FX.tm+=dt;
   const cx=FX.cx,W=FX.w,H=FX.h,l=FX.lvl,r=Math.random,P=FX.ps;
+  const sy=window.scrollY||0,Hp=H+160,oy=-(sy%Hp),Y=y=>{y+=oy;return y<-80?y+Hp:y};      // where a point of the field is on the screen now (the field wraps, so the whole page is covered)
   if(t==='fireworks'){cx.globalCompositeOperation='destination-out';cx.fillStyle='rgba(0,0,0,.26)';cx.fillRect(0,0,W,H);cx.globalCompositeOperation='source-over'}
   else cx.clearRect(0,0,W,H);
   if(t==='snow'){
     cx.fillStyle='#fff';cx.strokeStyle='rgba(110,140,180,.4)';cx.lineWidth=.6;
-    for(const p of P){p.y+=p.vy*dt;p.x+=Math.sin(FX.tm*.9+p.ph)*p.sw*dt;if(p.y>H+8)fxInit(p,false);cx.globalAlpha=p.a;cx.beginPath();cx.arc(p.x,p.y,p.r,0,6.283);cx.fill();if(p.r>1.8)cx.stroke()}
+    for(const p of P){p.y+=p.vy*dt;p.x+=Math.sin(FX.tm*.9+p.ph)*p.sw*dt;if(p.y>=H+80)p.y-=Hp;cx.globalAlpha=p.a;cx.beginPath();cx.arc(p.x,Y(p.y),p.r,0,6.283);cx.fill();if(p.r>1.8)cx.stroke()}
     cx.globalAlpha=1;
   }else if(t==='hearts'){
-    for(const p of P){p.y+=p.vy*dt;p.x+=Math.sin(FX.tm*.8+p.ph)*p.sw*dt;if(p.y<-30)fxInit(p,false);cx.globalAlpha=p.a;cx.fillStyle=p.col;fxHeart(cx,p.x,p.y,p.s)}
+    for(const p of P){p.y+=p.vy*dt;p.x+=Math.sin(FX.tm*.8+p.ph)*p.sw*dt;if(p.y<-80)p.y+=Hp;cx.globalAlpha=p.a;cx.fillStyle=p.col;fxHeart(cx,p.x,Y(p.y),p.s)}
     cx.globalAlpha=1;
   }else if(t==='rain'){
     cx.lineWidth=1.4;
-    for(const p of P){p.y+=p.vy*dt;p.x+=p.vx*dt;if(p.y>=p.gy){if(FX.rings.length<70&&r()<.6)FX.rings.push({x:p.x,y:p.gy,r:2,a:.55});fxInit(p,false)}
-      cx.strokeStyle='rgba(110,185,255,'+p.a.toFixed(2)+')';cx.beginPath();cx.moveTo(p.x,p.y);cx.lineTo(p.x-p.vx*.018,p.y-p.len);cx.stroke()}
+    for(const p of P){p.y+=p.vy*dt;p.x+=p.vx*dt;if(p.y>=p.gy){if(FX.rings.length<70&&r()<.6)FX.rings.push({x:p.x,y:Y(p.gy),s0:sy,r:2,a:.55});fxInit(p,false)}
+      const yy=Y(p.y),fi=clamp((p.y+20)/80,0,1);      // (a new drop fades in: where the field starts can be anywhere on the screen once the page has scrolled)
+      cx.strokeStyle='rgba(110,185,255,'+(p.a*fi).toFixed(2)+')';cx.beginPath();cx.moveTo(p.x,yy);cx.lineTo(p.x-p.vx*.018,yy-p.len);cx.stroke()}
     cx.lineWidth=1.2;
-    for(let i=FX.rings.length;i--;){const g=FX.rings[i];g.r+=46*dt;g.a-=.9*dt;if(g.a<=0){FX.rings.splice(i,1);continue}cx.strokeStyle='rgba(150,210,255,'+g.a.toFixed(2)+')';cx.beginPath();cx.ellipse(g.x,g.y,g.r,g.r*.33,0,0,6.283);cx.stroke()}
+    for(let i=FX.rings.length;i--;){const g=FX.rings[i];g.r+=46*dt;g.a-=.9*dt;if(g.a<=0){FX.rings.splice(i,1);continue}cx.strokeStyle='rgba(150,210,255,'+g.a.toFixed(2)+')';cx.beginPath();cx.ellipse(g.x,g.y+g.s0-sy,g.r,g.r*.33,0,0,6.283);cx.stroke()}
   }else if(t==='lanterns'){
-    for(const p of P){p.y+=p.vy*dt;p.x+=Math.sin(FX.tm*.5+p.ph)*p.sw*dt;if(p.y<-60)fxInit(p,false);
-      const a=clamp(p.y/(H*.14),0,1)*p.a,s=p.s;if(a<=.01)continue;
-      const g=cx.createRadialGradient(p.x,p.y,1,p.x,p.y,s*2.4);g.addColorStop(0,'rgba(255,214,130,'+(a*.85).toFixed(2)+')');g.addColorStop(.35,'rgba(255,150,50,'+(a*.4).toFixed(2)+')');g.addColorStop(1,'rgba(255,120,30,0)');
-      cx.fillStyle=g;cx.fillRect(p.x-s*2.4,p.y-s*2.4,s*4.8,s*4.8);
-      cx.fillStyle='rgba(255,168,70,'+a.toFixed(2)+')';cx.beginPath();cx.ellipse(p.x,p.y,s*.42,s*.55,0,0,6.283);cx.fill();
-      cx.fillStyle='rgba(255,236,170,'+a.toFixed(2)+')';cx.beginPath();cx.ellipse(p.x,p.y+s*.1,s*.2,s*.28,0,0,6.283);cx.fill()}
+    for(const p of P){p.y+=p.vy*dt;p.x+=Math.sin(FX.tm*.5+p.ph)*p.sw*dt;if(p.y<-80)p.y+=Hp;
+      const py=Y(p.y),a=clamp(py/(H*.14),0,1)*p.a,s=p.s;if(a<=.01)continue;
+      const g=cx.createRadialGradient(p.x,py,1,p.x,py,s*2.4);g.addColorStop(0,'rgba(255,214,130,'+(a*.85).toFixed(2)+')');g.addColorStop(.35,'rgba(255,150,50,'+(a*.4).toFixed(2)+')');g.addColorStop(1,'rgba(255,120,30,0)');
+      cx.fillStyle=g;cx.fillRect(p.x-s*2.4,py-s*2.4,s*4.8,s*4.8);
+      cx.fillStyle='rgba(255,168,70,'+a.toFixed(2)+')';cx.beginPath();cx.ellipse(p.x,py,s*.42,s*.55,0,0,6.283);cx.fill();
+      cx.fillStyle='rgba(255,236,170,'+a.toFixed(2)+')';cx.beginPath();cx.ellipse(p.x,py+s*.1,s*.2,s*.28,0,0,6.283);cx.fill()}
   }else if(t==='bats'){
-    for(const p of P){p.y+=p.vy*dt;p.x+=Math.sin(FX.tm*.7+p.ph)*p.sw*dt;if(p.y<-10)fxInit(p,false);cx.fillStyle='rgba(255,150,40,'+(.35+.35*Math.sin(FX.tm*3+p.ph*5)).toFixed(2)+')';cx.beginPath();cx.arc(p.x,p.y,p.r,0,6.283);cx.fill()}
-    FX.nx-=dt;if(FX.nx<=0){FX.nx=l===1?5+r()*6:1.8+r()*3;const dir=r()<.5?1:-1;FX.sp.push({x:dir>0?-30:W+30,y:H*(.08+r()*.5),vx:dir*(80+r()*70),s:5+r()*4,ph:r()*6,dir,wob:r()*6})}
-    for(let i=FX.sp.length;i--;){const b=FX.sp[i];b.x+=b.vx*dt;b.ph+=dt*17;if(b.x<-60||b.x>W+60){FX.sp.splice(i,1);continue}fxBat(cx,b.x,b.y+Math.sin(FX.tm*1.6+b.wob)*18,b.s,b.ph,b.dir)}
+    for(const p of P){p.y+=p.vy*dt;p.x+=Math.sin(FX.tm*.7+p.ph)*p.sw*dt;if(p.y<-80)p.y+=Hp;cx.fillStyle='rgba(255,150,40,'+(.35+.35*Math.sin(FX.tm*3+p.ph*5)).toFixed(2)+')';cx.beginPath();cx.arc(p.x,Y(p.y),p.r,0,6.283);cx.fill()}
+    FX.nx-=dt;if(FX.nx<=0){FX.nx=l===1?5+r()*6:1.8+r()*3;const dir=r()<.5?1:-1;FX.sp.push({x:dir>0?-30:W+30,y:H*(.08+r()*.5),s0:sy,vx:dir*(80+r()*70),s:5+r()*4,ph:r()*6,dir,wob:r()*6})}
+    for(let i=FX.sp.length;i--;){const b=FX.sp[i];b.x+=b.vx*dt;b.ph+=dt*17;if(b.x<-60||b.x>W+60){FX.sp.splice(i,1);continue}fxBat(cx,b.x,b.y+b.s0-sy+Math.sin(FX.tm*1.6+b.wob)*18,b.s,b.ph,b.dir)}
   }else if(t==='autumn'||t==='spring'){
     const pa=FXP||(FXP=fxPaths());
     for(const p of P){
       p.y+=p.vy*dt;p.x+=(Math.sin(FX.tm*.7+p.ph)*p.sw+p.dr)*dt;p.rot+=p.vr*dt;
-      if(p.y>H+24||p.x<-50||p.x>W+50)fxInit(p,false);
-      cx.save();cx.translate(p.x,p.y);cx.rotate(p.rot);cx.scale(p.s*Math.max(.3,Math.abs(Math.cos(FX.tm*p.fl+p.ph))),p.s);
+      if(p.y>=H+80)p.y-=Hp;if(p.x<-60)p.x+=W+120;else if(p.x>W+60)p.x-=W+120;
+      cx.save();cx.translate(p.x,Y(p.y));cx.rotate(p.rot);cx.scale(p.s*Math.max(.3,Math.abs(Math.cos(FX.tm*p.fl+p.ph))),p.s);
       cx.globalAlpha=p.a;cx.fillStyle=p.col;cx.fill(pa[p.k]);
       if(p.k===0){cx.lineWidth=.09;cx.strokeStyle='rgba(60,30,10,.28)';cx.stroke(pa.v)}
       cx.restore();
     }
   }else if(t==='fireworks'){
-    FX.nx-=dt;if(FX.nx<=0){FX.nx=l===1?2.2+r()*1.6:.8+r()*.9;FX.sp.push({x:W*(.12+r()*.76),y:H+10,vy:-(H*(.55+r()*.2)),ty:H*(.14+r()*.34),hue:r()*360})}
-    for(let i=FX.sp.length;i--;){const k=FX.sp[i];k.y+=k.vy*dt;cx.fillStyle='#ffe9a8';cx.beginPath();cx.arc(k.x,k.y,2,0,6.283);cx.fill();
-      if(k.y<=k.ty){FX.sp.splice(i,1);const n=l===1?34:52;for(let j=0;j<n&&FX.rings.length<420;j++){const a=j/n*6.283+r()*.2,sp=(r()<.75?150:70)*(.85+r()*.3);FX.rings.push({x:k.x,y:k.y,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp,life:1,d:1.2+r()*.7,h:k.hue+(j%2?40:0)})}}}
+    FX.nx-=dt;if(FX.nx<=0){FX.nx=l===1?2.2+r()*1.6:.8+r()*.9;FX.sp.push({x:W*(.12+r()*.76),y:H+10,s0:sy,vy:-(H*(.55+r()*.2)),ty:H*(.14+r()*.34),hue:r()*360})}
+    for(let i=FX.sp.length;i--;){const k=FX.sp[i];k.y+=k.vy*dt;cx.fillStyle='#ffe9a8';cx.beginPath();cx.arc(k.x,k.y+k.s0-sy,2,0,6.283);cx.fill();
+      if(k.y<=k.ty){FX.sp.splice(i,1);const n=l===1?34:52;for(let j=0;j<n&&FX.rings.length<420;j++){const a=j/n*6.283+r()*.2,sp=(r()<.75?150:70)*(.85+r()*.3);FX.rings.push({x:k.x,y:k.y,s0:k.s0,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp,life:1,d:1.2+r()*.7,h:k.hue+(j%2?40:0)})}}}
     for(let i=FX.rings.length;i--;){const s=FX.rings[i];s.vy+=90*dt;s.vx*=.985;s.vy*=.985;s.x+=s.vx*dt;s.y+=s.vy*dt;s.life-=dt/s.d;if(s.life<=0){FX.rings.splice(i,1);continue}
-      cx.fillStyle='hsla('+Math.round(s.h)+',95%,62%,'+s.life.toFixed(2)+')';cx.beginPath();cx.arc(s.x,s.y,1.1+s.life*1.5,0,6.283);cx.fill()}
+      cx.fillStyle='hsla('+Math.round(s.h)+',95%,62%,'+s.life.toFixed(2)+')';cx.beginPath();cx.arc(s.x,s.y+s.s0-sy,1.1+s.life*1.5,0,6.283);cx.fill()}
   }
   FX.raf=requestAnimationFrame(fxFrame);
 }
@@ -4750,8 +4751,7 @@ $('#reye').onclick=()=>{
   toast(eyeLv?'ถนอมสายตา ระดับ '+eyeLv+' จาก 4 ('+EYE_NAMES[eyeLv]+') 🌙':'ปิดโหมดถนอมสายตา',[],1800);
 };
 $('#rfav').onclick=()=>{if(R.book)setFav(R.book,!R.book.fav)};
-$('#rfull').onclick=fullBtn;
-$('#pages').addEventListener('click',e=>{if(Date.now()-(R.pzT||0)<450)return;if($('#reader').classList.contains('hide-ui'))showUI();else if(onFullIcon(e))fullBtn();else{hideUI();uiHint()}});   // (a pinch must not count as a tap)
+$('#pages').addEventListener('click',()=>{if(Date.now()-(R.pzT||0)<450)return;if($('#reader').classList.contains('hide-ui'))showUI();else{hideUI();uiHint()}});   // (a pinch must not count as a tap)
 /* ---- pinch zoom: only the pages grow; the header, buttons, arrows and drops stay exactly where they are ---- */
 const ZMAX=4,pz={on:false,pan:null,raf:0};
 const pgSize=d=>{const w=R.W*R.Z;d.style.width=w+'px';d.style.height=w*(d._hr||1.4142)+'px'};
@@ -4820,6 +4820,41 @@ function pzEnd(){
   $('#zpill').onclick=()=>{const r=box.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2;zoomAt(1,cx,cy,anchorAt(cx,cy));zoomCommit()};
 }
    // (full screen must be asked for inside the tap itself)
+/* ---- brightness: swipe up = brighter, swipe down = dimmer, anywhere on the page while the buttons show (the buttons themselves keep their own taps) ---- */
+const BR={v:1,id:null,x:0,y:0,y0:0,v0:1,act:false,hT:0};
+try{const sv=parseFloat(localStorage.getItem('shelf-bright'));if(sv>=.1&&sv<=1)BR.v=sv}catch(e){}
+function brPaint(){const p=Math.round(BR.v*100);$('#dimv').style.opacity=String(+(1-BR.v).toFixed(3));$('#brtI').style.width=p+'%';$('#brtN').textContent=p+'%';$('#brt').setAttribute('aria-label','ความสว่าง '+p+' เปอร์เซ็นต์')}
+brPaint();
+{
+  const box=$('#pages');
+  const brOk=()=>{const rd=$('#reader');return rd.classList.contains('on')&&!rd.classList.contains('hide-ui')&&!rd.classList.contains('closing')&&!NT.on&&R.Z<=1.005&&!pz.on&&!pz.pan&&!document.querySelector('.ov')};
+  const brHint=()=>{let seen=false;try{seen=localStorage.getItem('shelf-br-hint')==='1';localStorage.setItem('shelf-br-hint','1')}catch(e){}if(!seen)toast('ตอนเห็นปุ่ม ปัดขึ้น/ลง = ปรับแสง 🔆 แตะหน้าเพื่อซ่อนปุ่มแล้วเลื่อนอ่านได้ตามปกติ',[],4200)};
+  const brEnd=()=>{
+    if(BR.act){R.pzT=Date.now();try{localStorage.setItem('shelf-bright',String(BR.v))}catch(e){}clearTimeout(BR.hT);BR.hT=setTimeout(()=>$('#brt').classList.remove('on'),1100);showUI()}
+    BR.id=null;BR.act=false;
+  };
+  box.addEventListener('pointerdown',e=>{
+    if(e.pointerType==='mouse')return;
+    if(BR.id!==null&&e.pointerId!==BR.id){brEnd();return}      // a second finger: that is a pinch, not ours
+    if(!e.isPrimary||!brOk())return;
+    BR.id=e.pointerId;BR.x=e.clientX;BR.y=e.clientY;BR.act=false;
+  });
+  box.addEventListener('pointermove',e=>{
+    if(e.pointerId!==BR.id)return;
+    const dx=e.clientX-BR.x,dy=e.clientY-BR.y;
+    if(!BR.act){
+      if(Math.abs(dx)>28&&Math.abs(dx)>Math.abs(dy)){BR.id=null;return}      // sideways: not ours
+      if(Math.abs(dy)<12||Math.abs(dy)<Math.abs(dx)*1.3)return;
+      if(!brOk()){BR.id=null;return}
+      BR.act=true;BR.y0=e.clientY;BR.v0=BR.v;clearTimeout(R.uiT);clearTimeout(BR.hT);$('#brt').classList.add('on');brHint();
+      try{box.setPointerCapture(e.pointerId)}catch(err){}
+    }
+    BR.v=Math.min(1,Math.max(.1,BR.v0-(e.clientY-BR.y0)/Math.max(300,box.clientHeight*.7)));brPaint();
+    if(e.cancelable)e.preventDefault();
+  });
+  box.addEventListener('pointerup',e=>{if(e.pointerId===BR.id)brEnd()});
+  box.addEventListener('pointercancel',e=>{if(e.pointerId===BR.id)brEnd()});
+}
 $('#pages').addEventListener('scroll',()=>requestAnimationFrame(updPage));
 [$('#reader header'),$('#rprev'),$('#rnext'),$('#pdrops')].forEach(e=>e.addEventListener('pointerdown',showUI));
 addEventListener('keydown',e=>{
