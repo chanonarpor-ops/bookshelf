@@ -7,7 +7,7 @@
 <title>ตู้หนังสือ PDF</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <script>/* the fonts are fetched alongside the page, never in front of it (a slow font server must not hold up opening the app) */
-(function(){var l=document.createElement('link');l.rel='stylesheet';l.href='https://fonts.googleapis.com/css2?family=Mitr:wght@400;500&family=Sarabun:wght@400;500;600&display=swap';document.head.appendChild(l)})();</script>
+(function(){var l=document.createElement('link');l.rel='stylesheet';l.href='https://fonts.googleapis.com/css2?family=Mitr:wght@400;500&family=Sarabun:wght@400;500;600&family=Mali:wght@400;600&family=Itim&family=Noto+Serif+Thai:wght@400;600&family=Charmonman:wght@400;700&display=swap';document.head.appendChild(l)})();</script>
 <script defer src="https://cdnjs.cloudflare.com/ajax/libs/pdf-lib/1.17.1/pdf-lib.min.js"></script>
 <script defer src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
 <style>
@@ -301,14 +301,15 @@ body:has(#reader.on:not(.hide-ui):not(.noting)) .toast{bottom:calc(var(--gbh,0px
 .hide-ui header,.hide-ui .arr,.hide-ui #pdrops,.hide-ui #zpill,.hide-ui #gobar{opacity:0;pointer-events:none}
 .hide-ui #gobar{transform:translateY(100%)}
 .hide-ui header{transform:translateY(-100%)}
-/* brightness: a black layer over the whole reader (a web page cannot set the phone's own backlight); a swipe up/down on the page changes it while the buttons are showing */
+/* brightness: a black layer over the whole reader (a web page cannot set the phone's own backlight); a swipe right/left on the page changes it while the buttons are showing */
 #dimv{position:absolute;inset:0;z-index:30;background:#000;opacity:0;pointer-events:none}
 #brt{position:absolute;left:50%;top:calc(var(--hh,100px) + 12px);transform:translateX(-50%);z-index:31;display:flex;align-items:center;gap:9px;padding:7px 14px;border-radius:999px;background:rgba(0,0,0,.78);color:#fff;font:600 14px/1 'Sarabun',sans-serif;box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.28);pointer-events:none;opacity:0;transition:opacity .2s}
 #brt.on{opacity:1}
+#reader.hide-ui #brt{opacity:0}      /* (hiding the buttons takes the level pill with it, at once) */
 #brt .brb{width:96px;height:7px;border-radius:4px;background:rgba(255,255,255,.28);overflow:hidden}
 #brt .brb i{display:block;height:100%;width:100%;background:var(--gold)}
 #brt b{min-width:38px;text-align:right;font-weight:700}
-#reader:not(.hide-ui):not(.noting) #pages:not(.zm){touch-action:none}      /* the swipe is ours while the buttons show; zoomed in, the page pans as usual */
+#reader:not(.hide-ui):not(.noting) #pages:not(.zm){touch-action:pan-y}      /* sideways swipes are ours while the buttons show (up/down still scrolls the book); zoomed in, the page pans as usual */
 #hdp{position:absolute;left:50%;bottom:calc(var(--gbh,0px) + 14px);transform:translateX(-50%);z-index:4;background:rgba(0,0,0,.75);color:#fff;padding:8px 16px;border-radius:14px;font-size:14px;min-width:200px;text-align:center}
 .hdb{height:5px;background:rgba(255,255,255,.25);border-radius:3px;margin-top:6px;overflow:hidden}
 .hdb i{display:block;height:100%;width:0;background:var(--gold);transition:width .2s}
@@ -851,20 +852,198 @@ nav.sorting .tab:not(.lift){transition:transform .15s}
 .sed .chip[data-sec]:disabled{opacity:.45}
 #sedSoloNote{margin:6px 0 0}
 </style>
-<link rel="manifest" href="manifest.webmanifest">
-<meta name="theme-color" content="#f4e7c9">
-<link rel="icon" type="image/png" href="icon-192.png">
-<link rel="apple-touch-icon" href="icon-192.png">
-<meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="ตู้หนังสือ">
+<style id="nbcss">
+/* ===================== สมุดจด (notebook) ===================== */
+#nbBtn{background:linear-gradient(#ffe85f,#ffcf1f);color:#3f2c00;font-weight:700;box-shadow:inset 0 0 0 1.5px #bf8c00,0 2px 0 #a97b00,0 4px 9px rgba(110,70,0,.28)}
+#nbBtn:active{transform:translateY(1px);box-shadow:inset 0 0 0 1.5px #bf8c00,0 1px 0 #a97b00}
+body.nb-open{overflow:hidden}
+#nb{position:fixed;inset:0;z-index:22;display:none;flex-direction:column;background:#fff4b0;color:#3a2a08;font-family:'Sarabun','Loma',sans-serif;-webkit-tap-highlight-color:transparent}
+#nb.on{display:flex;animation:nbin .22s ease-out}
+@keyframes nbin{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+:where(#nb) button,:where(#nb) input,:where(#nb) select{font-family:inherit}
+#nb button{cursor:pointer}
+.nbv{display:none;flex-direction:column;flex:1;min-height:0;position:relative}
+.nbv.on{display:flex}
+.nbh{flex:none;display:flex;align-items:center;gap:8px;padding:calc(8px + env(safe-area-inset-top,0px)) 10px 8px;background:linear-gradient(#ffdb3d,#ffc91a);box-shadow:0 2px 0 #bf8c00,0 4px 10px rgba(110,70,0,.25);position:relative;z-index:3}
+.nbh h2{margin:0;flex:1;font:500 22px 'Mitr','Sarabun',sans-serif;color:#3a2a08;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.nbib{flex:none;min-width:42px;height:42px;padding:0 10px;border:0;border-radius:14px;background:rgba(255,255,255,.6);color:#3a2a08;font-size:19px;font-weight:600;display:inline-grid;place-items:center;box-shadow:inset 0 0 0 1.5px rgba(110,70,0,.35)}
+.nbib:active{transform:translateY(1px)}
+.nbsr{flex:none;padding:10px 12px 2px;display:flex;position:relative}
+.nbsr input{flex:1;min-width:0;border:0;border-radius:999px;padding:11px 42px 11px 18px;background:#fffdf0;font-size:16px;color:#3a2a08;box-shadow:inset 0 0 0 1.5px #d3ab25}
+.nbsr input::placeholder{color:#9a8340}
+.nbsr button{position:absolute;right:18px;top:50%;margin-top:-1px;transform:translateY(-35%);width:30px;height:30px;border:0;border-radius:50%;background:transparent;color:#7a6420;font-size:17px}
+.nbcats{flex:none;display:flex;gap:7px;overflow-x:auto;padding:9px 12px 11px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.nbcats::-webkit-scrollbar{display:none}
+.nbcat{flex:none;border:0;border-radius:999px;padding:6px 14px;background:rgba(255,255,255,.72);box-shadow:inset 0 0 0 1.5px #d3ab25;font:500 15px 'Sarabun',sans-serif;color:#3a2a08;white-space:nowrap}
+.nbcat.on{background:#3a2a08;color:#ffe45e;box-shadow:none}
+.nbcat small{opacity:.7;font-size:12px;margin-left:3px}
+.nbls{flex:1;overflow:auto;padding:4px 12px calc(110px + env(safe-area-inset-bottom,0px));display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;align-content:start;-webkit-overflow-scrolling:touch}
+.nbls.list{grid-template-columns:minmax(0,1fr);gap:9px}
+@media (min-width:640px){.nbls{grid-template-columns:repeat(auto-fill,minmax(210px,1fr))}.nbls.list{grid-template-columns:minmax(0,1fr)}}
+.nbc{position:relative;border-radius:14px;padding:12px 12px 10px;background:var(--pc,#fff4a3);color:#2d2412;box-shadow:0 2px 0 rgba(120,90,10,.3),0 6px 14px rgba(120,90,10,.16);min-height:148px;display:flex;flex-direction:column;gap:5px;cursor:pointer;overflow:hidden;text-align:left;border:0;font-family:inherit;width:100%}
+.nbc[data-pc=d]{color:#f3f0e6}
+.nbc::before{content:"";position:absolute;left:0;top:0;bottom:0;width:7px;background:var(--cc,#e0ad40);opacity:.9}
+.nbls.list .nbc{min-height:0;flex-direction:row;align-items:center;gap:12px;padding:10px 12px 10px 18px}
+.nbc .tt{margin:0;font:600 17px/1.25 'Sarabun',sans-serif;padding-right:30px;word-break:break-word;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.nbc .nbcpv{margin:0;font-size:14px;line-height:1.35;opacity:.85;flex:1 0 auto;display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden;word-break:break-word;white-space:pre-line}
+.nbc .nbcpv mark{background:#ffd13a;color:#3a2a08;border-radius:3px;padding:0 1px}
+.nbc .ft{display:flex;gap:8px;align-items:center;font-size:12.5px;opacity:.8;flex-wrap:wrap}
+.nbc .pn{position:absolute;right:9px;top:7px;font-size:15px}
+.nbc .mo{position:absolute;right:4px;bottom:3px;width:34px;height:30px;border:0;background:transparent;color:inherit;font-size:20px;line-height:1;opacity:.75}
+.nbls.list .nbc .bx{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px}
+.nbls.list .nbc .nbcpv{-webkit-line-clamp:1;flex:none}
+.nbls.list .nbc .mo{position:static;flex:none}
+.nbem{grid-column:1/-1;text-align:center;padding:36px 16px;color:#7a6420;font-size:16px;line-height:1.6}
+.nbem b{display:block;font:500 20px 'Mitr','Sarabun',sans-serif;color:#3a2a08;margin-bottom:6px}
+.nbfab{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(18px + env(safe-area-inset-bottom,0px));border:0;border-radius:999px;padding:14px 28px;background:#3a2a08;color:#ffe45e;font:500 19px 'Mitr','Sarabun',sans-serif;box-shadow:0 6px 16px rgba(60,40,0,.4);z-index:2;white-space:nowrap}
+.nbfab:active{transform:translateX(-50%) translateY(1px)}
+.nbtt{flex:1;min-width:0;border:0;background:rgba(255,255,255,.68);border-radius:12px;padding:9px 12px;font:600 17px 'Sarabun',sans-serif;color:#3a2a08;box-shadow:inset 0 0 0 1.5px rgba(110,70,0,.32)}
+.nbtt::placeholder{color:#8a7230;font-weight:500}
+.nbtb{flex:none;display:flex;gap:4px;overflow-x:auto;padding:6px 8px;background:#ffeb85;scrollbar-width:none;border-bottom:1.5px solid #d3ab25;-webkit-overflow-scrolling:touch}
+.nbtb::-webkit-scrollbar{display:none}
+.nbtb button{flex:none;min-width:38px;height:38px;border:0;border-radius:10px;background:rgba(255,255,255,.7);color:#3a2a08;font:600 16px 'Sarabun',sans-serif;padding:0 8px;line-height:1}
+.nbtb button.on{background:#3a2a08;color:#ffe45e}
+.nbtb button:disabled{opacity:.4}
+.nbtb .sep{flex:none;width:1.5px;background:#d3ab25;margin:5px 2px}
+.nbsub{flex:none;padding:8px 10px;background:#fff8c9;border-bottom:1.5px solid #d3ab25;display:none;gap:6px;flex-wrap:wrap;align-items:center}
+.nbsub.on{display:flex}
+.nbsub .nblb{font-size:13px;color:#7a6420;margin-right:2px}
+.nbsub button.ch{border:0;border-radius:999px;padding:6px 13px;background:rgba(255,255,255,.85);box-shadow:inset 0 0 0 1.5px #d3ab25;color:#3a2a08;font-size:16px;line-height:1.2}
+.nbsub button.ch.on{background:#3a2a08;color:#ffe45e;box-shadow:none}
+.nbsw{width:34px;height:34px;border-radius:50%;border:2px solid rgba(0,0,0,.3);padding:0;flex:none}
+.nbsw.on{outline:3px solid #3a2a08;outline-offset:1px}
+.nbsw.none{background:#fff linear-gradient(135deg,transparent 45%,#c62828 45%,#c62828 55%,transparent 55%)}
+.nbs{flex:1;overflow:auto;padding:12px 10px calc(30px + env(safe-area-inset-bottom,0px));background:#f4d65a;position:relative;-webkit-overflow-scrolling:touch}
+.nbp{--pc:#fff4a3;--ink:#2d2412;--ln:rgba(120,90,10,.24);--lh:32px;--pt:20px;position:relative;max-width:760px;margin:0 auto;min-height:calc(100vw * 1.3);box-sizing:border-box;padding:var(--pt) 18px 60px 22px;background-color:var(--pc);color:var(--ink);font:400 18px/1.78 'Sarabun','Loma',sans-serif;white-space:pre-wrap;word-break:break-word;overflow-wrap:anywhere;outline:none;border-radius:6px;box-shadow:0 3px 0 rgba(120,90,10,.28),0 10px 24px rgba(100,70,0,.25);-webkit-user-select:text;user-select:text;caret-color:currentColor}
+@media (min-width:700px){.nbp{min-height:900px;padding:26px 40px 80px 46px;--pt:26px}}
+.nbp[data-pc=y]{--pc:#fff4a3}.nbp[data-pc=w]{--pc:#ffffff}.nbp[data-pc=c]{--pc:#fbf1dc}.nbp[data-pc=p]{--pc:#ffe1ea}.nbp[data-pc=g]{--pc:#dcf5e4}.nbp[data-pc=b]{--pc:#dcecff}.nbp[data-pc=v]{--pc:#ebe2ff}
+.nbp[data-pc=d]{--pc:#2b2a33;--ink:#f3f0e6;--ln:rgba(255,255,255,.15)}
+.nbp[data-pk=ruled]{background-image:linear-gradient(to bottom,transparent calc(var(--lh) - 1px),var(--ln) calc(var(--lh) - 1px));background-size:100% var(--lh);background-position:0 var(--pt)}
+.nbp[data-pk=grid]{background-image:linear-gradient(var(--ln) 1px,transparent 1px),linear-gradient(90deg,var(--ln) 1px,transparent 1px);background-size:28px 28px;background-position:0 var(--pt)}
+.nbp[data-pk=dot]{background-image:radial-gradient(circle,var(--ln) 1.6px,transparent 2.2px);background-size:28px 28px;background-position:0 var(--pt)}
+.nbp.empty::before{content:attr(data-ph);position:absolute;left:22px;top:var(--pt);opacity:.45;pointer-events:none;white-space:nowrap}
+.nbp div,.nbp p{margin:0}
+.nbp h1{margin:6px 0 2px;font-size:30px;line-height:1.4;font-weight:600}
+.nbp h2{margin:4px 0 2px;font-size:24px;line-height:1.5;font-weight:600}
+.nbp h3{margin:2px 0;font-size:20px;line-height:1.6;font-weight:600}
+.nbp ul,.nbp ol{margin:0;padding-left:30px}
+.nbp li{margin:0}
+.nbp blockquote{margin:6px 0;padding:3px 14px;border-left:4px solid #d9a21c;background:rgba(217,162,28,.14);border-radius:0 8px 8px 0}
+.nbp hr{border:0;border-top:2px dashed currentColor;opacity:.35;margin:14px 0;height:0}
+.nbp .im{margin:6px 0;line-height:0;white-space:normal}
+.nbp .im img,.nbp img{display:inline-block;max-width:100%;height:auto;border-radius:6px;vertical-align:bottom}
+.nbp img.sel{outline:3px solid #e8820c;outline-offset:2px}
+.nbp .todo{position:relative;padding-left:32px;min-height:1.78em}
+.nbp .todo::before{content:"";position:absolute;left:4px;top:calc((1.78em - 18px) / 2);width:18px;height:18px;box-sizing:border-box;border:2px solid currentColor;border-radius:5px;opacity:.7}
+.nbp .todo.done{opacity:.6;text-decoration:line-through}
+.nbp .todo.done::before{background:currentColor;opacity:.75}
+.nbp .todo.done::after{content:"";position:absolute;left:9px;top:calc((1.78em - 18px) / 2 + 3px);width:5px;height:9px;border:solid var(--pc);border-width:0 2.5px 2.5px 0;transform:rotate(45deg)}
+.nbp.rd2{max-width:none;margin:0;box-shadow:none;border-radius:0;background-image:none!important}
+.nbp.rd{--pt:64px;width:794px;max-width:none;min-height:1123px;margin:0;padding:64px 60px 72px;box-shadow:none;border-radius:0;background-image:none!important;font-size:18px}
+.nbhost{position:fixed;left:-12000px;top:0;width:794px;pointer-events:none;visibility:hidden}
+.nbbar{flex:none;display:flex;align-items:center;justify-content:center;gap:8px;padding:8px 10px calc(8px + env(safe-area-inset-bottom,0px));background:linear-gradient(#ffdb3d,#ffc91a);box-shadow:0 -2px 0 #bf8c00}
+.nbbar button{border:0;border-radius:12px;height:42px;min-width:44px;padding:0 12px;background:rgba(255,255,255,.65);color:#3a2a08;font:600 16px 'Sarabun',sans-serif;box-shadow:inset 0 0 0 1.5px rgba(110,70,0,.35)}
+.nbbar button:disabled{opacity:.4}
+.nbbar .pgb{min-width:120px;background:#3a2a08;color:#ffe45e;box-shadow:none}
+.nbsh{position:absolute;inset:0;z-index:6;background:rgba(40,25,0,.5);display:flex;align-items:flex-end;justify-content:center;animation:nbfade .18s}
+@keyframes nbfade{from{opacity:0}to{opacity:1}}
+.nbsc{width:min(560px,100%);max-height:88%;overflow:auto;background:#fff9d6;border-radius:22px 22px 0 0;padding:14px 14px calc(16px + env(safe-area-inset-bottom,0px));box-shadow:0 -6px 24px rgba(0,0,0,.3);display:flex;flex-direction:column;gap:10px;animation:nbup .22s ease-out;color:#3a2a08}
+@keyframes nbup{from{transform:translateY(40px)}to{transform:none}}
+.nbsc h3{margin:0;font:500 20px 'Mitr','Sarabun',sans-serif;display:flex;align-items:center;justify-content:space-between;gap:8px}
+.nbsc h3 button{border:0;background:transparent;font-size:22px;color:#7a6420;width:36px;height:36px}
+.nbsc .sub{font-size:14px;color:#7a6420;margin:-4px 0 0}
+.nbrow{display:flex;align-items:center;gap:12px;width:100%;border:0;background:rgba(255,255,255,.75);border-radius:14px;padding:12px 14px;font:500 16px 'Sarabun',sans-serif;color:#3a2a08;text-align:left;box-shadow:inset 0 0 0 1.5px #ead27a;min-height:48px}
+.nbrow .ic{font-size:21px;width:28px;text-align:center;flex:none}
+.nbrow small{display:block;font-size:13px;color:#7a6420;font-weight:400}
+.nbrow.dg{color:#b3261e}
+.nbrow:disabled{opacity:.45}
+.nbrow.on{background:#3a2a08;color:#ffe45e;box-shadow:none}
+.nbrow.on small{color:#f3d97a}
+.nbgr{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.nbseg{display:flex;gap:6px}
+.nbseg button{flex:1;border:0;border-radius:12px;padding:10px 8px;background:rgba(255,255,255,.75);box-shadow:inset 0 0 0 1.5px #ead27a;font:500 15px 'Sarabun',sans-serif;color:#3a2a08}
+.nbseg button.on{background:#3a2a08;color:#ffe45e;box-shadow:none}
+.nbrw{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.nbpv{display:block;margin:0 auto 4px;width:54px;height:70px;border-radius:6px;border:2px solid rgba(0,0,0,.25);padding:0;position:relative;flex:none;background-color:var(--pc,#fff4a3)}
+.nbpv.on{outline:3px solid #3a2a08;outline-offset:1px}
+.nbpv[data-pk=ruled]{background-image:linear-gradient(to bottom,transparent 7px,rgba(100,70,0,.35) 7px);background-size:100% 8px}
+.nbpv[data-pk=grid]{background-image:linear-gradient(rgba(100,70,0,.3) 1px,transparent 1px),linear-gradient(90deg,rgba(100,70,0,.3) 1px,transparent 1px);background-size:9px 9px}
+.nbpv[data-pk=dot]{background-image:radial-gradient(circle,rgba(100,70,0,.5) 1px,transparent 1.5px);background-size:9px 9px}
+.nbpl{display:flex;align-items:center;gap:6px;padding:8px;border-radius:14px;background:rgba(255,255,255,.75);box-shadow:inset 0 0 0 1.5px #ead27a}
+.nbpl.on{box-shadow:inset 0 0 0 3px #3a2a08}
+.nbpl .no{flex:none;width:30px;height:30px;border-radius:50%;background:#ffd93b;display:grid;place-items:center;font-weight:700}
+.nbpl .tx{flex:1;min-width:0;text-align:left;border:0;background:transparent;font:500 15px 'Sarabun',sans-serif;color:#3a2a08;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding:6px 2px}
+.nbpl button.mv{border:0;background:rgba(255,255,255,.8);border-radius:9px;width:34px;height:34px;font-size:16px;color:#3a2a08}
+.nbpl button.mv:disabled{opacity:.3}
+.nbfld{display:flex;flex-direction:column;gap:4px;font-size:14px;color:#7a6420}
+.nbfld input[type=text]{border:0;border-radius:12px;padding:11px 14px;font-size:16px;background:#fffdf0;box-shadow:inset 0 0 0 1.5px #d3ab25;color:#3a2a08}
+.nbcr{display:flex;align-items:center;gap:6px;padding:8px;border-radius:14px;background:rgba(255,255,255,.75);box-shadow:inset 0 0 0 1.5px #ead27a;flex-wrap:wrap}
+.nbcr input.ic{width:48px;text-align:center;border:0;border-radius:10px;padding:8px 2px;font-size:20px;background:#fffdf0;box-shadow:inset 0 0 0 1.5px #d3ab25}
+.nbcr input.nm{flex:1;min-width:90px;border:0;border-radius:10px;padding:9px 10px;font-size:16px;background:#fffdf0;box-shadow:inset 0 0 0 1.5px #d3ab25;color:#3a2a08}
+.nbcr .nbcw{width:22px;height:22px;border-radius:50%;border:2px solid rgba(0,0,0,.25);padding:0}
+.nbcr .nbcw.on{outline:2px solid #3a2a08;outline-offset:1px}
+.nbcr button.mv{border:0;background:rgba(255,255,255,.8);border-radius:9px;width:34px;height:34px;font-size:15px;color:#3a2a08}
+.nbstat{font-size:13px;color:#7a6420;text-align:center;line-height:1.5}
+.nbprog{position:absolute;inset:0;z-index:9;background:rgba(40,25,0,.55);display:grid;place-items:center}
+.nbprog>div{background:#fff9d6;border-radius:18px;padding:20px 26px;font:500 18px 'Mitr','Sarabun',sans-serif;color:#3a2a08;text-align:center;box-shadow:0 10px 30px rgba(0,0,0,.35)}
+.nbprog small{display:block;font:400 14px 'Sarabun',sans-serif;color:#7a6420;margin-top:4px}
+.nbprog i{display:block;height:7px;border-radius:4px;background:#ead27a;margin-top:12px;overflow:hidden}
+.nbprog i b{display:block;height:100%;width:0;background:#3a2a08;transition:width .2s}
+
+/* ----- pen, objects, gestures ----- */
+.nbpw{position:relative;max-width:760px;margin:0 auto}
+.nbpw .nbp{margin:0}
+.nbol{position:absolute;inset:0;pointer-events:none;overflow:hidden;z-index:2;border-radius:6px;color:#2d2412}
+.nbol[data-pc=d]{color:#f3f0e6}
+.nbos{position:absolute;inset:0;z-index:1}
+.nbink,.nblive{position:absolute;left:0;top:0;width:100%;height:100%;display:block;pointer-events:none;z-index:2}
+.penmode .nblive{pointer-events:auto;touch-action:none;cursor:crosshair;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.penmode .nbp{-webkit-user-select:none;user-select:none}
+.nbobj{position:absolute;left:0;top:0;transform-origin:0 0;pointer-events:auto;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+.nbobj.sel{outline:2px dashed #e8820c;outline-offset:3px}
+.nbobj.nboi img{display:block;width:100%;height:100%;border-radius:6px;pointer-events:none;-webkit-user-drag:none}
+.nbobj.nbok canvas{pointer-events:none}
+.nbobj.nbot,.nbtxh{font-size:20px;line-height:1.5;padding:4px 6px;white-space:pre-wrap;word-break:break-word;overflow-wrap:anywhere;min-height:1.5em}
+.nbobj.nbot{color:inherit}
+.nbobj.nbot.nbed{-webkit-user-select:text;user-select:text;background:rgba(255,255,255,.35);outline:none;caret-color:currentColor}
+.nbobj.nbot.sel.nbed{outline:2px dashed #e8820c}
+.nbobj.nbot div,.nbobj.nbot p,.nbtxh div,.nbtxh p{margin:0}
+.nbobj.nbot h1,.nbtxh h1{font-size:1.5em;line-height:1.4;margin:.15em 0;font-weight:600}
+.nbobj.nbot h2,.nbtxh h2{font-size:1.25em;line-height:1.4;margin:.1em 0;font-weight:600}
+.nbobj.nbot h3,.nbtxh h3{font-size:1.1em;margin:.1em 0;font-weight:600}
+.nbobj.nbot ul,.nbobj.nbot ol,.nbtxh ul,.nbtxh ol{margin:0;padding-left:1.5em}
+.nbobj.nbot blockquote,.nbtxh blockquote{margin:.2em 0;padding:.1em .6em;border-left:4px solid #d9a21c}
+.nbdel{position:absolute;display:none;width:38px;height:38px;padding:0;border:0;border-radius:50%;background:#3a2a08;color:#fff;font-size:18px;line-height:1;box-shadow:0 4px 12px rgba(0,0,0,.4);pointer-events:auto;z-index:5}
+.nbdel.on{display:grid;place-items:center}
+.nbpen{flex:none;display:none;flex-direction:column;background:#fff8c9;border-bottom:1.5px solid #d3ab25}
+.nbpen.on{display:flex}
+.nbpa{display:flex;gap:4px;overflow-x:auto;padding:6px 8px 4px;scrollbar-width:none;align-items:center;-webkit-overflow-scrolling:touch}
+.nbpa::-webkit-scrollbar,.nbpb::-webkit-scrollbar{display:none}
+.nbpen .pt{flex:none;min-width:46px;height:50px;border:0;border-radius:11px;background:rgba(255,255,255,.75);color:#3a2a08;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;padding:0 5px;box-shadow:inset 0 0 0 1.5px #ead27a}
+.nbpen .pt span{font-size:19px;line-height:1}
+.nbpen .pt small{font:500 10.5px/1.1 'Sarabun',sans-serif;white-space:nowrap}
+.nbpen .pt.on{background:#3a2a08;color:#ffe45e;box-shadow:none}
+.nbpen .pt:disabled{opacity:.4}
+.nbpen i.sp{flex:none;width:1.5px;height:28px;background:#d3ab25;margin:0 2px}
+.nbpb{display:flex;gap:7px;overflow-x:auto;padding:4px 10px 6px;scrollbar-width:none;align-items:center}
+.nbpb .nbsw{width:30px;height:30px;flex:none}
+.nbpb .nbrb{position:relative;background:conic-gradient(#f44,#fa0,#ee3,#4c4,#3cf,#a4f,#f44);overflow:hidden;display:block}
+.nbpb .nbrb input{position:absolute;inset:-8px;opacity:0;width:50px;height:50px;cursor:pointer;border:0;padding:0}
+.nbpc{display:flex;gap:10px;align-items:center;padding:2px 10px 8px;flex-wrap:wrap}
+.nbpsl{display:flex;flex-direction:column;font-size:12px;color:#7a6420;min-width:96px;flex:1 1 110px}
+.nbpsl input{width:100%;accent-color:#3a2a08;margin:4px 0 0}
+.nbpv2{width:130px;height:36px;border-radius:8px;box-shadow:inset 0 0 0 1.5px #d3ab25;flex:none}
+.nbph{font-size:13px;color:#7a6420;flex:1}
+.nbpen.col .nbpb,.nbpen.col .nbpc{display:none}
+.nbpen .pt.sm{min-width:44px;height:42px}
+</style>
 </head>
 <body>
 <div class="room">
   <div class="wall">
     <div class="lights" id="lights" aria-hidden="true"></div>
     <div class="wallhead">
-      <div class="ttl"><h1>ตู้หนังสือ 📚</h1><div class="pills"><button class="snd" id="snd"></button><button class="snd" id="mus"></button><button class="snd" id="roomBtn"></button><button class="snd" id="decBtn" aria-pressed="false" title="ตกแต่งห้อง ธีมเทศกาล ของตกแต่ง สี ไฟ เอฟเฟกต์">ตกแต่งห้อง 🎨</button><button class="snd" id="bkBtn" title="สำรองข้อมูลการจัดตู้เป็นไฟล์เดียว หรือนำกลับจากไฟล์สำรอง">สำรอง 💾</button><button class="snd" id="inst" hidden>ติดตั้งเป็นแอป 🖥️</button></div></div>
+      <div class="ttl"><h1>ตู้หนังสือ 📚</h1><div class="pills"><button class="snd" id="snd"></button><button class="snd" id="mus"></button><button class="snd" id="roomBtn"></button><button class="snd" id="decBtn" aria-pressed="false" title="ตกแต่งห้อง ธีมเทศกาล ของตกแต่ง สี ไฟ เอฟเฟกต์">ตกแต่งห้อง 🎨</button><button class="snd" id="bkBtn" title="สำรองข้อมูลการจัดตู้เป็นไฟล์เดียว หรือนำกลับจากไฟล์สำรอง">สำรอง 💾</button><button class="snd" id="nbBtn" title="สมุดจด: จดโน้ตเป็นหน้าๆ แยกหมวด ใส่รูป วาดมือ ส่งออกเป็น PDF/รูป และส่งเข้าตู้หนังสือ">สมุดจด 📒</button><button class="snd" id="inst" hidden>ติดตั้งเป็นแอป 🖥️</button></div></div>
       <div class="deco" aria-hidden="true">
         <svg class="win" viewBox="0 0 70 96"><defs><linearGradient id="gsky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:var(--sky1)"/><stop offset="1" style="stop-color:var(--sky2)"/></linearGradient></defs>
           <rect x="6" y="8" width="58" height="76" rx="3" style="fill:var(--trim)"/><rect x="11" y="13" width="48" height="66" fill="url(#gsky)"/>
@@ -2461,8 +2640,9 @@ function openEditor(b){
 function paintArrows(){const l=R.book?listFor(R.book):[],i=l.indexOf(R.book);$('#rprev').hidden=i<1;$('#rnext').hidden=i<0||i>=l.length-1}
 function stepBook(d){if(!R.book)return;const l=listFor(R.book),n=l[l.indexOf(R.book)+d];if(n)nav('r-'+n.id,'replace')}
 /* the reader's own buttons and the app's top bar go away together: hiding the UI asks for full screen, showing it leaves full screen */
-function showUI(){if(NT.on)return;const rd=$('#reader');rd.classList.remove('hide-ui');clearTimeout(R.uiT);fs(false);R.uiT=setTimeout(()=>{if(!rd.classList.contains('on')||rd.classList.contains('closing'))return;if($('#gobar').contains(document.activeElement)){showUI();return}rd.classList.add('hide-ui')},5000)}
-function hideUI(){if(NT.on)return;clearTimeout(R.uiT);$('#reader').classList.add('hide-ui')}
+function showUI(ms){ms=typeof ms==='number'?ms:5000;      // (used as an event listener too: then the first argument is the event, not a time)
+  if(NT.on)return;const rd=$('#reader');rd.classList.remove('hide-ui');clearTimeout(R.uiT);fs(false);R.uiT=setTimeout(()=>{if(!rd.classList.contains('on')||rd.classList.contains('closing'))return;if($('#gobar').contains(document.activeElement)){showUI();return}rd.classList.add('hide-ui')},ms)}
+function hideUI(){if(NT.on)return;clearTimeout(R.uiT);$('#reader').classList.add('hide-ui');$('#brt').classList.remove('on')}
 function uiHint(){      // the first time the buttons are hidden: say how to get them back
   let seen=false;try{seen=localStorage.getItem('shelf-fs-hint')==='1';localStorage.setItem('shelf-fs-hint','1')}catch(e){}
   if(!seen)toast('แตะที่หน้าหนังสือเพื่อเรียกปุ่มกลับมา 👆',[],3200);
@@ -3562,10 +3742,10 @@ async function bkBuild(full){
   if(decT)decFlush();
   const data={app:BK_APP,v:1,at:Date.now(),cabs,cats,books:out,ann,
     ui:{nav,rdN:ui.rdN||null,cab:cabs.some(k=>k.id===S.cab)?S.cab:(cabs[0]&&cabs[0].id)||null},
-    decor:JSON.parse(JSON.stringify(D)),room,music:!!S.music,eye:(await bkKv('eye'))||null,pinui:(await bkKv('pinui'))||null};
+    nb:await nbExportData(false),decor:JSON.parse(JSON.stringify(D)),room,music:!!S.music,eye:(await bkKv('eye'))||null,pinui:(await bkKv('pinui'))||null};
   if(full){data.full=true;data.vlock=vlock||null;data.pw=pwHash||null}
   const blob=full?null:new Blob([JSON.stringify(data)],{type:'application/json'});
-  return {data,blob,n:out.length,shelves:cats.length,cabs:cabs.length};
+  return {data,blob,n:out.length,shelves:cats.length,cabs:cabs.length,nbn:data.nb.notes.length};
 }
 function bkParse(txt){                     // the file comes from outside: check every part before using it
   let d;try{d=JSON.parse(txt)}catch(e){return null}
@@ -3578,7 +3758,7 @@ function bkParse(txt){                     // the file comes from outside: check
     if(typeof r.cover!=='string'||!/^data:image\//.test(r.cover))r.cover=null;
     return r;
   });
-  return {full,vlock:full?lk(d.vlock):null,pw:full&&typeof d.pw==='string'&&d.pw?d.pw.slice(0,200):null,cabs,cats,books,ann:d.ann&&typeof d.ann==='object'?d.ann:{},ui:d.ui&&typeof d.ui==='object'?d.ui:{},decor:d.decor,room:d.room,music:d.music,eye:d.eye,pinui:d.pinui,at:+d.at||0};
+  return {full,vlock:full?lk(d.vlock):null,pw:full&&typeof d.pw==='string'&&d.pw?d.pw.slice(0,200):null,cabs,cats,books,ann:d.ann&&typeof d.ann==='object'?d.ann:{},ui:d.ui&&typeof d.ui==='object'?d.ui:{},decor:d.decor,room:d.room,music:d.music,eye:d.eye,pinui:d.pinui,nb:nbCleanData(d.nb),at:+d.at||0};
 }
 /* which backup book goes with which book on this device: the same id, else the same name and size, else a size nobody else has */
 async function bkPlan(p){
@@ -3606,6 +3786,7 @@ async function bkPlan(p){
 }
 async function bkApply(p,pl){
   if(!idb)throw new Error('nodb');
+  if(p.nb)await nbRestoreData(p.nb);      // (the notebook is merged: nothing that is here is removed)
   const recs=[],idOf=new Map();
   for(const B of pl.items){
     const r={...B},L=pl.hit.get(B.id);
@@ -3737,7 +3918,7 @@ function backupDialog(){
       };
       out.replaceChildren(
         h('p',{id:'bkSum'},'ไฟล์สำรอง'+(p.full?'แบบเข้ารหัส ':'')+(when?'เมื่อ '+when:'')+': '+pl.items.length+' เล่ม '),
-        h('ul',{},h('li',{id:'bkHave'},'มีไฟล์ PDF ในเครื่องนี้แล้ว '+pl.have+' เล่ม (เปิดอ่านได้ทันที)'),h('li',{id:'bkMiss'},'ต้องใส่ไฟล์ PDF ใหม่ '+pl.miss+' เล่ม (ขึ้นเป็นปกจางๆ มี ☁️ ใส่ทีหลังได้)')),
+        h('ul',{},h('li',{id:'bkHave'},'มีไฟล์ PDF ในเครื่องนี้แล้ว '+pl.have+' เล่ม (เปิดอ่านได้ทันที)'),h('li',{id:'bkMiss'},'ต้องใส่ไฟล์ PDF ใหม่ '+pl.miss+' เล่ม (ขึ้นเป็นปกจางๆ มี ☁️ ใส่ทีหลังได้)'),p.nb&&p.nb.notes.length?h('li',{id:'bkNb'},'สมุดจด '+p.nb.notes.length+' โน้ต (รวมกับของในเครื่อง ไม่ลบของเดิม)'):null),
         h('p',{class:'note'},'การจัดตู้ในเครื่องนี้จะถูกแทนที่ด้วยของในไฟล์ เล่มที่เพิ่มหลังวันสำรองจะไปอยู่ชั้นแรกของตู้ '+(p.full?'':'ตู้ที่ล็อคและหนังสือที่ซ่อนไว้ในเครื่องนี้จะไม่ถูกแตะต้อง')),
         p.full?h('p',{class:'note',id:'bkFullNote'},'ไฟล์นี้รวมตู้ที่ล็อคและหนังสือที่ซ่อนไว้ด้วย ตู้ล็อค PIN หนังสือซ่อน และรหัสผ่านที่เครื่องนี้มีอยู่แล้วจะไม่ถูกเปลี่ยน ส่วนที่เครื่องนี้ยังไม่มีจะกลับมาพร้อม PIN เดิมตอนสำรอง'):null,
         h('p',{class:'note'},'อยากเก็บการจัดตู้ปัจจุบันไว้ก่อน ให้กด "บันทึกไฟล์สำรอง" ด้านบนก่อนนะ'),msg,go);
@@ -3766,13 +3947,13 @@ function backupDialog(){
   };
   ov.append(h('div',{class:'dlg bkp',role:'dialog','aria-label':'สำรองและนำข้อมูลกลับ'},h('h3',{},'สำรอง / นำข้อมูลกลับ 💾'),
     h('p',{class:'bkh'},'สำรองข้อมูล'),inf,
-    h('ul',{},h('li',{},'ในไฟล์: การจัดตู้ ชั้น ชื่อ ปก ความคืบหน้าการอ่าน โน้ต และการตกแต่งห้อง'),h('li',{},'ไม่มีตัว PDF ข้างใน ควรเก็บ PDF ไว้บน Drive อีกชุด'),h('li',{},'ตู้ที่ล็อคและหนังสือที่ซ่อนไว้ จะไม่ถูกใส่ในไฟล์ธรรมดา เพื่อความเป็นส่วนตัว (อยากรวมไว้ ใช้แบบเข้ารหัสด้านล่าง)')),
+    h('ul',{},h('li',{},'ในไฟล์: การจัดตู้ ชั้น ชื่อ ปก ความคืบหน้าการอ่าน โน้ตบนหน้า PDF สมุดจดทั้งหมด และการตกแต่งห้อง'),h('li',{},'ไม่มีตัว PDF ข้างใน ควรเก็บ PDF ไว้บน Drive อีกชุด'),h('li',{},'ตู้ที่ล็อคและหนังสือที่ซ่อนไว้ จะไม่ถูกใส่ในไฟล์ธรรมดา เพื่อความเป็นส่วนตัว (อยากรวมไว้ ใช้แบบเข้ารหัสด้านล่าง)')),
     saveB,shareB,h('p',{class:'bkh'},'สำรองทั้งหมด (เข้ารหัส)'),encB,encBox,
     h('p',{class:'bkh'},'นำข้อมูลกลับ'),pickB,fi,out,
     h('div',{class:'acts'},h('button',{class:'btn alt',id:'bkClose',type:'button',onclick:()=>{if(!busy)ov.remove()}},'ปิด'))));
   document.body.append(ov);sfx('card');
   bkBuild(false).then(r=>{
-    built=r;inf.textContent='พร้อมสำรอง '+r.n+' เล่ม '+r.shelves+' ชั้น '+r.cabs+' ตู้ (ไฟล์ประมาณ '+size(r.blob)+')';
+    built=r;inf.textContent='พร้อมสำรอง '+r.n+' เล่ม '+r.shelves+' ชั้น '+r.cabs+' ตู้'+(r.nbn?' และสมุดจด '+r.nbn+' โน้ต':'')+' (ไฟล์ประมาณ '+size(r.blob)+')';
     saveB.disabled=busy;shareB.hidden=!canShare(r.blob);
   }).catch(()=>{inf.textContent='เตรียมไฟล์ไม่สำเร็จ 😢 ลองปิดแล้วเปิดใหม่'});
 }
@@ -4751,7 +4932,7 @@ $('#reye').onclick=()=>{
   toast(eyeLv?'ถนอมสายตา ระดับ '+eyeLv+' จาก 4 ('+EYE_NAMES[eyeLv]+') 🌙':'ปิดโหมดถนอมสายตา',[],1800);
 };
 $('#rfav').onclick=()=>{if(R.book)setFav(R.book,!R.book.fav)};
-$('#pages').addEventListener('click',()=>{if(Date.now()-(R.pzT||0)<450)return;if($('#reader').classList.contains('hide-ui'))showUI();else{hideUI();uiHint()}});   // (a pinch must not count as a tap)
+$('#pages').addEventListener('click',()=>{if(BR.hit){BR.hit=false;return}if(Date.now()-(R.pzT||0)<450)return;if($('#reader').classList.contains('hide-ui'))showUI();else{hideUI();uiHint()}});   // (a pinch, or the click a brightness swipe may leave behind, must not count as a tap; a real tap right after a swipe works at once)
 /* ---- pinch zoom: only the pages grow; the header, buttons, arrows and drops stay exactly where they are ---- */
 const ZMAX=4,pz={on:false,pan:null,raf:0};
 const pgSize=d=>{const w=R.W*R.Z;d.style.width=w+'px';d.style.height=w*(d._hr||1.4142)+'px'};
@@ -4820,36 +5001,38 @@ function pzEnd(){
   $('#zpill').onclick=()=>{const r=box.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2;zoomAt(1,cx,cy,anchorAt(cx,cy));zoomCommit()};
 }
    // (full screen must be asked for inside the tap itself)
-/* ---- brightness: swipe up = brighter, swipe down = dimmer, anywhere on the page while the buttons show (the buttons themselves keep their own taps) ---- */
-const BR={v:1,id:null,x:0,y:0,y0:0,v0:1,act:false,hT:0};
+/* ---- brightness: swipe right = brighter, swipe left = dimmer, anywhere on the page while the buttons show (the buttons themselves keep their own taps; up/down still scrolls the book) ---- */
+const BR={v:1,id:null,x:0,y:0,x0:0,v0:1,act:false,hit:false,hT:0};      // hit: this touch changed the brightness (so the click / the swipe-back that may follow is not a tap or a "go back")
 try{const sv=parseFloat(localStorage.getItem('shelf-bright'));if(sv>=.1&&sv<=1)BR.v=sv}catch(e){}
 function brPaint(){const p=Math.round(BR.v*100);$('#dimv').style.opacity=String(+(1-BR.v).toFixed(3));$('#brtI').style.width=p+'%';$('#brtN').textContent=p+'%';$('#brt').setAttribute('aria-label','ความสว่าง '+p+' เปอร์เซ็นต์')}
 brPaint();
 {
   const box=$('#pages');
   const brOk=()=>{const rd=$('#reader');return rd.classList.contains('on')&&!rd.classList.contains('hide-ui')&&!rd.classList.contains('closing')&&!NT.on&&R.Z<=1.005&&!pz.on&&!pz.pan&&!document.querySelector('.ov')};
-  const brHint=()=>{let seen=false;try{seen=localStorage.getItem('shelf-br-hint')==='1';localStorage.setItem('shelf-br-hint','1')}catch(e){}if(!seen)toast('ตอนเห็นปุ่ม ปัดขึ้น/ลง = ปรับแสง 🔆 แตะหน้าเพื่อซ่อนปุ่มแล้วเลื่อนอ่านได้ตามปกติ',[],4200)};
+  const brHint=()=>{let seen=false;try{seen=localStorage.getItem('shelf-br-hint2')==='1';localStorage.setItem('shelf-br-hint2','1')}catch(e){}if(!seen)toast('ตอนเห็นปุ่ม ปัดขวา = สว่างขึ้น · ปัดซ้าย = มืดลง 🔆 แตะหน้าเพื่อซ่อนปุ่ม',[],3600)};
   const brEnd=()=>{
-    if(BR.act){R.pzT=Date.now();try{localStorage.setItem('shelf-bright',String(BR.v))}catch(e){}clearTimeout(BR.hT);BR.hT=setTimeout(()=>$('#brt').classList.remove('on'),1100);showUI()}
+    if(BR.act){try{localStorage.setItem('shelf-bright',String(BR.v))}catch(e){}clearTimeout(BR.hT);BR.hT=setTimeout(()=>$('#brt').classList.remove('on'),900);showUI(1800)}      // (the buttons go away soon after the last swipe; a tap hides them at once)
     BR.id=null;BR.act=false;
   };
   box.addEventListener('pointerdown',e=>{
+    BR.hit=false;
     if(e.pointerType==='mouse')return;
-    if(BR.id!==null&&e.pointerId!==BR.id){brEnd();return}      // a second finger: that is a pinch, not ours
-    if(!e.isPrimary||!brOk())return;
-    BR.id=e.pointerId;BR.x=e.clientX;BR.y=e.clientY;BR.act=false;
+    if(!e.isPrimary){if(BR.id!==null)brEnd();return}      // a second finger: that is a pinch, not ours
+    BR.id=null;BR.act=false;
+    if(!brOk())return;
+    BR.id=e.pointerId;BR.x=e.clientX;BR.y=e.clientY;
   });
   box.addEventListener('pointermove',e=>{
     if(e.pointerId!==BR.id)return;
     const dx=e.clientX-BR.x,dy=e.clientY-BR.y;
     if(!BR.act){
-      if(Math.abs(dx)>28&&Math.abs(dx)>Math.abs(dy)){BR.id=null;return}      // sideways: not ours
-      if(Math.abs(dy)<12||Math.abs(dy)<Math.abs(dx)*1.3)return;
+      if(Math.abs(dy)>28&&Math.abs(dy)>Math.abs(dx)){BR.id=null;return}      // up/down: the page scrolls, not ours
+      if(Math.abs(dx)<12||Math.abs(dx)<Math.abs(dy)*1.3)return;
       if(!brOk()){BR.id=null;return}
-      BR.act=true;BR.y0=e.clientY;BR.v0=BR.v;clearTimeout(R.uiT);clearTimeout(BR.hT);$('#brt').classList.add('on');brHint();
+      BR.act=true;BR.hit=true;BR.x0=e.clientX;BR.v0=BR.v;clearTimeout(R.uiT);clearTimeout(BR.hT);$('#brt').classList.add('on');brHint();
       try{box.setPointerCapture(e.pointerId)}catch(err){}
     }
-    BR.v=Math.min(1,Math.max(.1,BR.v0-(e.clientY-BR.y0)/Math.max(300,box.clientHeight*.7)));brPaint();
+    BR.v=Math.min(1,Math.max(.1,BR.v0+(e.clientX-BR.x0)/Math.max(240,box.clientWidth*.8)));brPaint();
     if(e.cancelable)e.preventDefault();
   });
   box.addEventListener('pointerup',e=>{if(e.pointerId===BR.id)brEnd()});
@@ -4868,12 +5051,13 @@ addEventListener('drop',e=>{e.preventDefault();const fl=e.dataTransfer?[...e.dat
 let sw=null;
 addEventListener('touchstart',e=>{
   if(e.touches.length!==1||(e.target.closest&&e.target.closest('#gobar'))){sw=null;return}
+  BR.hit=false;
   const t=e.touches[0],row=e.target.closest&&e.target.closest('.row,.tier');
   sw={x:t.clientX,y:t.clientY,t:Date.now(),sl:row?row.scrollLeft:0};
 },{passive:true});
 addEventListener('touchend',e=>{
   if(!sw)return;const t=e.changedTouches[0],dx=t.clientX-sw.x,dy=Math.abs(t.clientY-sw.y),s=sw;sw=null;
-  if(dx<90||dx<dy*2.5||Date.now()-s.t>800||NT.on||R.Z>1.02||$('.ov')||$('#pinsheet')||(window.visualViewport&&visualViewport.scale>1.05))return;
+  if(BR.hit||document.body.classList.contains('nb-open')||dx<90||dx<dy*2.5||Date.now()-s.t>800||NT.on||R.Z>1.02||$('.ov')||$('#pinsheet')||(window.visualViewport&&visualViewport.scale>1.05))return;
   if(S.reading)closeBook();
   else if(S.view!=='all'&&s.sl<=0)go('all');
 },{passive:true});
@@ -5584,15 +5768,1778 @@ function ntExportDlg(){
   document.body.append(ov);paint();sfx('card');
 }
 
+/* ======== notebook ======== */
+/* ======================================================================
+   สมุดจด (notebook): notes made of paper pages, shelves of categories, drawings, pictures,
+   import / export (PDF, PNG, JPG, TXT, MD, HTML, JSON) and "send to the bookshelf".
+   Everything is kept in the same IndexedDB ('kv' store, keys nb:...), no schema change.
+   ====================================================================== */
+const NBF=[['Sarabun','ปกติ'],['Noto Serif Thai','ทางการ'],['Mali','น่ารัก'],['Itim','ลายมือ'],['Mitr','หัวข้อ'],['Charmonman','หนังสือเชิญ']];
+const NBFN=new Set(NBF.map(f=>f[0]));
+const NBPC={y:['#fff4a3','เหลือง'],w:['#ffffff','ขาว'],c:['#fbf1dc','ครีม'],p:['#ffe1ea','ชมพู'],g:['#dcf5e4','มิ้นต์'],b:['#dcecff','ฟ้า'],v:['#ebe2ff','ม่วง'],d:['#2b2a33','ดำ']};
+const NBPK=[['plain','เปล่า'],['ruled','เส้นบรรทัด'],['grid','ตาราง'],['dot','จุด']];
+const NBTXT=['#2d2412','#c62828','#e65100','#2e7d32','#1565c0','#6a1b9a','#ad1457','#6d4c41','#546e7a','#ffffff'];
+const NBHL=['#fff176','#ffcc80','#f8bbd0','#b2ebf2','#c5e1a5','#d1c4e9'];
+const NBSZ=[['เล็ก',15],['ปกติ',18],['ใหญ่',22],['ใหญ่มาก',30]];
+const NBCC=['#e0ad40','#e57373','#f08a4b','#7cb342','#26a69a','#42a5f5','#7e57c2','#ec6b9e'];
+const NB_ID=/^[\w-]{1,40}$/,NB_APP='pdf-shelf-notes';
+const NBK={m:'nb:m:',n:'nb:n:',c:'nb:c'};
+const nbFam=f=>"'"+(NBFN.has(f)?f:'Sarabun')+"','Sarabun','Loma',sans-serif";
+const nbRC=(el,...k)=>el.replaceChildren(...k.flat().filter(x=>x!=null&&x!==false));   // (replaceChildren/append turn null into the text "null")
+const nbEsc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const nbLn=t=>'<div>'+(t?nbEsc(t):'<br>')+'</div>';
+const nbTd=(t,dn)=>'<div class="todo'+(dn?' done':'')+'">'+(t?nbEsc(t):'<br>')+'</div>';
+const nbHd=(n,t)=>'<h'+n+'>'+nbEsc(t)+'</h'+n+'>';
+const nbBold=t=>'<div><b>'+nbEsc(t)+'</b></div>';
+const nbQ=t=>'<blockquote>'+nbEsc(t)+'</blockquote>';
+const nbToday=()=>new Date().toLocaleDateString('th-TH',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
+const nbShort=()=>new Date().toLocaleDateString('th-TH',{day:'numeric',month:'short',year:'2-digit'});
+const NBTPL=[
+  ['blank','📄','โน้ตเปล่า','เริ่มจดได้เลย',()=>({t:'',pk:'ruled',h:nbLn()})],
+  ['todo','✅','สิ่งที่ต้องทำ','เช็กลิสต์ติ๊กได้',()=>({t:'สิ่งที่ต้องทำ',pk:'plain',h:nbHd(2,'วันนี้ '+nbToday())+nbTd('')+nbTd('')+nbTd('')+nbLn()+nbHd(3,'ถ้ามีเวลา')+nbTd('')+nbTd('')})],
+  ['diary','📔','ไดอารี่','บันทึกประจำวัน',()=>({t:'ไดอารี่ '+nbShort(),pk:'ruled',h:nbHd(2,nbToday())+nbBold('วันนี้รู้สึก 😊')+nbLn()+nbBold('เรื่องเด่นของวัน')+nbLn()+nbBold('สิ่งที่ขอบคุณ 🙏')+nbLn()})],
+  ['meet','🗒️','จดประชุม','วาระ มติ งานต่อ',()=>({t:'ประชุม '+nbShort(),pk:'plain',h:nbHd(2,'บันทึกการประชุม')+nbLn('วันที่: '+nbToday())+nbLn('ผู้เข้าร่วม: ')+nbHd(3,'วาระ')+nbLn()+nbHd(3,'มติที่ประชุม')+nbLn()+nbHd(3,'งานที่ต้องทำต่อ')+nbTd('')+nbTd('')})],
+  ['book','📖','สรุปหนังสือ','ชื่อ ผู้เขียน ประโยคเด็ด',()=>({t:'สรุปหนังสือ',pk:'ruled',h:nbHd(2,'ชื่อเรื่อง: ')+nbLn('ผู้เขียน: ')+nbLn('อ่านเมื่อ: '+nbShort())+nbLn('ให้คะแนน: ⭐⭐⭐⭐⭐')+nbHd(3,'ประโยคที่ชอบ')+nbQ('')+nbHd(3,'สรุปสั้นๆ')+nbLn()+nbHd(3,'ความคิดของฉัน')+nbLn()})],
+  ['shop','🛒','ซื้อของ','รายการที่ต้องซื้อ',()=>({t:'ซื้อของ',pk:'plain',h:nbHd(2,'รายการซื้อของ 🛒')+nbTd('')+nbTd('')+nbTd('')+nbTd('')+nbTd('')})],
+  ['week','📅','แพลนสัปดาห์','จันทร์ - อาทิตย์',()=>({t:'แพลนสัปดาห์',pk:'grid',h:['จันทร์','อังคาร','พุธ','พฤหัสบดี','ศุกร์','เสาร์','อาทิตย์'].map(d=>nbHd(3,d)+nbTd('')).join('')})]
+];
+const NBCATS0=()=>[{id:'g',n:'ทั่วไป',ic:'📝',c:NBCC[0]},{id:'w',n:'งาน',ic:'💼',c:NBCC[5]},{id:'s',n:'เรียน',ic:'🎓',c:NBCC[3]},{id:'d',n:'ไดอารี่',ic:'📔',c:NBCC[7]}];
+const NB={on:false,ready:false,cats:[],metas:new Map(),bodies:new Map(),cur:null,pi:0,cat:'all',q:'',sort:'up',grid:true,tm:0,rng:null,sub:'',img:null,pend:18,dirty:false,sv:Promise.resolve(),root:null};
+try{const u=JSON.parse(localStorage.getItem('shelf-nb-ui')||'{}');if(['up','cr','ti'].includes(u.sort))NB.sort=u.sort;if(typeof u.grid==='boolean')NB.grid=u.grid}catch(e){}
+const nbSaveUi=()=>{try{localStorage.setItem('shelf-nb-ui',JSON.stringify({sort:NB.sort,grid:NB.grid,pens:NB.pens,tool:NB.tool,pc:NB.pc,finger:NB.finger,pcol:NB.penCol}))}catch(e){}};
+
+/* ---------- reading HTML safely ---------- */
+const nbDoc=html=>new DOMParser().parseFromString('<body>'+html,'text/html');      // (an inert document: nothing in it runs and no picture is fetched)
+const NB_OK=new Set('P DIV BR B STRONG I EM U S STRIKE DEL H1 H2 H3 UL OL LI BLOCKQUOTE HR SPAN IMG'.split(' '));
+const NB_DROP=new Set('SCRIPT STYLE IFRAME OBJECT EMBED NOSCRIPT TEMPLATE HEAD TITLE META LINK SVG MATH FORM INPUT BUTTON SELECT TEXTAREA VIDEO AUDIO CANVAS'.split(' '));
+const NB_MAP={H4:'h3',H5:'h3',H6:'h3',SECTION:'div',ARTICLE:'div',MAIN:'div',HEADER:'div',FOOTER:'div',NAV:'div',ASIDE:'div',FIGURE:'div',TABLE:'div',TBODY:'div',THEAD:'div',TR:'div',PRE:'div',DL:'div',DT:'div',DD:'div',CENTER:'div',CODE:'span',A:'span',MARK:'span',SMALL:'span',SUB:'span',SUP:'span',LABEL:'span',TD:'span',TH:'span',FONT:'span',BIG:'span',ABBR:'span',CITE:'span',Q:'span',KBD:'span',TIME:'span'};
+const nbCol=v=>{v=String(v||'').trim();if(/^#[0-9a-f]{3,8}$/i.test(v))return v;const m=v.match(/^rgba?\(\s*(\d{1,3})\s*,\s*(\d{1,3})\s*,\s*(\d{1,3})\s*(?:,\s*([\d.]+)\s*)?\)$/i);return m&&!(m[4]!==undefined&&+m[4]===0)?v:''};
+function nbCopyStyle(from,to){
+  const s=from.style;if(!s)return;let v;
+  if((v=nbCol(s.color)))to.style.color=v;
+  if((v=nbCol(s.backgroundColor)))to.style.backgroundColor=v;
+  v=String(s.fontFamily||'').split(',')[0].replace(/['"]/g,'').trim();if(NBFN.has(v))to.style.fontFamily="'"+v+"'";
+  v=String(s.fontSize||'');if(/^\d{1,3}(\.\d+)?px$/.test(v)){const px=parseFloat(v);if(px>=8&&px<=96)to.style.fontSize=px+'px'}
+  v=String(s.fontWeight||'');if(v==='bold'||v==='bolder'||+v>=600)to.style.fontWeight='700';
+  if(s.fontStyle==='italic')to.style.fontStyle='italic';
+  v=String(s.textDecorationLine||s.textDecoration||'');{const d=[];if(/underline/.test(v))d.push('underline');if(/line-through/.test(v))d.push('line-through');if(d.length)to.style.textDecoration=d.join(' ')}
+  v=String(s.textAlign||'');if(/^(left|center|right|justify)$/.test(v))to.style.textAlign=v;
+}
+function nbClean(html){
+  const src=nbDoc(html).body,out=document.createElement('div');
+  const walk=(from,to,inList)=>{
+    for(const n of [...from.childNodes]){
+      if(n.nodeType===3){if(/^\s*$/.test(n.nodeValue)&&/\n/.test(n.nodeValue))continue;to.append(document.createTextNode(n.nodeValue.replace(/\r/g,'')));continue}
+      if(n.nodeType!==1)continue;
+      const t=n.tagName;if(NB_DROP.has(t))continue;
+      if(t==='IMG'){
+        const u=n.getAttribute('src')||'';if(!/^data:image\/(png|jpe?g|webp|gif);base64,[A-Za-z0-9+/=]+$/.test(u))continue;
+        const im=document.createElement('img');im.setAttribute('src',u);const w=String(n.style&&n.style.width||'');if(/^\d{1,3}%$/.test(w)&&parseInt(w)>=5)im.style.width=w;to.append(im);continue;
+      }
+      let tag=NB_OK.has(t)?t.toLowerCase():NB_MAP[t]||'';
+      if(!tag){walk(n,to,inList);continue}
+      if(tag==='li'&&!inList)tag='div';
+      if(tag==='strike'||tag==='del')tag='s';
+      const e=document.createElement(tag);
+      if(t==='FONT'){const c=nbCol(n.getAttribute('color'));if(c)e.style.color=c;const f=String(n.getAttribute('face')||'').split(',')[0].replace(/['"]/g,'').trim();if(NBFN.has(f))e.style.fontFamily="'"+f+"'"}
+      nbCopyStyle(n,e);
+      const cl=String(n.getAttribute('class')||'').split(/\s+/).filter(c=>c==='todo'||c==='done'||c==='im');if(cl.length&&(tag==='div'||tag==='p'))e.className=cl.join(' ');
+      walk(n,e,inList||tag==='ul'||tag==='ol');
+      if(tag==='span'&&!e.attributes.length&&!e.firstChild)continue;
+      to.append(e);
+    }
+  };
+  walk(src,out,false);nbWrapTop(out);
+  return out.innerHTML.replace(/>\s*\n\s*</g,'><')||'<div><br></div>';
+}
+function nbCleanPaste(html){        // what comes from another page keeps its bold/colours/lists but not its sizes and fonts
+  const b=nbDoc(nbClean(html)).body;
+  b.querySelectorAll('[style]').forEach(el=>{el.style.removeProperty('font-size');el.style.removeProperty('font-family');if(!el.getAttribute('style'))el.removeAttribute('style')});
+  b.querySelectorAll('span:not([style]):not([class])').forEach(s=>s.replaceWith(...s.childNodes));
+  return b.innerHTML;
+}
+function nbWrapTop(root){
+  const BL=/^(DIV|P|H1|H2|H3|UL|OL|BLOCKQUOTE|HR)$/;let run=null;
+  for(const n of [...root.childNodes]){
+    if(n.nodeType===1&&BL.test(n.tagName)){run=null;continue}
+    if(n.nodeType===1&&n.tagName==='BR'){if(!run){run=document.createElement('div');root.insertBefore(run,n)}run.append(n);run=null;continue}
+    if(!run){run=document.createElement('div');root.insertBefore(run,n)}
+    run.append(n);
+  }
+  if(!root.firstChild)root.innerHTML='<div><br></div>';
+}
+/* ---------- plain text / markdown of a page ---------- */
+function nbTxt(root,o={}){
+  let out='';const nl=()=>{if(out&&!out.endsWith('\n'))out+='\n'};
+  const walk=(n,ctx)=>{
+    if(n.nodeType===3){out+=n.nodeValue.replace(/\u00a0/g,' ');return}
+    if(n.nodeType!==1)return;
+    const t=n.tagName;
+    if(t==='BR'){out+='\n';return}
+    if(t==='IMG'){if(o.img)out+=o.img;return}
+    if(t==='HR'){nl();out+='──────────\n';return}
+    if(t==='UL'||t==='OL'){nl();[...n.children].forEach((li,i)=>{nl();out+='  '.repeat(ctx.d)+(t==='UL'?'• ':(i+1)+'. ');for(const c of li.childNodes)walk(c,{d:ctx.d+1});nl()});return}
+    const blk=/^(DIV|P|H1|H2|H3|LI|BLOCKQUOTE)$/.test(t);
+    if(blk)nl();
+    if(n.classList&&n.classList.contains('todo'))out+=n.classList.contains('done')?'[x] ':'[ ] ';
+    for(const c of n.childNodes)walk(c,ctx);
+    if(blk)nl();
+  };
+  for(const c of root.childNodes)walk(c,{d:0});
+  return out.replace(/[ \t]+\n/g,'\n').replace(/\n{3,}/g,'\n\n').trim();
+}
+function nbMdOf(root){
+  const inl=n=>{
+    let s='';
+    for(const c of n.childNodes){
+      if(c.nodeType===3){s+=c.nodeValue.replace(/\u00a0/g,' ').replace(/([\\`*_~])/g,'\\$1');continue}
+      if(c.nodeType!==1)continue;
+      const t=c.tagName;
+      if(t==='BR'){s+='  \n';continue}
+      if(t==='IMG'){s+='![]('+c.getAttribute('src')+')';continue}
+      let x=inl(c);if(!x.trim()){s+=x;continue}
+      const st=c.style||{},b=t==='B'||t==='STRONG'||st.fontWeight==='700'||st.fontWeight==='bold',i=t==='I'||t==='EM'||st.fontStyle==='italic',d=t==='S'||t==='STRIKE'||t==='DEL'||/line-through/.test(st.textDecoration||'');
+      const lead=x.match(/^\s*/)[0],trail=x.match(/\s*$/)[0];x=x.trim();
+      if(d)x='~~'+x+'~~';if(b)x='**'+x+'**';if(i)x='*'+x+'*';
+      s+=lead+x+trail;
+    }
+    return s;
+  };
+  const list=(el,d)=>{let o='';[...el.children].forEach((li,i)=>{const cl=li.cloneNode(true);const sub=[...cl.children].filter(c=>c.tagName==='UL'||c.tagName==='OL');sub.forEach(x=>x.remove());o+='  '.repeat(d)+(el.tagName==='UL'?'- ':(i+1)+'. ')+inl(cl).trim()+'\n';sub.forEach(x=>{o+=list(x,d+1)})});return o};
+  let out='',todoRun=false;
+  for(const n of root.children){
+    const t=n.tagName,isTodo=n.classList&&n.classList.contains('todo');
+    if(isTodo){out+='- ['+(n.classList.contains('done')?'x':' ')+'] '+inl(n).trim()+'\n';todoRun=true;continue}
+    if(todoRun){out+='\n';todoRun=false}
+    if(/^H[1-3]$/.test(t))out+='#'.repeat(+t[1])+' '+inl(n).trim()+'\n\n';
+    else if(t==='UL'||t==='OL')out+=list(n,0)+'\n';
+    else if(t==='BLOCKQUOTE')out+=inl(n).trim().split('\n').map(l=>'> '+l).join('\n')+'\n\n';
+    else if(t==='HR')out+='---\n\n';
+    else{const x=inl(n).trim();if(x)out+=x+'\n\n'}
+  }
+  return out.trim();
+}
+const nbWords=s=>{try{if(window.Intl&&Intl.Segmenter){let n=0;for(const x of new Intl.Segmenter('th',{granularity:'word'}).segment(s))if(x.isWordLike)n++;return n}}catch(e){}return (s.match(/\S+/g)||[]).length};
+
+/* ---------- store ---------- */
+async function nbLoad(){
+  if(NB.ready)return;
+  const rg=window.IDBKeyRange?IDBKeyRange.bound(NBK.m,NBK.m+'\uffff'):null;
+  const ms=(rg&&await idbReq('kv','readonly',s=>s.getAll(rg)))||[];
+  NB.metas=new Map(ms.filter(m=>m&&NB_ID.test(m.id||'')).map(m=>[m.id,m]));
+  const c=await idbReq('kv','readonly',s=>s.get(NBK.c));
+  NB.cats=Array.isArray(c)?c.filter(x=>x&&NB_ID.test(x.id||'')):NBCATS0();
+  NB.ready=true;
+}
+const NB_PC=new Map();      // (text of a page, remembered while the page is unchanged: typing in one page need not re-read the other pages)
+const NB_TC=new Map();      // (text of a text box, remembered by its html)
+const nbBoxTx=html=>{let t=NB_TC.get(html);if(t==null){t=nbTxt(nbDoc(html).body);if(NB_TC.size>800)NB_TC.clear();NB_TC.set(html,t)}return t};
+function nbMeta(n){
+  let tx='',im=0,ik=0;
+  for(const p of n.pg){
+    let c=NB_PC.get(p.id);
+    if(!c||c.h!==p.html){const d=nbDoc(p.html).body;c={h:p.html,tx:nbTxt(d),im:d.querySelectorAll('img').length};if(NB_PC.size>600)NB_PC.clear();NB_PC.set(p.id,c)}
+    im+=c.im;tx+=c.tx+'\n';
+    if(p.ink&&p.ink.length)ik++;
+    if(p.objs)for(const o of p.objs){if(o.t==='img')im++;else if(o.t==='ink')ik++;else if(o.t==='txt')tx+=nbBoxTx(o.html)+'\n'}
+  }
+  return {id:n.id,t:n.t,cat:n.cat,pin:n.pin?1:0,cr:n.cr,up:n.up,n:n.pg.length,tx:tx.replace(/\n{3,}/g,'\n\n').trim().slice(0,6000),pk:n.pg[0].pk,pc:n.pg[0].pc,tr:n.tr||0,im,ik};
+}
+async function nbPut(n){
+  const m=nbMeta(n);NB.metas.set(n.id,m);NB.bodies.set(n.id,n);
+  if(NB.bodies.size>12)for(const k of NB.bodies.keys()){if(k!==n.id&&!(NB.cur&&NB.cur.id===k)){NB.bodies.delete(k);if(NB.bodies.size<=10)break}}
+  await idbReq('kv','readwrite',s=>{s.put(n,NBK.n+n.id);return s.put(m,NBK.m+n.id)});
+  return m;
+}
+async function nbGet(id){
+  let n=NB.bodies.get(id);if(n)return n;
+  n=await idbReq('kv','readonly',s=>s.get(NBK.n+id));
+  if(n&&Array.isArray(n.pg)&&n.pg.length){NB.bodies.set(id,n);return n}
+  return null;
+}
+const nbDelNote=id=>{NB.metas.delete(id);NB.bodies.delete(id);return idbReq('kv','readwrite',s=>{s.delete(NBK.n+id);return s.delete(NBK.m+id)})};
+const nbSaveCats=()=>idbReq('kv','readwrite',s=>s.put(JSON.parse(JSON.stringify(NB.cats)),NBK.c));
+const nbCatOf=id=>NB.cats.find(c=>c.id===id)||null;
+function nbMake(tpl,cat){
+  const v=(tpl||NBTPL[0])[4](),now=Date.now();
+  return {id:rid(),t:v.t,cat:cat||'',pin:0,cr:now,up:now,font:'Sarabun',fs:18,pg:[{id:rid(),pk:v.pk,pc:'y',html:v.h}],tr:0};
+}
+/* ink and objects that come from outside: every number and string is checked */
+const nbNum=(v,lo,hi,d)=>{v=+v;return Number.isFinite(v)?Math.min(hi,Math.max(lo,v)):d};
+const NB_KINDS=['ball','fount','mark','pencil','brush','hl','er'];
+function nbCleanStroke(s,box){
+  if(!s||typeof s!=='object'||!Array.isArray(s.p))return null;
+  const p=[];
+  for(const a of s.p.slice(0,20000)){
+    if(!Array.isArray(a)||box.n<=0)continue;const x=+a[0],y=+a[1];if(!Number.isFinite(x)||!Number.isFinite(y))continue;
+    p.push([+nbNum(x,-60,520,0).toFixed(1),+nbNum(y,-60,6600,0).toFixed(1),+nbNum(a[2]==null?.5:a[2],0,1,.5).toFixed(2)]);box.n--;
+  }
+  if(!p.length)return null;
+  return {k:NB_KINDS.includes(s.k)?s.k:'ball',c:/^#[0-9a-f]{6}$/i.test(s.c||'')?s.c:'#2d2412',w:nbNum(s.w,.3,90,3),o:nbNum(s.o,.05,1,1),sd:(+s.sd|0)||1,p};
+}
+function nbCleanObj(o,box){
+  if(!o||typeof o!=='object')return null;
+  const b={id:NB_ID.test(o.id||'')?o.id:rid(),x:nbNum(o.x,-120,520,195),y:nbNum(o.y,-120,6600,200),w:nbNum(o.w,8,3000,200),s:nbNum(o.s,.05,12,1),r:nbNum(o.r,-60,60,0)};
+  if(o.t==='img'){const u=typeof o.src==='string'?o.src:'';if(u.length>9e6||!/^data:image\/(png|jpe?g|webp|gif);base64,[A-Za-z0-9+/=]+$/.test(u))return null;return {...b,t:'img',src:u,ar:nbNum(o.ar,.02,50,1)}}
+  if(o.t==='txt')return {...b,t:'txt',html:nbClean(String(o.html||'').slice(0,3e5))};
+  if(o.t==='ink'){const st=(Array.isArray(o.st)?o.st:[]).slice(0,8000).map(x=>nbCleanStroke(x,box)).filter(Boolean);return st.length?{...b,t:'ink',h:nbNum(o.h,8,6600,50),st}:null}
+  return null;
+}
+function nbCleanLayers(p){
+  const box={n:6e5},ink=[];
+  for(const s of (Array.isArray(p.ink)?p.ink.slice(0,8000):[])){const c=nbCleanStroke(s,box);if(c)ink.push(c)}
+  const objs=(Array.isArray(p.objs)?p.objs.slice(0,200):[]).map(o=>nbCleanObj(o,box)).filter(Boolean);
+  return {ink,objs,ph:Math.round(nbNum(p.ph,0,6000,0)),pw:Math.round(nbNum(p.pw,0,1400,0))};
+}
+/* a note that comes from outside (an import, a backup): check every part, clean every page */
+function nbCleanNote(x,known){
+  if(!x||typeof x!=='object'||!Array.isArray(x.pg)||!x.pg.length)return null;
+  const s=(v,n)=>typeof v==='string'?v.slice(0,n):'',now=Date.now();
+  const pg=x.pg.slice(0,300).filter(p=>p&&typeof p.html==='string').map(p=>({id:NB_ID.test(p.id||'')?p.id:rid(),pk:NBPK.some(k=>k[0]===p.pk)?p.pk:'ruled',pc:NBPC[p.pc]?p.pc:'y',html:nbClean(p.html.slice(0,12e6)),...nbCleanLayers(p)}));
+  if(!pg.length)return null;
+  return {id:NB_ID.test(x.id||'')?x.id:rid(),t:s(x.t,200),cat:known&&known.has(x.cat)?x.cat:'',pin:x.pin?1:0,cr:+x.cr||now,up:+x.up||now,font:NBFN.has(x.font)?x.font:'Sarabun',fs:[15,18,22,30].includes(+x.fs)?+x.fs:18,pg,tr:+x.tr||0};
+}
+const nbCleanCats=a=>(Array.isArray(a)?a:[]).filter(c=>c&&NB_ID.test(c.id||'')&&typeof c.n==='string').slice(0,60).map(c=>({id:c.id,n:c.n.slice(0,40),ic:typeof c.ic==='string'?c.ic.slice(0,8):'📝',c:/^#[0-9a-f]{6}$/i.test(c.c||'')?c.c:NBCC[0]}));
+
+/* ---------- pictures, zip, pdf, rendering of a page onto a canvas (no outside library) ---------- */
+async function nbImgData(file,max=1280){
+  const url=URL.createObjectURL(file);
+  try{
+    const im=new Image();im.src=url;await im.decode();
+    const w0=im.naturalWidth,h0=im.naturalHeight;if(!w0||!h0)throw new Error('img');
+    const k=Math.min(1,max/Math.max(w0,h0)),w=Math.max(1,Math.round(w0*k)),ht=Math.max(1,Math.round(h0*k));
+    const c=document.createElement('canvas');c.width=w;c.height=ht;const x=c.getContext('2d');
+    const png=/png|gif|webp/i.test(file.type)&&file.size<900*1024;
+    if(!png){x.fillStyle='#fff';x.fillRect(0,0,w,ht)}
+    x.drawImage(im,0,0,w,ht);
+    return c.toDataURL(png?'image/png':'image/jpeg',.82);
+  }finally{URL.revokeObjectURL(url)}
+}
+const nbBlob=(c,type,q)=>new Promise((res,rej)=>c.toBlob(b=>b?res(b):rej(new Error('blob')),type,q));
+const nbCrcT=(()=>{const t=new Uint32Array(256);for(let i=0;i<256;i++){let c=i;for(let k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;t[i]=c>>>0}return t})();
+const nbCrc=u8=>{let c=0xFFFFFFFF;for(let i=0;i<u8.length;i++)c=nbCrcT[(c^u8[i])&255]^(c>>>8);return (c^0xFFFFFFFF)>>>0};
+function nbZip(files){          // store-only zip (names in UTF-8)
+  const enc=new TextEncoder(),parts=[],cen=[];let off=0;
+  const d=new Date(),dt=((d.getHours()<<11)|(d.getMinutes()<<5)|(d.getSeconds()>>1))&0xFFFF,dd=(((d.getFullYear()-1980)<<9)|((d.getMonth()+1)<<5)|d.getDate())&0xFFFF;
+  const u16=(v,a)=>{a.push(v&255,(v>>8)&255)},u32=(v,a)=>{a.push(v&255,(v>>8)&255,(v>>16)&255,(v>>>24)&255)};
+  for(const f of files){
+    const nm=enc.encode(f.name),crc=nbCrc(f.data),sz=f.data.length,h=[];
+    u32(0x04034b50,h);u16(20,h);u16(0x0800,h);u16(0,h);u16(dt,h);u16(dd,h);u32(crc,h);u32(sz,h);u32(sz,h);u16(nm.length,h);u16(0,h);
+    parts.push(new Uint8Array(h),nm,f.data);
+    const c=[];u32(0x02014b50,c);u16(20,c);u16(20,c);u16(0x0800,c);u16(0,c);u16(dt,c);u16(dd,c);u32(crc,c);u32(sz,c);u32(sz,c);u16(nm.length,c);u16(0,c);u16(0,c);u16(0,c);u16(0,c);u32(0,c);u32(off,c);
+    cen.push(new Uint8Array(c),nm);off+=h.length+nm.length+sz;
+  }
+  let cl=0;cen.forEach(x=>cl+=x.length);
+  const e=[];u32(0x06054b50,e);u16(0,e);u16(0,e);u16(files.length,e);u16(files.length,e);u32(cl,e);u32(off,e);u16(0,e);
+  return new Blob([...parts,...cen,new Uint8Array(e)],{type:'application/zip'});
+}
+function nbPdf(pages,title){      // pages: [{jpg:Uint8Array,w,h}] each one is a JPEG that fills a whole A4 page
+  const enc=new TextEncoder(),parts=[],offs=[];let len=0;
+  const push=b=>{const u=typeof b==='string'?enc.encode(b):b;parts.push(u);len+=u.length};
+  const N=3+pages.length*3;
+  push('%PDF-1.4\n');push(new Uint8Array([37,226,227,207,211,10]));
+  const obj=(n,body)=>{offs[n]=len;push(n+' 0 obj\n'+body+'\nendobj\n')};
+  const hex=s=>{let o='FEFF';for(let i=0;i<s.length;i++)o+=s.charCodeAt(i).toString(16).padStart(4,'0');return '<'+o+'>'};
+  obj(1,'<< /Type /Catalog /Pages 2 0 R >>');
+  obj(2,'<< /Type /Pages /Kids ['+pages.map((p,i)=>(4+i*3)+' 0 R').join(' ')+'] /Count '+pages.length+' >>');
+  obj(3,'<< /Title '+hex(String(title||'').slice(0,120))+' /Producer (Book shelf notes) /CreationDate (D:'+new Date().toISOString().replace(/[-:T]/g,'').slice(0,14)+'Z) >>');
+  pages.forEach((p,i)=>{
+    const pn=4+i*3,cn=pn+1,im=pn+2,W=595.28,H=+(W*p.h/p.w).toFixed(2),cs='q '+W+' 0 0 '+H+' 0 0 cm /Im0 Do Q';
+    obj(pn,'<< /Type /Page /Parent 2 0 R /MediaBox [0 0 '+W+' '+H+'] /Resources << /XObject << /Im0 '+im+' 0 R >> >> /Contents '+cn+' 0 R >>');
+    obj(cn,'<< /Length '+cs.length+' >>\nstream\n'+cs+'\nendstream');
+    offs[im]=len;push(im+' 0 obj\n<< /Type /XObject /Subtype /Image /Width '+p.w+' /Height '+p.h+' /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length '+p.jpg.length+' >>\nstream\n');push(p.jpg);push('\nendstream\nendobj\n');
+  });
+  const xr=len;let x='xref\n0 '+(N+1)+'\n0000000000 65535 f \n';
+  for(let i=1;i<=N;i++)x+=String(offs[i]).padStart(10,'0')+' 00000 n \n';
+  push(x+'trailer\n<< /Size '+(N+1)+' /Root 1 0 R /Info 3 0 R >>\nstartxref\n'+xr+'\n%%EOF\n');
+  return new Blob(parts,{type:'application/pdf'});
+}
+/* a page of the notebook is laid out by the browser itself (so the text breaks exactly as on screen, Thai words included),
+   then every piece of it is drawn onto a canvas: paper, pictures, list marks, check boxes, highlights, text, underlines */
+const NBW=794,NBH=1123;
+const NBSEG=(()=>{try{return window.Intl&&Intl.Segmenter?new Intl.Segmenter('th',{granularity:'word'}):null}catch(e){return null}})();
+function nbSegs(s){
+  const o=[];
+  if(NBSEG){for(const x of NBSEG.segment(s))o.push([x.index,x.index+x.segment.length])}
+  else{let i=0;for(const ch of s){o.push([i,i+ch.length]);i+=ch.length}}
+  return o;
+}
+async function nbFonts(note,htmls){
+  const fam=new Set([note.font||'Sarabun','Sarabun']);
+  htmls.forEach(h=>{for(const m of h.matchAll(/font-family:\s*(?:&quot;|["'])?([^;"'&,]+)/g)){const f=m[1].trim();if(NBFN.has(f))fam.add(f)}});
+  const jobs=[];fam.forEach(f=>{['400','600'].forEach(w=>jobs.push(document.fonts.load(w+' 18px "'+f+'"','กขabc').catch(()=>0)));jobs.push(document.fonts.load('italic 400 18px "'+f+'"','กab').catch(()=>0))});
+  await Promise.race([Promise.all(jobs),new Promise(r=>setTimeout(r,3500))]);
+}
+function nbHost(note,page){
+  const wrap=h('div',{class:'nbhost'}),p=h('div',{class:'nbp rd','data-pk':page.pk,'data-pc':page.pc});
+  p.style.fontFamily=nbFam(note.font);p.style.fontSize=(note.fs||18)+'px';p.style.setProperty('--lh',Math.round((note.fs||18)*1.78)+'px');
+  p.innerHTML=page.html;wrap.append(p);document.body.append(wrap);
+  return {wrap,p};
+}
+function nbPaper(ctx,pk,pc,y0,y1,padTop,lh,W){
+  W=W||NBW;ctx.fillStyle=(NBPC[pc]||NBPC.y)[0];ctx.fillRect(0,y0,W,y1-y0);
+  ctx.fillStyle=pc==='d'?'rgba(255,255,255,.15)':'rgba(120,90,10,.24)';
+  if(pk==='ruled'){for(let y=padTop+lh-1;y<y1;y+=lh)if(y>=y0-1)ctx.fillRect(0,y,W,1)}
+  else if(pk==='grid'){for(let x=0;x<W;x+=28)ctx.fillRect(x,y0,1,y1-y0);for(let y=padTop;y<y1;y+=28)if(y>=y0-1)ctx.fillRect(0,y,W,1)}
+  else if(pk==='dot'){for(let x=14;x<W;x+=28)for(let y=padTop;y<y1;y+=28){if(y<y0-2)continue;ctx.beginPath();ctx.arc(x,y,1.6,0,6.3);ctx.fill()}}
+}
+function nbSty(el,p,cache){
+  let r=cache.get(el);if(r)return r;
+  const cs=getComputedStyle(el),par=el===p||!el.parentElement?null:nbSty(el.parentElement,p,cache),dec=String(cs.textDecorationLine||'');
+  const bgc=cs.backgroundColor,inline=cs.display==='inline',hasBg=inline&&bgc&&bgc!=='rgba(0, 0, 0, 0)'&&bgc!=='transparent';
+  r={font:(cs.fontStyle==='italic'?'italic ':'')+cs.fontWeight+' '+cs.fontSize+' '+cs.fontFamily,color:cs.color,size:parseFloat(cs.fontSize)||18,
+    bg:hasBg?bgc:(par?par.bg:''),u:/underline/.test(dec)||!!(par&&par.u),s:/line-through/.test(dec)||!!(par&&par.s)||(el.classList.contains('done')),a:el.classList.contains('done')?.55:(par?par.a:1)};
+  cache.set(el,r);return r;
+}
+function nbPaintBody(ctx,p,y0,y1){
+  const hr=p.getBoundingClientRect(),cache=new Map(),X=r=>r.left-hr.left,Y=r=>r.top-hr.top;
+  const pcs=getComputedStyle(p);
+  // pass 1: things that sit behind the text, pictures, marks
+  for(const el of p.querySelectorAll('*')){
+    const r=el.getBoundingClientRect();if(Y(r)>y1+60||Y(r)+r.height<y0-60)continue;
+    const t=el.tagName,cs=getComputedStyle(el);
+    if(t==='IMG'){
+      try{ctx.save();ctx.beginPath();const rr=6,x=X(r),y=Y(r),w=r.width,h2=r.height;ctx.moveTo(x+rr,y);ctx.arcTo(x+w,y,x+w,y+h2,rr);ctx.arcTo(x+w,y+h2,x,y+h2,rr);ctx.arcTo(x,y+h2,x,y,rr);ctx.arcTo(x,y,x+w,y,rr);ctx.closePath();ctx.clip();ctx.drawImage(el,x,y,w,h2);ctx.restore()}catch(e){ctx.restore()}
+    }else if(t==='HR'){ctx.save();ctx.globalAlpha=.35;ctx.strokeStyle=cs.color;ctx.lineWidth=2;ctx.setLineDash([7,5]);ctx.beginPath();ctx.moveTo(X(r),Y(r)+1);ctx.lineTo(X(r)+r.width,Y(r)+1);ctx.stroke();ctx.restore()}
+    else if(t==='BLOCKQUOTE'){ctx.save();ctx.fillStyle='rgba(217,162,28,.14)';ctx.fillRect(X(r),Y(r),r.width,r.height);ctx.fillStyle='#d9a21c';ctx.fillRect(X(r),Y(r),4,r.height);ctx.restore()}
+    else if(t==='LI'){
+      const par=el.parentElement;if(!par||(par.tagName!=='UL'&&par.tagName!=='OL'))continue;
+      let depth=0;for(let q=par;q&&q!==p;q=q.parentElement)if(q.tagName==='UL'||q.tagName==='OL')depth++;
+      const lab=par.tagName==='OL'?([...par.children].indexOf(el)+1)+'.':(['•','◦','▪'][Math.min(2,depth-1)]);
+      const w=document.createTreeWalker(el,NodeFilter.SHOW_TEXT);let tn=null,top=Y(r),fs=nbSty(el,p,cache);
+      while((tn=w.nextNode())){if(tn.nodeValue.trim()){const rg=document.createRange();rg.selectNodeContents(tn);const q=rg.getClientRects()[0];if(q){top=Y(q);fs=nbSty(tn.parentElement,p,cache)}break}}
+      ctx.save();ctx.font=fs.font;ctx.fillStyle=fs.color;ctx.textAlign='right';ctx.textBaseline='alphabetic';
+      const asc=ctx.measureText('กA').fontBoundingBoxAscent||fs.size*.9;ctx.fillText(lab,X(r)-6,top+asc);ctx.restore();
+    }else if((t==='DIV'||t==='P')&&el.classList.contains('todo')){
+      const lh=parseFloat(cs.lineHeight)||32,bx=X(r)+4,by=Y(r)+(lh-18)/2,done=el.classList.contains('done');
+      ctx.save();ctx.globalAlpha=done?.6:.7;ctx.strokeStyle=cs.color;ctx.fillStyle=cs.color;ctx.lineWidth=2;
+      ctx.beginPath();if(ctx.roundRect)ctx.roundRect(bx+1,by+1,16,16,4);else ctx.rect(bx+1,by+1,16,16);
+      if(done){ctx.fill();ctx.strokeStyle=pcs.backgroundColor!=='rgba(0, 0, 0, 0)'?(NBPC[p.dataset.pc]||NBPC.y)[0]:'#fff';ctx.lineWidth=2.5;ctx.beginPath();ctx.moveTo(bx+5,by+9.5);ctx.lineTo(bx+8,by+13);ctx.lineTo(bx+14,by+5.5);ctx.stroke()}else ctx.stroke();
+      ctx.restore();
+    }
+  }
+  // pass 2: the text, word by word at the place the browser put it
+  const tw=document.createTreeWalker(p,NodeFilter.SHOW_TEXT),rg=document.createRange();let tn;
+  while((tn=tw.nextNode())){
+    const s=tn.nodeValue;if(!s||!tn.parentElement)continue;
+    const st=nbSty(tn.parentElement,p,cache);
+    rg.selectNodeContents(tn);const all=rg.getClientRects();if(!all.length)continue;
+    const b0=rg.getBoundingClientRect();if(Y(b0)>y1+60||Y(b0)+b0.height<y0-60)continue;
+    ctx.font=st.font;const asc=ctx.measureText('กA').fontBoundingBoxAscent||st.size*.9;
+    ctx.globalAlpha=st.a;ctx.textBaseline='alphabetic';ctx.textAlign='left';
+    const piece=(txt,r)=>{
+      if(r.width<.5)return;const x=X(r),y=Y(r);
+      if(st.bg){ctx.fillStyle=st.bg;ctx.fillRect(x,y,r.width,r.height)}
+      if(txt.trim()){ctx.fillStyle=st.color;ctx.fillText(txt,x,y+asc)}
+      if(st.u||st.s){ctx.fillStyle=st.color;const th=Math.max(1,st.size/14);if(st.u)ctx.fillRect(x,y+asc+st.size*.1,r.width,th);if(st.s)ctx.fillRect(x,y+asc-st.size*.3,r.width,th)}
+    };
+    for(const [a,b] of nbSegs(s)){
+      rg.setStart(tn,a);rg.setEnd(tn,b);const rs=rg.getClientRects();
+      if(rs.length===1)piece(s.slice(a,b),rs[0]);
+      else if(rs.length>1){let i=a;for(const ch of s.slice(a,b)){rg.setStart(tn,i);rg.setEnd(tn,i+ch.length);const q=rg.getClientRects()[0];if(q)piece(ch,q);i+=ch.length}}
+    }
+    ctx.globalAlpha=1;
+  }
+}
+function nbUnits(p){
+  const hr=p.getBoundingClientRect(),U=[],rg=document.createRange(),tw=document.createTreeWalker(p,NodeFilter.SHOW_TEXT);let tn;
+  while((tn=tw.nextNode())){if(!tn.nodeValue.trim())continue;rg.selectNodeContents(tn);for(const r of rg.getClientRects())U.push([r.top-hr.top,r.bottom-hr.top])}
+  p.querySelectorAll('img,hr').forEach(e=>{const r=e.getBoundingClientRect();U.push([r.top-hr.top,r.bottom-hr.top])});
+  return U;
+}
+function nbBreaks(U,H,PH){
+  const out=[];let y=0;
+  while(H-y>PH+2){
+    let e=y+PH,ok=false;
+    for(let c=y+PH;c>=y+PH*.5;c-=2){if(!U.some(u=>u[0]<c-.5&&u[1]>c+.5)){e=c;ok=true;break}}
+    if(!ok){const s=U.filter(u=>u[0]<y+PH&&u[1]>y+PH).sort((a,b)=>a[0]-b[0])[0];if(s&&s[0]>y+PH*.25)e=s[0]-2}
+    out.push([y,e]);y=e;
+  }
+  out.push([y,y+PH]);
+  return out;
+}
+/* → [{page:index, canvas}]  slice:true gives A4-sized pieces (for PDF), slice:false one tall picture per page (for PNG / JPG) */
+async function nbRender(note,idxs,o={}){
+  const sc=o.sc||2,out=[];
+  await nbFonts(note,idxs.map(i=>note.pg[i].html+(note.pg[i].objs||[]).map(x=>x.html||'').join('')));
+  for(let k=0;k<idxs.length;k++){
+    const pg=note.pg[idxs[k]];
+    if(nbLayered(pg)){await nbRenderLayered(note,pg,idxs[k],sc,o,out);o.onProg&&o.onProg(k+1,idxs.length);continue}
+    const {wrap,p}=nbHost(note,pg);
+    try{
+      await Promise.all([...p.querySelectorAll('img')].map(i=>i.decode?i.decode().catch(()=>0):0));
+      await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));
+      const pcs=getComputedStyle(p),padTop=parseFloat(pcs.paddingTop)||64,lh=Math.round((note.fs||18)*1.78),H=Math.max(NBH,Math.ceil(p.scrollHeight));
+      const cuts=o.slice?nbBreaks(nbUnits(p),H,NBH):[[0,H]];
+      for(const [a,b] of cuts){
+        const hh=o.slice?NBH:H,s2=Math.min(sc,Math.floor(15000/hh)),c=document.createElement('canvas');c.width=Math.round(NBW*s2);c.height=Math.round(hh*s2);
+        const ctx=c.getContext('2d');ctx.scale(s2,s2);ctx.translate(0,-a);
+        nbPaper(ctx,pg.pk,pg.pc,a,a+hh,padTop,lh);
+        ctx.save();ctx.beginPath();ctx.rect(0,a,NBW,Math.min(b,a+hh)-a);ctx.clip();
+        nbPaintBody(ctx,p,a,Math.min(b,a+hh));ctx.restore();
+        if(o.each)await o.each({page:idxs[k],canvas:c});else out.push({page:idxs[k],canvas:c});      // (o.each: one page at a time, so a long note does not hold every canvas in memory)
+        await new Promise(r=>setTimeout(r,0));
+      }
+      o.onProg&&o.onProg(k+1,idxs.length);
+    }finally{wrap.remove()}
+  }
+  NBIC.clear();return out;
+}
+
+/* ---- a page with pen lines, free pictures or text boxes: laid out at the width it had on the screen, so everything stays where it was ---- */
+const NBIC=new Map();
+function nbLoadImg(src){let p=NBIC.get(src);if(!p){p=new Promise(res=>{const im=new Image();im.onload=()=>res(im);im.onerror=()=>res(null);im.src=src});NBIC.set(src,p)}return p}
+function nbHost2(note,page,pw,f){
+  const wrap=h('div',{class:'nbhost'}),p=h('div',{class:'nbp rd2','data-pk':page.pk,'data-pc':page.pc});
+  wrap.style.width=pw+'px';p.style.width=pw+'px';
+  p.style.fontFamily=nbFam(note.font);p.style.fontSize=(note.fs||18)+'px';p.style.setProperty('--lh',Math.round((note.fs||18)*1.78)+'px');
+  p.style.minHeight=Math.max(Math.round(pw*1.3),Math.ceil((page.ph||0)*f))+'px';
+  p.innerHTML=page.html;wrap.append(p);document.body.append(wrap);
+  return {wrap,p};
+}
+async function nbPaintTxt(ctx,note,o,f,dark){
+  const wrap=h('div',{class:'nbhost'}),W=o.w*f;wrap.style.width=(W+4)+'px';
+  const p=h('div',{class:'nbtxh'});
+  p.style.cssText='width:'+W+'px;font-size:'+(20*f)+'px;padding:'+(4*f)+'px '+(6*f)+'px;box-sizing:border-box;font-family:'+nbFam(note.font).replace(/"/g,"'")+';color:'+(dark?'#f3f0e6':'#2d2412');
+  p.innerHTML=String(o.html).replace(/font-size:\s*([\d.]+)px/g,(m,v)=>'font-size:'+(v*f).toFixed(2)+'px');
+  wrap.append(p);document.body.append(wrap);
+  try{
+    await new Promise(r=>requestAnimationFrame(r));
+    const Hh=p.offsetHeight;
+    ctx.save();ctx.scale(o.s,o.s);ctx.translate(-W/2,-Hh/2);nbPaintBody(ctx,p,0,Hh);ctx.restore();
+  }finally{wrap.remove()}
+}
+async function nbPaintLayers(ctx,note,pg,f,s2,dark){
+  for(const o of pg.objs){
+    ctx.save();ctx.translate(o.x*f,o.y*f);ctx.rotate(o.r);
+    try{
+      if(o.t==='img'){
+        const im=await nbLoadImg(o.src);
+        if(im){const w=o.w*o.s*f,hh=o.w*(o.ar||1)*o.s*f,rr=Math.min(6*o.s*f,w/2,hh/2),x=-w/2,y=-hh/2;ctx.beginPath();ctx.moveTo(x+rr,y);ctx.arcTo(x+w,y,x+w,y+hh,rr);ctx.arcTo(x+w,y+hh,x,y+hh,rr);ctx.arcTo(x,y+hh,x,y,rr);ctx.arcTo(x,y,x+w,y,rr);ctx.closePath();ctx.clip();ctx.drawImage(im,x,y,w,hh)}
+      }else if(o.t==='ink'){
+        const sc=o.s*f;ctx.scale(sc,sc);ctx.translate(-o.w/2,-o.h/2);for(const s of o.st)nbInkStroke(ctx,s);
+      }else if(o.t==='txt')await nbPaintTxt(ctx,note,o,f,dark);
+    }catch(e){console.error('nbPaintLayers',e)}
+    ctx.restore();
+  }
+  if(pg.ink.length){        // the pen lines go on a clear sheet of their own, so that the eraser rubs out pen lines only
+    const c=document.createElement('canvas');c.width=ctx.canvas.width;c.height=ctx.canvas.height;
+    const x=c.getContext('2d');x.scale(s2*f,s2*f);for(const s of pg.ink)nbInkStroke(x,s);
+    ctx.save();ctx.setTransform(1,0,0,1,0,0);ctx.drawImage(c,0,0);ctx.restore();c.width=c.height=1;
+  }
+}
+async function nbRenderLayered(note,pg,pidx,sc,o,out){
+  nbPgFix(pg);const pw=Math.round(nbNum(pg.pw||390,280,1400,390)),f=pw/NBL,{wrap,p}=nbHost2(note,pg,pw,f);
+  try{
+    await Promise.all([...p.querySelectorAll('img')].map(i=>i.decode?i.decode().catch(()=>0):0));
+    await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));
+    const pcs=getComputedStyle(p),padTop=parseFloat(pcs.paddingTop)||20,lh=Math.round((note.fs||18)*1.78);
+    const H=Math.max(Math.ceil(p.scrollHeight),Math.round(pw*1.3),Math.ceil((pg.ph||0)*f));
+    const s2=Math.max(.5,Math.min(sc*NBW/pw,Math.floor(15000/H),Math.floor(15000/pw)));      // (always about 1600 px wide)
+    const c=document.createElement('canvas');c.width=Math.round(pw*s2);c.height=Math.round(H*s2);
+    const ctx=c.getContext('2d');ctx.scale(s2,s2);
+    nbPaper(ctx,pg.pk,pg.pc,0,H,padTop,lh,pw);
+    ctx.save();ctx.beginPath();ctx.rect(0,0,pw,H);ctx.clip();nbPaintBody(ctx,p,0,H);ctx.restore();
+    await nbPaintLayers(ctx,note,pg,f,s2,pg.pc==='d');
+    if(o.each)await o.each({page:pidx,canvas:c});else out.push({page:pidx,canvas:c});
+    await new Promise(r=>setTimeout(r,0));
+  }finally{wrap.remove()}
+}
+
+/* ---------- screens ---------- */
+const E={};
+const nbWhen=ts=>{const d=new Date(ts),n=new Date();return d.toDateString()===n.toDateString()?d.toLocaleTimeString('th-TH',{hour:'2-digit',minute:'2-digit'}):d.toLocaleDateString('th-TH',{day:'numeric',month:'short',...(d.getFullYear()!==n.getFullYear()?{year:'2-digit'}:{})})};
+const nbName=n=>(String(n.t||'').replace(/[\\/:*?"<>|\u0000-\u001f]+/g,'_').trim().slice(0,60)||'โน้ต');
+const nbFirst=tx=>(String(tx||'').split('\n').find(l=>l.trim())||'').trim().slice(0,80);
+function nbSheet(title,kids,o={}){
+  const sh=h('div',{class:'nbsh',role:'dialog','aria-label':title});
+  const close=()=>{sh.remove();o.onclose&&o.onclose()};
+  sh.onclick=e=>{if(e.target===sh)close()};sh._close=close;
+  sh.append(h('div',{class:'nbsc'},h('h3',{},h('span',{},title),h('button',{type:'button','aria-label':'ปิด',onclick:close},'✕')),...[].concat(kids).flat().filter(Boolean)));
+  NB.root.append(sh);return sh;
+}
+const nbSheets=()=>NB.root?[...NB.root.querySelectorAll(':scope > .nbsh')]:[];
+function nbConfirm(msg,ok,danger){
+  return new Promise(res=>{
+    let done=false;const fin=v=>{if(done)return;done=true;res(v)};
+    const sh=nbSheet(msg,[h('div',{class:'nbseg'},h('button',{type:'button',onclick:()=>{sh._close();fin(false)}},'ยกเลิก'),h('button',{type:'button',class:'on','data-ok':'1',style:danger?'background:#b3422f;color:#fff':'',onclick:()=>{sh._close();fin(true)}},ok||'ตกลง'))],{onclose:()=>fin(false)});
+  });
+}
+function nbProg(msg){
+  const bar=h('b'),tx=h('div',{},msg,h('small',{}),h('i',{},bar)),ov=h('div',{class:'nbprog',role:'status'},tx);NB.root.append(ov);
+  return {set:(i,n,t)=>{tx.firstChild.textContent=t||msg;tx.querySelector('small').textContent=n>1?i+' / '+n:'';bar.style.width=(n?Math.round(i/n*100):0)+'%'},close:()=>ov.remove()};
+}
+function nbBuild(){
+  if(NB.root)return;
+  document.execCommand&&document.execCommand('defaultParagraphSeparator',false,'div');
+  const root=NB.root=h('div',{id:'nb',role:'dialog','aria-label':'สมุดจด'});
+  /* ---- list ---- */
+  E.q=h('input',{type:'search',id:'nbSearch',placeholder:'ค้นหาโน้ต ชื่อ หรือข้อความข้างใน…','aria-label':'ค้นหาโน้ต',autocomplete:'off',enterkeyhint:'search'});
+  E.qx=h('button',{type:'button',hidden:true,'aria-label':'ล้างคำค้น',onclick:()=>{E.q.value='';NB.q='';E.qx.hidden=true;nbList();E.q.focus()}},'✕');
+  E.q.oninput=()=>{NB.q=E.q.value;E.qx.hidden=!NB.q;nbList()};
+  E.cats=h('div',{class:'nbcats',id:'nbCats',role:'tablist','aria-label':'หมวดหมู่'});
+  E.list=h('div',{class:'nbls',id:'nbList'});
+  E.fab=h('button',{type:'button',class:'nbfab',id:'nbNew',onclick:()=>nbNewSheet()},'＋ โน้ตใหม่');
+  const lv=E.lv=h('section',{class:'nbv nbl'},
+    h('header',{class:'nbh'},h('button',{type:'button',class:'nbib',id:'nbClose','aria-label':'ปิดสมุดจด',onclick:nbClose},'✕'),h('h2',{},'สมุดจด 📒'),h('button',{type:'button',class:'nbib',id:'nbMore','aria-label':'เมนู',onclick:nbListMenu},'⋯')),
+    h('div',{class:'nbsr'},E.q,E.qx),E.cats,E.list,E.fab);
+  /* ---- editor ---- */
+  E.title=h('input',{type:'text',class:'nbtt',id:'nbTitle',placeholder:'ชื่อโน้ต','aria-label':'ชื่อโน้ต',maxlength:200,enterkeyhint:'next'});
+  E.title.oninput=()=>{if(NB.cur){NB.cur.t=E.title.value;nbTouch()}};
+  E.title.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();E.paper.focus()}});
+  E.tb=h('div',{class:'nbtb',id:'nbTb',role:'toolbar','aria-label':'เครื่องมือจัดรูปแบบ'});
+  E.sub=h('div',{class:'nbsub',id:'nbSub'});
+  E.pen=h('div',{class:'nbpen',id:'nbPen',role:'toolbar','aria-label':'ปากกา'});
+  E.paper=h('div',{class:'nbp empty',id:'nbPaper',contenteditable:'true',role:'textbox','aria-multiline':'true','aria-label':'หน้ากระดาษ',spellcheck:'false','data-ph':'เริ่มจดตรงนี้ได้เลย ✍️',autocapitalize:'off'});
+  E.os=h('div',{class:'nbos'});
+  NBI.base=h('canvas',{class:'nbink','aria-hidden':'true'});NBI.live=h('canvas',{class:'nblive','aria-label':'พื้นที่เขียนด้วยปากกา'});
+  NBI.bx=NBI.base.getContext('2d');NBI.lx=NBI.live.getContext('2d');
+  E.del=h('button',{type:'button',class:'nbdel',id:'nbObjDel','aria-label':'ลบ',title:'ลบ',onpointerdown:e=>e.preventDefault(),onclick:nbDelSel},'🗑️');
+  E.ol=h('div',{class:'nbol'},E.os,NBI.base,NBI.live,E.del);
+  E.pw=h('div',{class:'nbpw'},E.paper,E.ol);
+  E.scroll=h('div',{class:'nbs',id:'nbScroll'},E.pw);
+  E.prev=h('button',{type:'button',id:'nbPrev','aria-label':'หน้าก่อนหน้า',onclick:()=>nbGo(NB.pi-1)},'◀');
+  E.next=h('button',{type:'button',id:'nbNext','aria-label':'หน้าถัดไป',onclick:()=>nbGo(NB.pi+1)},'▶');
+  E.pg=h('button',{type:'button',class:'pgb',id:'nbPg','aria-label':'จัดการหน้า',onclick:()=>nbPagesSheet()},'หน้า 1 / 1');
+  E.add=h('button',{type:'button',id:'nbAddPg','aria-label':'เพิ่มหน้าใหม่',onclick:()=>nbAddPage()},'＋ หน้า');
+  const ev=E.ev=h('section',{class:'nbv nbe'},
+    h('header',{class:'nbh'},h('button',{type:'button',class:'nbib',id:'nbBack','aria-label':'กลับไปรายการโน้ต',onclick:nbBackToList},'‹'),E.title,h('button',{type:'button',class:'nbib',id:'nbEMenu','aria-label':'เมนูโน้ต',onclick:nbEditMenu},'⋯')),
+    E.tb,E.sub,E.pen,E.scroll,h('div',{class:'nbbar'},E.prev,E.pg,E.next,E.add));
+  root.append(lv,ev);document.body.append(root);
+  nbBuildToolbar();nbLayersInit();
+  const P=E.paper;
+  P.addEventListener('input',nbOnInput);
+  P.addEventListener('keydown',nbOnKey);
+  P.addEventListener('click',nbOnClick);
+  P.addEventListener('paste',nbOnPaste);
+  document.addEventListener('selectionchange',()=>{
+    if(!NB.on)return;const s=getSelection();
+    if(s.rangeCount&&(P.contains(s.anchorNode)||(NB.ed&&NB.ed.contains(s.anchorNode)))){NB.rng=s.getRangeAt(0).cloneRange();if(!NB.sq){NB.sq=1;requestAnimationFrame(()=>{NB.sq=0;nbState()})}}
+  });
+  addEventListener('keydown',e=>{
+    if(!NB.on||e.key!=='Escape'||document.querySelector('.ov'))return;
+    nbStepBack();
+  });
+  addEventListener('popstate',()=>{        // the phone's back button/gesture: one step back inside the notebook, not out of the app
+    if(!NB.on||!NB.hs)return;
+    NB.hs=false;
+    if(nbStepBack()){try{history.pushState({nb:1},'');NB.hs=true}catch(e){}}
+  });
+  document.addEventListener('visibilitychange',()=>{if(document.hidden)nbFlush()});
+  addEventListener('pagehide',()=>{nbFlush()});
+}
+function nbShow(v){E.lv.classList.toggle('on',v==='list');E.ev.classList.toggle('on',v==='edit')}
+async function nbOpen(){
+  nbBuild();await nbLoad();
+  NB.on=true;NB.root.classList.add('on');document.body.classList.add('nb-open');
+  if(!NB.hs){try{history.pushState({nb:1},'');NB.hs=true}catch(e){}}
+  if(NB.cur&&E.ev.classList.contains('on')){}else nbShowList();
+  sfx('card');
+}
+function nbClose(){
+  if(NB.cur)nbLayersReset();nbFlush();NB.on=false;NB.root&&NB.root.classList.remove('on');document.body.classList.remove('nb-open');
+  nbSheets().forEach(s=>s.remove());
+  if(NB.hs){NB.hs=false;try{history.back()}catch(e){}}
+}
+function nbStepBack(){        // one step back: a sheet, pen mode, a selected object, the toolbar panel, the editor, and last the notebook. true = still open
+  const sh=nbSheets();if(sh.length){sh[sh.length-1]._close();return true}
+  if(NB.pen){nbPenOff();return true}
+  if(NB.sel||NB.edit||NB.inl){nbDeselect();nbDeselectInl();return true}
+  if(E.sub.classList.contains('on')){nbSubShow('');return true}
+  if(E.ev.classList.contains('on')){nbBackToList();return true}
+  nbClose();return false;
+}
+function nbShowList(){
+  NB.cur=null;nbShow('list');nbList();
+}
+async function nbBackToList(){
+  await nbLeave();nbShowList();
+}
+/* leaving the editor: save; a blank note that was never typed in is not kept */
+async function nbLeave(){
+  const n=NB.cur;if(!n)return;
+  nbLayersReset();nbSubShow('');
+  if(NB.fresh===n&&!NB.dirty){NB.fresh=null;await NB.sv;NB.cur=null;return}
+  await nbFlush();NB.fresh=null;NB.cur=null;
+}
+/* ---------- the list ---------- */
+function nbRows(){
+  const q=NB.q.trim().toLowerCase();let a=[...NB.metas.values()];
+  if(NB.cat==='tr')a=a.filter(m=>m.tr);
+  else{
+    a=a.filter(m=>!m.tr);
+    if(NB.cat==='pin')a=a.filter(m=>m.pin);else if(NB.cat==='none')a=a.filter(m=>!m.cat||!nbCatOf(m.cat));else if(NB.cat!=='all')a=a.filter(m=>m.cat===NB.cat);
+  }
+  if(q)a=a.filter(m=>(m.t||'').toLowerCase().includes(q)||m.tx.toLowerCase().includes(q));
+  const f={up:(x,y)=>y.up-x.up,cr:(x,y)=>y.cr-x.cr,ti:(x,y)=>coll.compare(x.t||nbFirst(x.tx)||'~',y.t||nbFirst(y.tx)||'~')}[NB.sort];
+  a.sort((x,y)=>(NB.cat==='tr'?0:(y.pin-x.pin))||f(x,y));
+  return a;
+}
+function nbSnippet(m,q){
+  const lines=m.tx.split('\n').filter(l=>l.trim());if(!m.t)lines.shift();
+  const base=lines.join('\n').slice(0,220).replace(/^\[x\] /gm,'☑ ').replace(/^\[ \] /gm,'☐ ');
+  if(!q)return [base||(m.ik?'✏️ ลายมือ':m.im?'🖼️ รูปภาพ':'')];
+  const i=m.tx.toLowerCase().indexOf(q);
+  if(i<0)return [base];
+  const a=Math.max(0,i-24),s=(a?'…':'')+m.tx.slice(a,i+q.length+90).replace(/\n+/g,' ');
+  const j=s.toLowerCase().indexOf(q);
+  return [s.slice(0,j),h('mark',{},s.slice(j,j+q.length)),s.slice(j+q.length)];
+}
+function nbList(){
+  if(!NB.ready)return;
+  const all=[...NB.metas.values()],live=all.filter(m=>!m.tr),trN=all.length-live.length,pins=live.filter(m=>m.pin).length,none=live.filter(m=>!m.cat||!nbCatOf(m.cat)).length;
+  if(NB.cat==='tr'&&!trN)NB.cat='all';if(NB.cat==='pin'&&!pins)NB.cat='all';if(NB.cat==='none'&&!none)NB.cat='all';
+  if(!['all','pin','none','tr'].includes(NB.cat)&&!nbCatOf(NB.cat))NB.cat='all';
+  const chip=(k,lb,n)=>h('button',{type:'button',role:'tab','aria-selected':String(NB.cat===k),class:'nbcat'+(NB.cat===k?' on':''),'data-k':k,onclick:()=>{NB.cat=k;sfx('tick');nbList()}},lb,n!=null?h('small',{},String(n)):null);
+  nbRC(E.cats,chip('all','ทั้งหมด',live.length),pins?chip('pin','📌 ปักหมุด',pins):null,...NB.cats.map(c=>chip(c.id,c.ic+' '+c.n,live.filter(m=>m.cat===c.id).length)),none&&NB.cats.length?chip('none','ไม่มีหมวด',none):null,trN?chip('tr','🗑️ ถังขยะ',trN):null,
+    h('button',{type:'button',class:'nbcat',id:'nbCatEdit','aria-label':'จัดการหมวดหมู่',onclick:()=>nbCatManager()},'✏️ หมวด'));
+  const rows=nbRows(),q=NB.q.trim().toLowerCase();
+  E.list.classList.toggle('list',!NB.grid);
+  E.fab.hidden=NB.cat==='tr';
+  if(!rows.length){
+    E.list.replaceChildren(h('div',{class:'nbem'},NB.cat==='tr'?h('b',{},'ถังขยะว่างเปล่า'):q?[h('b',{},'ไม่พบโน้ตที่ตรงกับ “'+NB.q.trim()+'”'),'ลองคำอื่น หรือเปลี่ยนหมวดหมู่ดูนะ']:!live.length?[h('b',{},'ยังไม่มีโน้ต ✍️'),'กด “＋ โน้ตใหม่” ด้านล่างได้เลย มีเทมเพลตให้เลือก เช่น สิ่งที่ต้องทำ ไดอารี่ จดประชุม สรุปหนังสือ']:[h('b',{},'หมวดนี้ยังว่างอยู่'),'กด “＋ โน้ตใหม่” เพื่อเริ่มจด']));
+    return;
+  }
+  const out=[];
+  if(NB.cat==='tr')out.push(h('button',{type:'button',class:'nbrow dg',style:'grid-column:1/-1',id:'nbEmpty',onclick:async()=>{if(await nbConfirm('ล้างถังขยะ '+rows.length+' โน้ต? กู้คืนไม่ได้อีก','ล้างเลย',true)){for(const m of rows)await nbDelNote(m.id);sfx('del');nbList()}}},h('span',{class:'ic'},'🧹'),'ล้างถังขยะทั้งหมด'));
+  rows.forEach(m=>out.push(nbCardEl(m,q)));
+  E.list.replaceChildren(...out);
+}
+function nbCardEl(m,q){
+  const c=nbCatOf(m.cat),title=m.t||nbFirst(m.tx)||'ไม่มีชื่อ';
+  const el=h('div',{class:'nbc',role:'button',tabindex:'0','data-id':m.id,'data-pc':m.pc,style:'--pc:'+(NBPC[m.pc]||NBPC.y)[0]+';--cc:'+(c?c.c:'#bbb')});
+  const bx=h('div',{class:'bx',style:'display:contents'},h('h4',{class:'tt'},title),h('p',{class:'nbcpv'},...nbSnippet(m,q)),
+    h('div',{class:'ft'},c?h('span',{},c.ic+' '+c.n):null,h('span',{},m.n+' หน้า'+(m.im?' · 🖼️'+m.im:'')+(m.ik?' · ✏️':'')),h('span',{},nbWhen(m.up))));
+  const mo=h('button',{type:'button',class:'mo','aria-label':'ตัวเลือกของโน้ตนี้',onclick:e=>{e.stopPropagation();nbCardMenu(m)}},'⋮');
+  el.append(...[bx,m.pin?h('span',{class:'pn','aria-label':'ปักหมุด'},'📌'):null,mo].filter(Boolean));
+  if(!NB.grid){el.querySelector('.bx').style.display='flex'}
+  const go=()=>{sfx('tick');m.tr?nbTrashSheet(m):nbEdit(m.id)};
+  el.onclick=go;el.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();go()}};
+  return el;
+}
+/* ---------- the editor ---------- */
+async function nbEdit(id,o={}){
+  const n=await nbGet(id);if(!n){toast('เปิดโน้ตนี้ไม่ได้ 😕');return}
+  NB.cur=n;NB.dirty=!!o.dirty;NB.fresh=o.fresh?n:null;
+  E.title.value=n.t||'';nbShow('edit');nbShowPage(o.page||0);
+  if(o.dirty)nbTouch();
+  if(o.focus)setTimeout(()=>{(n.t?E.paper:E.title).focus({preventScroll:true})},60);
+}
+function nbShowPage(i){
+  const n=NB.cur;nbLayersReset();i=Math.max(0,Math.min(n.pg.length-1,i));NB.pi=i;const pg=nbPgFix(n.pg[i]),p=E.paper;
+  p.dataset.pk=pg.pk;p.dataset.pc=pg.pc;p.style.fontFamily=nbFam(n.font);p.style.fontSize=(n.fs||18)+'px';p.style.setProperty('--lh',Math.round((n.fs||18)*1.78)+'px');
+  p.innerHTML=pg.html;E.ol.dataset.pc=pg.pc;nbPaperMin();nbObjsBuild();nbInkFit();nbEmpty();
+  E.pg.textContent='หน้า '+(i+1)+' / '+n.pg.length;E.prev.disabled=i===0;E.next.disabled=i===n.pg.length-1;
+  E.scroll.scrollTop=0;nbState();nbPenUi();
+}
+const nbEmpty=()=>{const pg=nbPg();E.paper.classList.toggle('empty',!E.paper.textContent.trim()&&!E.paper.querySelector('img,hr,.todo,li')&&!nbLayered(pg))};
+function nbSer(){
+  const c=E.paper.cloneNode(true);c.querySelectorAll('.sel').forEach(i=>{i.classList.remove('sel');if(!i.className)i.removeAttribute('class')});
+  const html=c.innerHTML.replace(/(<(div|p|h[1-3])\b[^>]*>)<\/\2>/g,'$1<br></$2>');
+  return html||'<div><br></div>';
+}
+function nbSync(){
+  const n=NB.cur;if(!n||!E.ev.classList.contains('on'))return;
+  const pg=n.pg[NB.pi];pg.html=nbSer();n.t=E.title.value;if(NB.ed&&NB.edit)NB.edit.html=NB.ed.innerHTML;const w=Math.round(E.paper.clientWidth);if(w>200)pg.pw=w;
+}
+function nbTouch(){NB.dirty=true;clearTimeout(NB.tm);NB.tm=setTimeout(nbFlush,700);if(E.paper&&NB.cur)nbEmpty()}
+function nbFlush(){
+  clearTimeout(NB.tm);NB.tm=0;
+  if(!NB.cur||!NB.dirty)return NB.sv;
+  NB.dirty=false;nbSync();const n=NB.cur;n.up=Date.now();
+  NB.sv=NB.sv.then(()=>nbPut(n)).catch(()=>{toast('บันทึกโน้ตไม่สำเร็จ 😢 พื้นที่ในเบราว์เซอร์อาจเต็ม',[],5000)});
+  return NB.sv;
+}
+function nbGo(i){
+  const n=NB.cur;if(!n)return;i=Math.max(0,Math.min(n.pg.length-1,i));if(i===NB.pi)return;
+  nbSync();nbShowPage(i);sfx('flip');
+}
+function nbAddPage(copy){
+  const n=NB.cur;if(!n)return;nbSync();
+  if(n.pg.length>=300){toast('โน้ตหนึ่งเล่มมีได้ไม่เกิน 300 หน้า');return}
+  const cu=nbPgFix(n.pg[NB.pi]),pg={id:rid(),pk:cu.pk,pc:cu.pc,html:copy?cu.html:'<div><br></div>',ink:[],objs:[],ph:0};
+  if(copy){const c=JSON.parse(JSON.stringify({ink:cu.ink,objs:cu.objs}));c.objs.forEach(o=>{o.id=rid()});pg.ink=c.ink;pg.objs=c.objs;pg.ph=cu.ph;pg.pw=cu.pw}
+  n.pg.splice(NB.pi+1,0,pg);NB.dirty=true;nbFlush();nbShowPage(NB.pi+1);sfx('place');
+  if(!copy)setTimeout(()=>E.paper.focus({preventScroll:true}),30);
+}
+/* ---------- editing ---------- */
+function nbOnInput(e){
+  const p=E.paper;nbNormFonts();
+  if([...p.childNodes].some(c=>c.nodeType===3||(c.nodeType===1&&!/^(DIV|P|H1|H2|H3|UL|OL|BLOCKQUOTE|HR)$/.test(c.tagName))))nbWrapTop(p);
+  if(e&&e.inputType==='insertParagraph'){const b=nbCaretBlock();if(b&&b.classList.contains('done'))b.classList.remove('done')}
+  nbEmpty();nbTouch();
+}
+function nbCaretBlock(){const s=getSelection();let n=s.anchorNode;while(n&&n.parentNode!==E.paper)n=n.parentNode;return n&&n.nodeType===1?n:null}
+function nbAtStart(b){
+  const s=getSelection();if(!s.isCollapsed)return false;const r=document.createRange();r.selectNodeContents(b);r.setEnd(s.anchorNode,s.anchorOffset);
+  return r.toString()===''&&!r.cloneContents().querySelector('img');
+}
+function nbOnKey(e){
+  const b=nbCaretBlock();if(!b)return;
+  if(e.key==='Enter'&&!e.shiftKey&&b.classList.contains('todo')&&!b.textContent.trim()&&!b.querySelector('img')){e.preventDefault();b.classList.remove('todo','done');nbTouch();nbState();return}
+  if(e.key==='Backspace'&&b.classList.contains('todo')&&nbAtStart(b)){e.preventDefault();b.classList.remove('todo','done');nbTouch();nbState()}
+}
+function nbOnClick(e){
+  const t=e.target;
+  if(t.tagName==='IMG'){nbSelInl(t);return}
+  nbDeselectInl();
+  const b=t.closest&&t.closest('.todo');
+  if(b&&E.paper.contains(b)&&e.clientX-b.getBoundingClientRect().left<32&&getSelection().isCollapsed){e.preventDefault();b.classList.toggle('done');sfx(b.classList.contains('done')?'check':'uncheck');nbTouch()}
+}
+async function nbOnPaste(e){
+  const cd=e.clipboardData;if(!cd)return;
+  const files=[...(cd.files||[])].filter(f=>/^image\//.test(f.type));
+  e.preventDefault();
+  if(files.length){nbAddImages(files);return}
+  const html=cd.getData('text/html'),txt=cd.getData('text/plain');
+  if(html&&/<(div|p|span|b|i|u|h[1-6]|li|img|br)\b/i.test(html)){document.execCommand('insertHTML',false,nbCleanPaste(html.replace(/<!--[\s\S]*?-->/g,'')))}
+  else if(txt){document.execCommand('insertHTML',false,txt.replace(/\r\n?/g,'\n').split('\n').map(nbLn).join(''))}
+  nbOnInput();
+}
+function nbRestore(){
+  if(NB.pen)nbPenOff();
+  const p=nbRoot();
+  if(document.activeElement!==p){p.focus({preventScroll:true});if(NB.rng&&p.contains(NB.rng.commonAncestorContainer)){const s=getSelection();s.removeAllRanges();s.addRange(NB.rng)}}
+}
+function nbNormFonts(){
+  const R=nbRoot(),out=[];R.querySelectorAll('font[size]').forEach(f=>{const s=document.createElement('span');s.style.fontSize=NB.pend+'px';while(f.firstChild)s.append(f.firstChild);f.replaceWith(s);out.push(s)});
+  R.querySelectorAll('font').forEach(f=>{const s=document.createElement('span');if(f.color)s.style.color=f.color;if(f.face)s.style.fontFamily=f.face;while(f.firstChild)s.append(f.firstChild);f.replaceWith(s)});
+  return out;
+}
+function nbExec(c,v,css){
+  nbRestore();document.execCommand('styleWithCSS',false,!!css);
+  const ok=document.execCommand(c,false,v);nbInput();nbState();return ok;
+}
+function nbSize(px){
+  nbRestore();NB.pend=px;document.execCommand('styleWithCSS',false,false);document.execCommand('fontSize',false,'7');
+  const sp=nbNormFonts();
+  if(sp.length){const r=document.createRange();r.setStartBefore(sp[0]);r.setEndAfter(sp[sp.length-1]);const s=getSelection();s.removeAllRanges();s.addRange(r)}
+  nbInput();
+}
+function nbBlocks(){
+  const R=nbRoot(),s=getSelection();if(!s.rangeCount)return[];const r=s.getRangeAt(0);if(!R.contains(r.commonAncestorContainer))return[];
+  return [...R.children].filter(c=>r.intersectsNode(c));
+}
+const nbBoxNo=()=>{if(NB.ed){toast('ในกล่องข้อความใช้แบบนี้ไม่ได้ (ใช้ตัวหนา สี ขนาด จัดตำแหน่งได้)',[],2600);return true}return false};
+function nbBlock(tag){
+  if(nbBoxNo())return;nbRestore();nbBlocks().forEach(b=>b.classList.remove('todo','done'));
+  document.execCommand('styleWithCSS',false,false);document.execCommand('formatBlock',false,'<'+tag+'>');nbOnInput();nbState();
+}
+function nbList2(kind){if(nbBoxNo())return;nbRestore();nbBlocks().forEach(b=>b.classList.remove('todo','done'));document.execCommand('styleWithCSS',false,false);document.execCommand(kind==='ul'?'insertUnorderedList':'insertOrderedList');nbOnInput();nbState()}
+function nbTodo(){
+  if(nbBoxNo())return;nbRestore();
+  let bl=nbBlocks().filter(b=>/^(DIV|P)$/.test(b.tagName)&&!b.classList.contains('im'));
+  if(!bl.length){document.execCommand('formatBlock',false,'<div>');bl=nbBlocks().filter(b=>/^(DIV|P)$/.test(b.tagName)&&!b.classList.contains('im'))}
+  if(!bl.length)return;
+  const all=bl.every(b=>b.classList.contains('todo'));
+  bl.forEach(b=>{if(all)b.classList.remove('todo','done');else b.classList.add('todo')});
+  nbOnInput();nbState();sfx('tick');
+}
+function nbAlign(){
+  nbRestore();const b=nbBlocks()[0],a=b?getComputedStyle(b).textAlign:'left';
+  const nx={start:'center',left:'center',center:'right',right:'justify',justify:'left'}[a]||'center';
+  nbExec({left:'justifyLeft',center:'justifyCenter',right:'justifyRight',justify:'justifyFull'}[nx],null,true);
+  toast({left:'ชิดซ้าย',center:'กึ่งกลาง',right:'ชิดขวา',justify:'ชิดสองข้าง'}[nx],[],900);
+}
+function nbState(){
+  if(!NB.on||!E.tb)return;
+  const q=c=>{try{return document.queryCommandState(c)}catch(e){return false}};
+  E.tb.querySelectorAll('[data-st]').forEach(b=>{
+    const k=b.dataset.st;let on=false;
+    if(k==='todo'){const x=nbBlocks()[0];on=!!(x&&x.classList.contains('todo'))}else on=q(k);
+    b.classList.toggle('on',!!on);b.setAttribute('aria-pressed',String(!!on));
+  });
+}
+function nbBuildToolbar(){
+  const btn=(id,lb,tt,fn,st)=>h('button',{type:'button',id:'nbt-'+id,'data-st':st||null,title:tt,'aria-label':tt,onpointerdown:e=>e.preventDefault(),onclick:fn},lb);
+  const sep=()=>h('span',{class:'sep'});
+  E.tb.append(
+    btn('undo','↶','เลิกทำ',()=>NB.pen?nbInkUndo():nbExec('undo')),btn('redo','↷','ทำซ้ำ',()=>NB.pen?nbInkRedo():nbExec('redo')),sep(),
+    btn('pen','✏️','ปากกา เขียนบนหน้ากระดาษ',()=>NB.pen?nbPenOff():nbPenOn()),btn('tx','Ⓣ','กล่องข้อความ (หมุน ย่อ ขยายได้)',nbAddTextBox),btn('img','🖼️','แทรกรูป',nbPickImages),sep(),
+    btn('b',h('b',{},'B'),'ตัวหนา',()=>nbExec('bold'),'bold'),btn('i',h('i',{},'I'),'ตัวเอียง',()=>nbExec('italic'),'italic'),btn('u',h('u',{},'U'),'ขีดเส้นใต้',()=>nbExec('underline'),'underline'),btn('s',h('s',{},'S'),'ขีดฆ่า',()=>nbExec('strikeThrough'),'strikeThrough'),sep(),
+    btn('font','Aa','ฟอนต์และขนาด',()=>nbSubShow('font')),btn('color',h('span',{style:'color:#c62828;font-weight:700'},'A'),'สีตัวอักษร',()=>nbSubShow('color')),btn('hl','🖍️','ไฮไลต์',()=>nbSubShow('hl')),sep(),
+    btn('todo','☑','เช็กลิสต์ (ติ๊กได้)',nbTodo,'todo'),btn('ul','•','รายการหัวข้อย่อย',()=>nbList2('ul'),'insertUnorderedList'),btn('ol','1.','รายการเลขลำดับ',()=>nbList2('ol'),'insertOrderedList'),btn('blk','¶','หัวข้อ อ้างอิง จัดตำแหน่ง',()=>nbSubShow('blk')),btn('al','≡','จัดตำแหน่งข้อความ (กดวนไป)',nbAlign),sep(),
+    btn('hr','─','เส้นคั่น',()=>nbExec('insertHorizontalRule')),btn('date','📅','แทรกวันที่',()=>nbExec('insertText',nbToday()))
+  );
+}
+function nbSubShow(k){
+  if(k&&NB.pen)nbPenOff();
+  const s=E.sub;
+  const SUBS=['font','color','hl','blk'],mark=v=>SUBS.forEach(x=>{const b=E.tb.querySelector('#nbt-'+x);if(b)b.classList.toggle('on',x===v)});
+  if(!k||NB.sub===k){NB.sub='';s.classList.remove('on');s.replaceChildren();mark('');return}
+  NB.sub=k;s.classList.add('on');
+  const ch=(lb,fn,st,on)=>h('button',{type:'button',class:'ch'+(on?' on':''),style:st||'',onpointerdown:e=>e.preventDefault(),onclick:fn},lb);
+  const sw=(c,fn,none)=>h('button',{type:'button',class:'nbsw'+(none?' none':''),style:none?'':'background:'+c,'aria-label':none?'ไม่ใส่สี':'สี '+c,onpointerdown:e=>e.preventDefault(),onclick:fn});
+  if(k==='font'){
+    s.replaceChildren(h('span',{class:'nblb'},'ฟอนต์'),...NBF.map(([f,l])=>ch(l,()=>nbExec('fontName',f,true),'font-family:'+nbFam(f))),h('span',{class:'nblb'},'ขนาด'),...NBSZ.map(([l,px])=>ch(l+' '+px,()=>nbSize(px))));
+  }else if(k==='color'){
+    s.replaceChildren(h('span',{class:'nblb'},'สีตัวอักษร'),...NBTXT.map(c=>sw(c,()=>nbExec('foreColor',c,true))));
+  }else if(k==='hl'){
+    s.replaceChildren(h('span',{class:'nblb'},'ไฮไลต์'),...NBHL.map(c=>sw(c,()=>nbExec('hiliteColor',c,true))),sw('',()=>nbExec('hiliteColor','transparent',true),true));
+  }else if(k==='blk'){
+    s.replaceChildren(...[['ปกติ','div'],['หัวข้อใหญ่','h1'],['หัวข้อกลาง','h2'],['หัวข้อเล็ก','h3'],['อ้างอิง ❝','blockquote']].map(([l,t])=>ch(l,()=>nbBlock(t))),
+      ...[['ชิดซ้าย','justifyLeft'],['กึ่งกลาง','justifyCenter'],['ชิดขวา','justifyRight'],['สองข้าง','justifyFull']].map(([l,c])=>ch(l,()=>nbExec(c,null,true))));
+  }
+  mark(k);
+}
+
+/* ---------- sheets and menus ---------- */
+const nbRow=(ic,lb,fn,o={})=>h('button',{type:'button',class:'nbrow'+(o.dg?' dg':'')+(o.on?' on':''),id:o.id||null,disabled:!!o.off,onclick:fn},h('span',{class:'ic'},ic),h('span',{style:'flex:1'},lb,o.sub?h('small',{},o.sub):null),o.end||null);
+function nbNewSheet(){
+  const cat=nbCatOf(NB.cat)?NB.cat:(nbCatOf('g')?'g':(NB.cats[0]?NB.cats[0].id:''));
+  const sh=nbSheet('โน้ตใหม่ ✨',[h('p',{class:'sub'},'เลือกแบบเริ่มต้น (จะใส่ในหมวด '+((nbCatOf(cat)||{}).n||'ไม่มีหมวด')+')'),
+    h('div',{class:'nbgr'},NBTPL.map(t=>h('button',{type:'button',class:'nbrow','data-tpl':t[0],style:'flex-direction:column;align-items:flex-start;gap:2px;min-height:84px',onclick:async()=>{
+      sh._close();const n=nbMake(t,cat);if(t[0]!=='blank')n.up=Date.now();
+      await nbPutFresh(n,t[0]!=='blank');sfx('place');
+    }},h('span',{class:'ic',style:'text-align:left;width:auto'},t[1]),h('span',{style:'font-weight:600'},t[2]),h('small',{},t[3])))),
+    nbRow('📥','นำเข้าจากไฟล์ (txt, md, html, json, รูป)',()=>{sh._close();nbImportPick()})]);
+}
+async function nbPutFresh(n,save){
+  if(save){await nbPut(n)}else{NB.bodies.set(n.id,n)}
+  await nbEdit(n.id,{fresh:!save,focus:true,dirty:false});
+}
+function nbCardMenu(m){
+  const sh=nbSheet(m.t||nbFirst(m.tx)||'ไม่มีชื่อ',[
+    nbRow('📖','เปิดอ่าน / แก้ไข',()=>{sh._close();nbEdit(m.id)}),
+    nbRow('📌',m.pin?'เลิกปักหมุด':'ปักหมุดไว้บนสุด',async()=>{sh._close();const n=await nbGet(m.id);if(n){n.pin=n.pin?0:1;await nbPut(n);nbList()}}),
+    nbRow('📁','ย้ายไปหมวดอื่น',()=>{sh._close();nbPickCat(m.cat,async c=>{const n=await nbGet(m.id);if(n){n.cat=c;await nbPut(n);nbList()}})}),
+    nbRow('⧉','ทำสำเนา',async()=>{sh._close();await nbDup(m.id)}),
+    nbRow('📤','ส่งออก / แชร์',async()=>{sh._close();const n=await nbGet(m.id);if(n)nbExportSheet(n,null)}),
+    nbRow('📚','ส่งเข้าตู้หนังสือ (เป็น PDF)',async()=>{sh._close();const n=await nbGet(m.id);if(n)nbToShelf(n)}),
+    nbRow('🗑️','ย้ายไปถังขยะ',async()=>{sh._close();await nbTrash(m.id)},{dg:true})]);
+}
+function nbTrashSheet(m){
+  const sh=nbSheet(m.t||nbFirst(m.tx)||'ไม่มีชื่อ',[h('p',{class:'sub'},'อยู่ในถังขยะ'),
+    nbRow('♻️','กู้คืน',async()=>{sh._close();const n=await nbGet(m.id);if(n){n.tr=0;await nbPut(n);sfx('place');nbList()}}),
+    nbRow('❌','ลบถาวร',async()=>{sh._close();if(await nbConfirm('ลบโน้ตนี้ถาวร? กู้คืนไม่ได้อีก','ลบถาวร',true)){await nbDelNote(m.id);sfx('del');nbList()}},{dg:true})]);
+}
+async function nbTrash(id){
+  const n=await nbGet(id);if(!n)return;n.tr=Date.now();await nbPut(n);sfx('del');nbList();
+  toast('ย้ายไปถังขยะแล้ว 🗑️',[['เลิกทำ',async()=>{n.tr=0;await nbPut(n);nbList()}]],5000);
+}
+async function nbDup(id){
+  const n=await nbGet(id);if(!n)return;
+  const c=JSON.parse(JSON.stringify(n));c.id=rid();c.t=(n.t||'โน้ต')+' (สำเนา)';c.cr=c.up=Date.now();c.pin=0;c.tr=0;c.pg.forEach(p=>{p.id=rid();(p.objs||[]).forEach(o=>{o.id=rid()})});
+  await nbPut(c);sfx('place');nbList();toast('ทำสำเนาแล้ว ✨',[],1800);
+}
+function nbPickCat(cur,cb){
+  const sh=nbSheet('เลือกหมวดหมู่',[...NB.cats.map(c=>nbRow(c.ic,c.n,()=>{sh._close();cb(c.id)},{on:c.id===cur})),nbRow('➖','ไม่มีหมวด',()=>{sh._close();cb('')},{on:!cur||!nbCatOf(cur)}),
+    nbRow('✏️','จัดการหมวดหมู่ (เพิ่ม แก้ชื่อ สี)',()=>{sh._close();nbCatManager()})]);
+}
+function nbCatManager(){
+  const box=h('div',{style:'display:flex;flex-direction:column;gap:8px'});
+  const sh=nbSheet('จัดการหมวดหมู่ 📁',[h('p',{class:'sub'},'แตะช่องเพื่อแก้ชื่อหรืออีโมจิ ลบหมวดแล้วโน้ตข้างในจะไม่หาย (ไปอยู่ “ไม่มีหมวด”)'),box,nbRow('➕','เพิ่มหมวดใหม่',()=>{NB.cats.push({id:rid(),n:'หมวดใหม่',ic:'📁',c:NBCC[NB.cats.length%NBCC.length]});nbSaveCats();paint();setTimeout(()=>{const x=box.querySelectorAll('input.nm');x[x.length-1]&&x[x.length-1].select()},30)},{id:'nbCatAdd'})],{onclose:()=>{nbSaveCats();nbList()}});
+  function paint(){
+    box.replaceChildren(...NB.cats.map((c,i)=>{
+      const ic=h('input',{class:'ic',type:'text',value:c.ic,maxlength:4,'aria-label':'อีโมจิของหมวด'}),nm=h('input',{class:'nm',type:'text',value:c.n,maxlength:40,'aria-label':'ชื่อหมวด'});
+      ic.oninput=()=>{c.ic=ic.value||'📁';nbSaveCats()};nm.oninput=()=>{c.n=nm.value;nbSaveCats()};
+      nm.onblur=()=>{if(!nm.value.trim()){c.n='หมวดใหม่';nm.value=c.n;nbSaveCats()}};
+      return h('div',{class:'nbcr','data-id':c.id},ic,nm,
+        h('button',{type:'button',class:'mv',disabled:i===0,'aria-label':'เลื่อนขึ้น',onclick:()=>{[NB.cats[i-1],NB.cats[i]]=[NB.cats[i],NB.cats[i-1]];nbSaveCats();paint()}},'↑'),
+        h('button',{type:'button',class:'mv',disabled:i===NB.cats.length-1,'aria-label':'เลื่อนลง',onclick:()=>{[NB.cats[i+1],NB.cats[i]]=[NB.cats[i],NB.cats[i+1]];nbSaveCats();paint()}},'↓'),
+        h('button',{type:'button',class:'mv','aria-label':'ลบหมวด',style:'color:#b3261e',onclick:async()=>{
+          const k=[...NB.metas.values()].filter(m=>m.cat===c.id).length;
+          if(k&&!await nbConfirm('ลบหมวด “'+c.n+'”? โน้ต '+k+' เล่มในหมวดนี้จะไปอยู่ “ไม่มีหมวด”','ลบหมวด',true))return;
+          NB.cats.splice(i,1);await nbSaveCats();paint();
+        }},'🗑️'),
+        h('div',{class:'nbrw',style:'width:100%'},NBCC.map(col=>h('button',{type:'button',class:'nbcw'+(col===c.c?' on':''),style:'background:'+col,'aria-label':'สี '+col,onclick:()=>{c.c=col;nbSaveCats();paint()}}))));
+    }));
+  }
+  paint();
+}
+function nbListMenu(){
+  const s2=nbSheet('เมนูสมุดจด',[
+    nbRow('📥','นำเข้าไฟล์',()=>{s2._close();nbImportPick()},{sub:'txt · md · html · json · รูปภาพ',id:'nbMImport'}),
+    nbRow('📦','ส่งออกโน้ตทั้งหมด',()=>{s2._close();nbExportAllSheet()},{sub:'ไฟล์เดียว (json) หรือ zip ของข้อความ',id:'nbMExport'}),
+    nbRow('📁','จัดการหมวดหมู่',()=>{s2._close();nbCatManager()}),
+    nbRow(NB.grid?'☰':'▦',NB.grid?'ดูแบบรายการ':'ดูแบบการ์ด',()=>{NB.grid=!NB.grid;nbSaveUi();s2._close();nbList()}),
+    h('p',{class:'sub'},'เรียงโน้ตตาม'),
+    h('div',{class:'nbseg'},[['up','แก้ไขล่าสุด'],['cr','สร้างล่าสุด'],['ti','ชื่อ ก-ฮ']].map(([k,l])=>h('button',{type:'button',class:NB.sort===k?'on':'','data-sort':k,onclick:()=>{NB.sort=k;nbSaveUi();s2._close();nbList()}},l))),
+    h('p',{class:'nbstat'},'โน้ตเก็บในเครื่องนี้ (ในเบราว์เซอร์) และรวมอยู่ในไฟล์ “สำรอง 💾” ของตู้หนังสือด้วย')]);
+}
+function nbEditMenu(){
+  const n=NB.cur;if(!n)return;nbSync();
+  const txt=n.pg.map(p=>nbTxt(nbDoc(p.html).body)).join('\n'),c=nbCatOf(n.cat);
+  const sh=nbSheet('จัดการโน้ตนี้',[
+    nbRow(c?c.ic:'📁','หมวดหมู่: '+(c?c.n:'ไม่มีหมวด'),()=>{sh._close();nbPickCat(n.cat,v=>{n.cat=v;nbTouch();toast('ย้ายหมวดแล้ว',[],1200)})},{id:'nbMCat'}),
+    nbRow('📌',n.pin?'เลิกปักหมุด':'ปักหมุดไว้บนสุด',()=>{n.pin=n.pin?0:1;nbTouch();sh._close();toast(n.pin?'ปักหมุดแล้ว 📌':'เลิกปักหมุดแล้ว',[],1200)}),
+    nbRow('🗒️','กระดาษของหน้านี้',()=>{sh._close();nbPaperSheet()},{sub:'เส้นบรรทัด ตาราง จุด และสีกระดาษ',id:'nbMPaper'}),
+    nbRow('🔤','ตัวอักษรของโน้ต',()=>{sh._close();nbFontSheet()},{sub:'ฟอนต์และขนาดพื้นฐาน',id:'nbMFont'}),
+    nbRow('📑','จัดการหน้า',()=>{sh._close();nbPagesSheet()},{sub:'ย้าย ทำสำเนา ลบ',id:'nbMPages'}),
+    nbRow('📥','เพิ่มหน้าจากไฟล์',()=>{sh._close();nbImportPick(n)},{sub:'ข้อความหรือรูปภาพ'}),
+    nbRow('📤','ส่งออก / แชร์',()=>{sh._close();nbExportSheet(n,NB.pi)},{id:'nbMExport2'}),
+    nbRow('📚','ส่งเข้าตู้หนังสือ',()=>{sh._close();nbToShelf(n)},{sub:'แปลงเป็น PDF แล้วใส่ในชั้นที่เลือก',id:'nbMShelf'}),
+    nbRow('⧉','ทำสำเนาโน้ต',async()=>{sh._close();await nbFlush();await nbDup(n.id)}),
+    nbRow('🗑️','ย้ายไปถังขยะ',async()=>{sh._close();await nbFlush();const id=n.id;NB.cur=null;NB.fresh=null;await nbTrash(id);nbShowList()},{dg:true,id:'nbMTrash'}),
+    h('p',{class:'nbstat'},n.pg.length+' หน้า · '+nbWords(txt)+' คำ · '+txt.replace(/\s/g,'').length+' ตัวอักษร',h('br'),'สร้าง '+new Date(n.cr).toLocaleString('th-TH',{dateStyle:'medium',timeStyle:'short'})+' · แก้ล่าสุด '+new Date(n.up).toLocaleString('th-TH',{dateStyle:'medium',timeStyle:'short'}))]);
+}
+function nbPaperSheet(){
+  const n=NB.cur,pg=n.pg[NB.pi];let all=false;
+  const wrap=h('div',{style:'display:contents'});
+  const sh=nbSheet('กระดาษหน้านี้ 🗒️',[wrap]);
+  function apply(k,v){
+    const t=all?n.pg:[pg];t.forEach(p=>{p[k]=v});E.paper.dataset[k]=pg[k];E.ol.dataset.pc=pg.pc;NB.dirty=true;nbTouch();paint();nbPenPreview();
+  }
+  function paint(){
+    nbRC(wrap,
+      h('p',{class:'sub'},'แบบกระดาษ'),
+      h('div',{class:'nbrw'},NBPK.map(([k,l])=>h('div',{style:'text-align:center;font-size:13px'},h('button',{type:'button',class:'nbpv'+(pg.pk===k?' on':''),'data-pk':k,style:'--pc:'+(NBPC[pg.pc]||NBPC.y)[0],'aria-label':l,onclick:()=>apply('pk',k)}),h('div',{},l)))),
+      h('p',{class:'sub'},'สีกระดาษ'),
+      h('div',{class:'nbrw'},Object.entries(NBPC).map(([k,[c,l]])=>h('button',{type:'button',class:'nbsw'+(pg.pc===k?' on':''),'data-pc':k,style:'background:'+c,'aria-label':l,title:l,onclick:()=>apply('pc',k)}))),
+      nbRow(all?'☑️':'⬜','ใช้กับทุกหน้าในโน้ตนี้',()=>{all=!all;if(all){n.pg.forEach(p=>{p.pk=pg.pk;p.pc=pg.pc});NB.dirty=true;nbTouch()}paint()},{id:'nbPaperAll'}));
+  }
+  paint();
+}
+function nbFontSheet(){
+  const n=NB.cur;
+  const wrap=h('div',{style:'display:contents'});nbSheet('ตัวอักษรของโน้ต 🔤',[wrap]);
+  function set(k,v){n[k]=v;nbObjFont();E.paper.style.fontFamily=nbFam(n.font);E.paper.style.fontSize=(n.fs||18)+'px';E.paper.style.setProperty('--lh',Math.round((n.fs||18)*1.78)+'px');nbTouch();paint()}
+  function paint(){
+    wrap.replaceChildren(h('p',{class:'sub'},'ฟอนต์พื้นฐาน (ข้อความที่เลือกไว้ใช้ฟอนต์อื่นได้จากปุ่ม Aa)'),
+      h('div',{class:'nbgr'},NBF.map(([f,l])=>h('button',{type:'button',class:'nbrow'+(n.font===f?' on':''),'data-font':f,style:'font-family:'+nbFam(f),onclick:()=>set('font',f)},l+' ก ข ค Aa'))),
+      h('p',{class:'sub'},'ขนาดพื้นฐาน'),h('div',{class:'nbseg'},NBSZ.map(([l,px])=>h('button',{type:'button',class:(n.fs||18)===px?'on':'','data-fs':px,onclick:()=>set('fs',px)},l))));
+  }
+  paint();
+}
+function nbPagesSheet(){
+  const n=NB.cur;if(!n)return;nbSync();
+  const list=h('div',{style:'display:flex;flex-direction:column;gap:7px'});
+  const sh=nbSheet('หน้าทั้งหมด 📑',[list,h('div',{class:'nbgr'},
+    h('button',{type:'button',class:'nbrow',id:'nbPgNew',onclick:()=>{sh._close();nbAddPage(false)}},h('span',{class:'ic'},'＋'),'หน้าว่าง'),
+    h('button',{type:'button',class:'nbrow',id:'nbPgCopy',onclick:()=>{sh._close();nbAddPage(true)}},h('span',{class:'ic'},'⧉'),'ทำสำเนาหน้านี้'))]);
+  function paint(){
+    list.replaceChildren(...n.pg.map((p,i)=>{
+      const t=nbFirst(nbTxt(nbDoc(p.html).body))||nbFirst((p.objs||[]).filter(o=>o.t==='txt').map(o=>nbBoxTx(o.html)).join('\n'))||((p.ink&&p.ink.length)||(p.objs||[]).some(o=>o.t==='ink')?'✏️ (ลายมือ)':(/<img/.test(p.html)||(p.objs||[]).some(o=>o.t==='img')?'🖼️ (รูปภาพ)':'(หน้าว่าง)'));
+      return h('div',{class:'nbpl'+(i===NB.pi?' on':''),'data-i':i},h('span',{class:'no'},String(i+1)),
+        h('button',{type:'button',class:'tx',onclick:()=>{sh._close();nbGo(i)}},t),
+        h('button',{type:'button',class:'mv',disabled:i===0,'aria-label':'เลื่อนขึ้น',onclick:()=>mv(i,-1)},'↑'),
+        h('button',{type:'button',class:'mv',disabled:i===n.pg.length-1,'aria-label':'เลื่อนลง',onclick:()=>mv(i,1)},'↓'),
+        h('button',{type:'button',class:'mv','aria-label':'ลบหน้านี้',style:'color:#b3261e',onclick:()=>del(i)},'🗑️'));
+    }));
+  }
+  function mv(i,d){const j=i+d;if(j<0||j>=n.pg.length)return;[n.pg[i],n.pg[j]]=[n.pg[j],n.pg[i]];if(NB.pi===i)NB.pi=j;else if(NB.pi===j)NB.pi=i;NB.dirty=true;nbFlush();E.pg.textContent='หน้า '+(NB.pi+1)+' / '+n.pg.length;paint()}
+  async function del(i){
+    if(!await nbConfirm('ลบหน้าที่ '+(i+1)+'?','ลบหน้า',true))return;
+    if(n.pg.length===1){const q=n.pg[0];q.html='<div><br></div>';q.ink=[];q.objs=[];q.ph=0}else n.pg.splice(i,1);
+    NB.pi=Math.min(NB.pi,n.pg.length-1);NB.dirty=true;await nbFlush();nbShowPage(NB.pi);sfx('del');paint();
+  }
+  paint();
+}
+
+/* ---------- export ---------- */
+const nbHasInk=p=>!!((p.ink&&p.ink.length)||(p.objs||[]).some(x=>x.t==='ink'));
+function nbPgTxt(p,o){
+  let t=nbTxt(nbDoc(p.html).body,o);const ob=p.objs||[];
+  const ex=ob.filter(x=>x.t==='txt').map(x=>nbBoxTx(x.html)).filter(Boolean);if(ex.length)t+=(t?'\n\n':'')+ex.join('\n\n');
+  if(o&&o.img)for(const x of ob)if(x.t==='img')t+=(t?'\n':'')+o.img;
+  if(nbHasInk(p))t+=(t?'\n':'')+'[ลายมือ/ภาพวาด]';
+  return t;
+}
+function nbPgMd(p){
+  let t=nbMdOf(nbDoc(p.html).body);
+  for(const x of (p.objs||[])){
+    if(x.t==='txt'){const m=nbMdOf(nbDoc(x.html).body);if(m)t+=(t?'\n\n':'')+m}
+    else if(x.t==='img')t+=(t?'\n\n':'')+'![]('+x.src+')';
+  }
+  if(nbHasInk(p))t+=(t?'\n\n':'')+'*(ลายมือ/ภาพวาด: ดูในไฟล์ PDF หรือรูปภาพ)*';
+  return t;
+}
+async function nbPageJpg(n,i){        // a page with pen lines / free objects, as one picture
+  const r=await nbRender(n,[i],{sc:1.3,slice:false});const c=r[0].canvas,u=c.toDataURL('image/jpeg',.86);c.width=c.height=1;return u;
+}
+async function nbHtmlDoc(n,idxs){
+  const css=(document.getElementById('nbcss')||{}).textContent||'';
+  const secs=[];
+  for(const i of idxs){const p=n.pg[i];let body=p.html;if(nbLayered(p))body='<div class="im"><img src="'+await nbPageJpg(n,i)+'" style="width:100%"></div>';
+    secs.push('<section class="nbp nbpage" data-pk="'+p.pk+'" data-pc="'+p.pc+'" style="font-family:'+nbFam(n.font).replace(/"/g,'&quot;')+';font-size:'+(n.fs||18)+'px">'+body+'</section>')}
+  const pages=secs.join('');
+  return '<!DOCTYPE html>\n<html lang="th"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="generator" content="'+NB_APP+'"><title>'+nbEsc(n.t||'โน้ต')+'</title>'
+    +'<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Mali:wght@400;600&family=Itim&family=Noto+Serif+Thai:wght@400;600&family=Charmonman:wght@400;700&family=Mitr:wght@400;500&family=Sarabun:wght@400;500;600&display=swap">'
+    +'<style>'+css+'\nbody{margin:0;background:#f4d65a;padding:16px;font-family:Sarabun,sans-serif}.nbpage{margin:0 auto 18px}</style></head><body>'+pages+'</body></html>';
+}
+function nbNoteJson(n){return {app:NB_APP,v:1,at:Date.now(),cats:NB.cats.filter(c=>c.id===n.cat),notes:[n]}}
+async function nbMakePdf(n,idxs,pr){
+  const pages=[];
+  await nbRender(n,idxs,{sc:2,slice:true,onProg:(i,t)=>pr&&pr.set(i,t,'กำลังวาดหน้ากระดาษ…'),each:async c=>{const b=await nbBlob(c.canvas,'image/jpeg',.9);pages.push({jpg:new Uint8Array(await b.arrayBuffer()),w:c.canvas.width,h:c.canvas.height});c.canvas.width=c.canvas.height=1}});
+  return nbPdf(pages,n.t||'โน้ต');
+}
+async function nbDeliver(blob,name,mode){
+  if(mode==='share'&&navigator.share){
+    try{const f=new File([blob],name,{type:blob.type||'application/octet-stream'});if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],title:name});return true}}
+    catch(e){if(e&&e.name==='AbortError')return false}
+  }
+  return ntDeliver(blob,name);
+}
+async function nbExport(n,fmt,idxs,mode){
+  if(NB.cur===n)nbSync();await nbFlush();
+  const bn=nbName(n),pr=nbProg('กำลังเตรียมไฟล์…');let blob,name;
+  try{
+    if(fmt==='pdf'){blob=await nbMakePdf(n,idxs,pr);name=bn+'.pdf'}
+    else if(fmt==='png'||fmt==='jpg'){
+      const mime=fmt==='png'?'image/png':'image/jpeg',files=[];
+      await nbRender(n,idxs,{sc:2,slice:false,onProg:(i,t)=>pr.set(i,t,'กำลังวาดหน้ากระดาษ…'),each:async c=>{const b=await nbBlob(c.canvas,mime,.92);files.push({name:bn+(idxs.length>1?'-หน้า'+(c.page+1):'')+'.'+fmt,data:new Uint8Array(await b.arrayBuffer()),blob:b});c.canvas.width=c.canvas.height=1}});
+      if(files.length===1){blob=files[0].blob;name=files[0].name}else{blob=nbZip(files);name=bn+'-รูป.zip'}
+    }else if(fmt==='txt'){
+      const t=idxs.map(i=>nbPgTxt(n.pg[i],{img:'[รูปภาพ]'}));
+      blob=new Blob(['﻿'+(n.t?n.t+'\n\n':'')+(t.length>1?t.map((x,i)=>'══ หน้า '+(idxs[i]+1)+' ══\n'+x).join('\n\n'):t[0])+'\n'],{type:'text/plain;charset=utf-8'});name=bn+'.txt';
+    }else if(fmt==='md'){
+      blob=new Blob([(n.t?'# '+n.t+'\n\n':'')+idxs.map(i=>nbPgMd(n.pg[i])).join('\n\n---\n\n')+'\n'],{type:'text/markdown;charset=utf-8'});name=bn+'.md';
+    }else if(fmt==='html'){blob=new Blob([await nbHtmlDoc(n,idxs)],{type:'text/html;charset=utf-8'});name=bn+'.html'}
+    else{blob=new Blob([JSON.stringify(nbNoteJson(n))],{type:'application/json'});name=bn+'.json'}
+  }catch(e){console.error('nbExport',e);pr.close();toast('ทำไฟล์ไม่สำเร็จ 😢 ลองใหม่อีกครั้ง',[],4000);return}
+  pr.close();
+  try{if(await nbDeliver(blob,name,mode)){sfx('save');toast('เรียบร้อย ✅ '+name,[],3500)}}catch(e){toast('บันทึกไฟล์ไม่สำเร็จ 😢')}
+}
+function nbExportSheet(n,pi){
+  let scope=pi==null?'all':'page',mode='save';const wrap=h('div',{style:'display:contents'}),canShare=!!navigator.share;
+  const sh=nbSheet('ส่งออก / แชร์ 📤',[wrap]);
+  const go=fmt=>{sh._close();nbExport(n,fmt,fmt==='json'||scope==='all'?n.pg.map((_,i)=>i):[pi],mode)};
+  function paint(){
+    const multi=scope==='all'&&n.pg.length>1;
+    nbRC(wrap,
+      pi!=null?h('div',{class:'nbseg'},[['page','เฉพาะหน้านี้'],['all','ทั้งโน้ต ('+n.pg.length+' หน้า)']].map(([k,l])=>h('button',{type:'button',class:scope===k?'on':'','data-scope':k,onclick:()=>{scope=k;paint()}},l))):null,
+      canShare?h('div',{class:'nbseg'},[['save','💾 บันทึกลงเครื่อง'],['share','📤 แชร์ไปแอปอื่น']].map(([k,l])=>h('button',{type:'button',class:mode===k?'on':'','data-mode':k,onclick:()=>{mode=k;paint()}},l))):null,
+      nbRow('📄','PDF',()=>go('pdf'),{sub:'หน้า A4 สวยพร้อมพิมพ์ ใส่ตู้หนังสือได้',id:'nbX-pdf'}),
+      nbRow('🖼️','รูปภาพ PNG',()=>go('png'),{sub:multi?'หลายหน้าจะรวมเป็นไฟล์ .zip':'คมชัดสูง',id:'nbX-png'}),
+      nbRow('🖼️','รูปภาพ JPG',()=>go('jpg'),{sub:multi?'หลายหน้าจะรวมเป็นไฟล์ .zip':'ไฟล์เล็ก ส่งง่าย',id:'nbX-jpg'}),
+      nbRow('📝','ข้อความ (.txt)',()=>go('txt'),{sub:'เฉพาะตัวอักษร',id:'nbX-txt'}),
+      nbRow('Ⓜ️','Markdown (.md)',()=>go('md'),{sub:'ใช้กับ Obsidian, Notion, GitHub',id:'nbX-md'}),
+      nbRow('🌐','เว็บเพจ (.html)',()=>go('html'),{sub:'ไฟล์เดียว รูปฝังอยู่ในไฟล์',id:'nbX-html'}),
+      nbRow('📦','ไฟล์สมุดจด (.json)',()=>go('json'),{sub:'เก็บครบทุกหน้า นำเข้ากลับมาได้ (ทั้งโน้ตเสมอ)',id:'nbX-json'}));
+  }
+  paint();
+}
+async function nbExportAllSheet(){
+  await nbFlush();const live=[...NB.metas.values()].filter(m=>!m.tr);
+  const sh=nbSheet('ส่งออกโน้ตทั้งหมด 📦',[h('p',{class:'sub'},'ทั้งหมด '+live.length+' โน้ต'),
+    nbRow('📦','ไฟล์สมุดจด (.json)',()=>{sh._close();nbExportAll('json')},{sub:'ไฟล์เดียว เก็บครบ นำเข้ากลับได้',id:'nbXA-json',off:!live.length}),
+    nbRow('🗜️','ไฟล์ .zip ของข้อความ (.md ทุกโน้ต)',()=>{sh._close();nbExportAll('zip')},{sub:'เปิดอ่านได้ทุกแอป',id:'nbXA-zip',off:!live.length})]);
+}
+async function nbExportAll(kind){
+  const pr=nbProg('กำลังรวมโน้ต…');
+  try{
+    const d=await nbExportData(false);let blob,name;const st=new Date().toLocaleDateString('sv');
+    if(kind==='json'){blob=new Blob([JSON.stringify(d)],{type:'application/json'});name='สมุดจด-ทั้งหมด-'+st+'.json'}
+    else{
+      const enc=new TextEncoder(),used=new Set(),files=[];
+      d.notes.forEach(n=>{let b=nbName(n),k=b,i=2;while(used.has(k))k=b+' ('+i++ +')';used.add(k);files.push({name:k+'.md',data:enc.encode((n.t?'# '+n.t+'\n\n':'')+n.pg.map(p=>nbPgMd(p)).join('\n\n---\n\n')+'\n')})});
+      blob=nbZip(files);name='สมุดจด-ข้อความ-'+st+'.zip';
+    }
+    pr.close();if(await nbDeliver(blob,name,'save')){sfx('save');toast('บันทึกแล้ว ✅ '+name,[],3500)}
+  }catch(e){pr.close();toast('ส่งออกไม่สำเร็จ 😢')}
+}
+/* ---------- into the bookshelf ---------- */
+async function nbToShelf(n){
+  if(NB.cur===n)nbSync();await nbFlush();
+  if(S.locked){toast('ตู้นี้ล็อคอยู่ 🔒 ปลดล็อคก่อนจึงจะเพิ่มไฟล์ได้',[],3500);return}
+  const pr=nbProg('กำลังทำเป็น PDF…');let f;
+  try{const blob=await nbMakePdf(n,n.pg.map((_,i)=>i),pr);f=new File([blob],nbName(n)+'.pdf',{type:'application/pdf',lastModified:Date.now()})}
+  catch(e){console.error(e);pr.close();toast('ทำ PDF ไม่สำเร็จ 😢');return}
+  pr.close();
+  nbClose();intake([f]);
+}
+/* ---------- import ---------- */
+async function nbReadText(f){
+  const buf=await f.arrayBuffer();
+  try{return new TextDecoder('utf-8',{fatal:true}).decode(buf).replace(/^﻿/,'')}catch(e){}
+  try{return new TextDecoder('windows-874').decode(buf)}catch(e){}
+  return new TextDecoder().decode(buf);
+}
+const nbStem=n=>String(n).replace(/\.[^.]{1,8}$/,'').trim();
+const nbTextToHtml=t=>t.replace(/\r\n?/g,'\n').replace(/\s+$/,'').split('\n').map(nbLn).join('');
+function nbMdHtml(src){
+  const inl=s=>{
+    let x=nbEsc(s);
+    x=x.replace(/!\[[^\]]*\]\((data:image\/[^)\s]+)\)/g,(m,u)=>'<img src="'+u+'">');
+    x=x.replace(/\[([^\]]+)\]\(([^)\s]+)\)/g,'$1').replace(/`([^`]+)`/g,'<span>$1</span>');
+    return x.replace(/\*\*([^*]+)\*\*/g,'<b>$1</b>').replace(/__([^_]+)__/g,'<b>$1</b>').replace(/~~([^~]+)~~/g,'<s>$1</s>').replace(/\*([^*\s][^*]*)\*/g,'<i>$1</i>').replace(/(^|\s)_([^_]+)_(?=\s|$)/g,'$1<i>$2</i>');
+  };
+  const L=src.replace(/\r\n?/g,'\n').split('\n');let out='',list=null;
+  const flush=()=>{if(list){out+='<'+list.tag+'>'+list.items.map(x=>'<li>'+x+'</li>').join('')+'</'+list.tag+'>';list=null}};
+  for(let i=0;i<L.length;i++){
+    const l=L[i];let m;
+    if(/^\s*```/.test(l)){flush();i++;while(i<L.length&&!/^\s*```/.test(L[i])){out+=nbLn(L[i]);i++}continue}
+    if(!l.trim()){flush();continue}
+    if((m=l.match(/^(#{1,6})\s+(.*)$/))){flush();const k=Math.min(3,m[1].length);out+='<h'+k+'>'+inl(m[2])+'</h'+k+'>';continue}
+    if(/^\s*([-*_])(\s*\1){2,}\s*$/.test(l)){flush();out+='<hr>';continue}
+    if((m=l.match(/^\s*>\s?(.*)$/))){flush();out+='<blockquote>'+inl(m[1])+'</blockquote>';continue}
+    if((m=l.match(/^\s*[-*+]\s+\[([ xX])\]\s+(.*)$/))){flush();out+='<div class="todo'+(m[1]===' '?'':' done')+'">'+inl(m[2])+'</div>';continue}
+    if((m=l.match(/^\s*[-*+]\s+(.*)$/))){if(!list||list.tag!=='ul'){flush();list={tag:'ul',items:[]}}list.items.push(inl(m[1]));continue}
+    if((m=l.match(/^\s*\d+[.)]\s+(.*)$/))){if(!list||list.tag!=='ol'){flush();list={tag:'ol',items:[]}}list.items.push(inl(m[1]));continue}
+    flush();out+='<div>'+inl(l.replace(/\s{2,}$/,''))+'</div>';
+  }
+  flush();return out||nbLn();
+}
+function nbImportHtml(txt,stem){
+  const d=new DOMParser().parseFromString(txt,'text/html'),secs=[...d.querySelectorAll('section.nbpage')],t=(d.title||'').trim()||stem;
+  if(secs.length)return {t,pg:secs.map(s=>({html:nbClean(s.innerHTML),pk:NBPK.some(k=>k[0]===s.dataset.pk)?s.dataset.pk:'ruled',pc:NBPC[s.dataset.pc]?s.dataset.pc:'y'}))};
+  return {t,pg:[{html:nbClean(d.body?d.body.innerHTML:'')}]};
+}
+async function nbImportJson(txt){
+  let d;try{d=JSON.parse(txt)}catch(e){return -1}
+  if(d&&d.app==='pdf-shelf-backup'&&d.nb)d=d.nb;
+  if(!d||d.app!==NB_APP||!Array.isArray(d.notes))return -1;
+  let add=false;for(const c of nbCleanCats(d.cats))if(!nbCatOf(c.id)){NB.cats.push(c);add=true}
+  if(add)await nbSaveCats();
+  const known=new Set(NB.cats.map(c=>c.id));let k=0;
+  for(const raw of d.notes.slice(0,2000)){const n=nbCleanNote(raw,known);if(!n)continue;if(NB.metas.has(n.id)){n.id=rid();n.t=(n.t||'โน้ต')+' (นำเข้า)'}n.tr=0;await nbPut(n);k++}
+  return k;
+}
+function nbImportPick(into){
+  const fi=h('input',{type:'file',multiple:true,accept:'.txt,.md,.markdown,.html,.htm,.json,text/plain,text/markdown,text/html,application/json,image/*',hidden:true,id:'nbImpFile'});
+  fi.onchange=()=>{const f=[...(fi.files||[])];fi.remove();if(f.length)nbImportFiles(f,into)};
+  NB.root.append(fi);fi.click();
+}
+async function nbImportFiles(files,into){
+  await nbLoad();
+  const pr=nbProg('กำลังนำเข้า…');let nNotes=0,nPages=0;const bad=[],isI=f=>/^image\//i.test(f.type)||/\.(jpe?g|png|webp|gif|bmp|avif)$/i.test(f.name);
+  const cat=nbCatOf(NB.cat)?NB.cat:(nbCatOf('g')?'g':'');
+  const newNote=(t,pg)=>{const now=Date.now();return {id:rid(),t:String(t||'').slice(0,200),cat,pin:0,cr:now,up:now,font:'Sarabun',fs:18,pg:pg.map(p=>({id:rid(),pk:p.pk||'ruled',pc:p.pc||'y',html:p.html,...(p.objs?{objs:p.objs,ink:[],ph:p.ph||0}:{})})),tr:0}};
+  const cur=into?into.pg[into.pg.length-1]:null;
+  const addTo=pgs=>{pgs.forEach(p=>into.pg.push({id:rid(),pk:p.pk||(cur&&cur.pk)||'ruled',pc:p.pc||(cur&&cur.pc)||'y',html:p.html,...(p.objs?{objs:p.objs,ink:[],ph:p.ph||0}:{})}));nPages+=pgs.length};
+  try{
+    if(into)nbSync();
+    for(const f of files.filter(x=>!isI(x))){
+      const nm=f.name;
+      try{
+        if(/\.json$/i.test(nm)){const k=await nbImportJson(await nbReadText(f));if(k<0)throw new Error('json');nNotes+=k;continue}
+        if(/\.pdf$/i.test(nm)){bad.push(nm+' (PDF ให้ใช้ปุ่ม “เพิ่มไฟล์” ของตู้หนังสือ)');continue}
+        const txt=await nbReadText(f);let note;
+        if(/\.html?$/i.test(nm)||/^text\/html/.test(f.type))note=nbImportHtml(txt,nbStem(nm));
+        else if(/\.(md|markdown)$/i.test(nm))note={t:nbStem(nm),pg:[{html:nbClean(nbMdHtml(txt))}]};
+        else if(/\.txt$/i.test(nm)||/^text\//.test(f.type))note={t:nbStem(nm),pg:[{html:nbClean(nbTextToHtml(txt))}]};
+        else{bad.push(nm);continue}
+        if(into)addTo(note.pg);else{await nbPut(newNote(note.t,note.pg));nNotes++}
+      }catch(e){bad.push(nm)}
+    }
+    const im=files.filter(isI);
+    if(im.length){
+      const ps=[];for(const f of im){try{const src=await nbImgData(f,1600),ar=await nbImgAr(src),hh=Math.max(40,Math.ceil(NBL*ar)),ph=Math.min(6000,hh);ps.push({html:'<div><br></div>',pk:'plain',ph,objs:[{id:rid(),t:'img',x:NBL/2,y:ph/2,w:NBL,s:+Math.min(1,6000/hh).toFixed(4),r:0,src,ar:+ar.toFixed(4)}]})}catch(e){bad.push(f.name)}}
+      if(ps.length){if(into)addTo(ps);else{await nbPut(newNote(nbStem(im[0].name)||'รูปที่นำเข้า',ps));nNotes++;nPages+=ps.length}}
+    }
+  }finally{pr.close()}
+  if(into){if(nPages){NB.dirty=true;await nbFlush();nbShowPage(into.pg.length-nPages)}}
+  else nbList();
+  const msg=(into?(nPages?'เพิ่มแล้ว '+nPages+' หน้า ✅':''):(nNotes?'นำเข้าแล้ว '+nNotes+' โน้ต ✅':''))+(bad.length?(nNotes||nPages?' · ':'')+'นำเข้าไม่ได้: '+bad.slice(0,3).join(', ')+(bad.length>3?' และอีก '+(bad.length-3):''):'');
+  toast(msg||'ไม่มีอะไรให้นำเข้า',[],bad.length?7000:3500);if(nNotes||nPages)sfx('place');
+}
+/* ---------- into / out of the shelf's own backup file ---------- */
+async function nbExportData(withTrash){
+  await nbLoad();await nbFlush();
+  const notes=[];for(const m of NB.metas.values()){if(m.tr&&!withTrash)continue;const n=await nbGet(m.id);if(n)notes.push(n)}
+  return {app:NB_APP,v:1,at:Date.now(),cats:JSON.parse(JSON.stringify(NB.cats)),notes};
+}
+function nbCleanData(d){        // from a backup file: check it all
+  if(!d||d.app!==NB_APP||!Array.isArray(d.notes))return null;
+  const cats=nbCleanCats(d.cats),known=new Set(cats.map(c=>c.id));
+  const notes=d.notes.slice(0,2000).map(x=>nbCleanNote(x,known)).filter(Boolean);
+  return {cats,notes};
+}
+async function nbRestoreData(d){        // brings notes back; never removes what is here: a note is replaced only by a newer one with the same id
+  if(!d||(!d.notes.length&&!d.cats.length))return 0;
+  await nbLoad();
+  const have=new Set(NB.cats.map(c=>c.id));let k=0;
+  for(const c of d.cats)if(!have.has(c.id)){NB.cats.push(c);have.add(c.id)}
+  await nbSaveCats();
+  for(const n of d.notes){const old=NB.metas.get(n.id);if(old&&old.up>=n.up)continue;if(!have.has(n.cat))n.cat='';await nbPut(n);k++}
+  return k;
+}
+$('#nbBtn').onclick=nbOpen;
+
+/* ---------- ink: pen strokes on the paper. Every point is in "units": the paper is always NBL (390) units wide, whatever the screen ---------- */
+const NBL=390;
+const NBPENS=[
+  ['ball','🖊️','ลูกลื่น',{w:2.2,o:1,min:.6,max:12}],
+  ['fount','🖋️','หมึกซึม',{w:3.6,o:1,min:1,max:18}],
+  ['mark','🖍️','เมจิก',{w:7,o:.92,min:2,max:30}],
+  ['pencil','✏️','ดินสอ',{w:3,o:.8,min:1,max:16}],
+  ['brush','🖌️','พู่กัน',{w:9,o:1,min:2,max:42}],
+  ['hl','🟨','ไฮไลต์',{w:20,o:.4,min:6,max:64}],
+  ['er','🧽','ลบจุด',{w:16,o:1,min:4,max:80}],
+  ['es','⌫','ลบเส้น',{w:10,o:1,min:4,max:40}],
+  ['lasso','⭕','เลือก',{w:1,o:1,min:1,max:1}],
+];
+const NBPCOL=['#2d2412','#c62828','#e65100','#f9a825','#2e7d32','#00838f','#1565c0','#6a1b9a','#ad1457','#6d4c41','#546e7a','#ffffff'];
+const NBPEN_OK=new Set(['ball','fount','mark','pencil','brush','hl','er']);
+const nbRng=seed=>{let a=(seed>>>0)||1;return()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}};
+function nbLine(ctx,p,w){
+  ctx.lineWidth=w;
+  if(p.length<2){ctx.beginPath();ctx.arc(p[0][0],p[0][1],w/2,0,6.2832);ctx.fill();return}
+  ctx.beginPath();ctx.moveTo(p[0][0],p[0][1]);
+  if(p.length===2)ctx.lineTo(p[1][0],p[1][1]);
+  else{for(let i=1;i<p.length-1;i++){const a=p[i],b=p[i+1];ctx.quadraticCurveTo(a[0],a[1],(a[0]+b[0])/2,(a[1]+b[1])/2)}const l=p[p.length-1];ctx.lineTo(l[0],l[1])}
+  ctx.stroke();
+}
+function nbResample(p,step){
+  const pr=a=>a[2]==null?.5:a[2];
+  if(p.length<2)return p.map(a=>[a[0],a[1],pr(a)]);
+  const out=[[p[0][0],p[0][1],pr(p[0])]];let carry=0;
+  for(let i=1;i<p.length;i++){
+    const a=p[i-1],b=p[i],dx=b[0]-a[0],dy=b[1]-a[1],d=Math.hypot(dx,dy);if(!d)continue;
+    let t=step-carry;
+    while(t<=d){const f=t/d;out.push([a[0]+dx*f,a[1]+dy*f,pr(a)+(pr(b)-pr(a))*f]);t+=step}
+    carry=d-(t-step);
+  }
+  const l=p[p.length-1],e=out[out.length-1];
+  if(Math.hypot(e[0]-l[0],e[1]-l[1])>step*.3)out.push([l[0],l[1],pr(l)]);
+  return out;
+}
+function nbSmoothPts(q){
+  if(q.length<3)return q;
+  for(let pass=0;pass<2;pass++){
+    const o=q.map(a=>a.slice());
+    for(let i=1;i<q.length-1;i++){o[i][0]=(q[i-1][0]+2*q[i][0]+q[i+1][0])/4;o[i][1]=(q[i-1][1]+2*q[i][1]+q[i+1][1])/4;o[i][2]=(q[i-1][2]+2*q[i][2]+q[i+1][2])/4}
+    q=o;
+  }
+  return q;
+}
+function nbVar(ctx,p,s){       // fountain pen and brush: the line gets thicker or thinner with pressure (or with speed, for a finger)
+  const brush=s.k==='brush',w=s.w,q=nbSmoothPts(nbResample(p,Math.max(.9,w*.16))),n=q.length;
+  const wd=i=>{const pr=q[i][2],x=brush?w*(.28+.95*pr):w*(.55+.65*pr),t=Math.min(i,n-1-i),ramp=brush?Math.min(1,.2+t/Math.max(3,Math.min(10,n*.25))):Math.min(1,.6+t/4);return Math.max(.25,x*ramp)};
+  if(n===1){ctx.beginPath();ctx.arc(q[0][0],q[0][1],wd(0)/2,0,6.2832);ctx.fill();return}
+  const L=[],R=[];
+  for(let i=0;i<n;i++){
+    const a=q[Math.max(0,i-1)],b=q[Math.min(n-1,i+1)];let dx=b[0]-a[0],dy=b[1]-a[1];const d=Math.hypot(dx,dy)||1;dx/=d;dy/=d;
+    const hw=wd(i)/2;L.push([q[i][0]-dy*hw,q[i][1]+dx*hw]);R.push([q[i][0]+dy*hw,q[i][1]-dx*hw]);
+  }
+  ctx.beginPath();ctx.moveTo(L[0][0],L[0][1]);
+  for(let i=1;i<n;i++)ctx.lineTo(L[i][0],L[i][1]);
+  for(let i=n-1;i>=0;i--)ctx.lineTo(R[i][0],R[i][1]);
+  ctx.closePath();ctx.fill();
+}
+function nbPencil(ctx,s){
+  const rnd=nbRng(s.sd||7),jit=s.w*.22;
+  for(let pass=0;pass<3;pass++){
+    ctx.globalAlpha=Math.min(1,s.o*(pass?.34:.55));
+    nbLine(ctx,s.p.map(a=>[a[0]+(rnd()-.5)*jit*2,a[1]+(rnd()-.5)*jit*2]),s.w*(pass?.55:.9));
+  }
+}
+function nbInkStroke(ctx,s){
+  const p=s&&s.p;if(!p||!p.length)return;
+  ctx.save();ctx.lineCap='round';ctx.lineJoin='round';
+  const k=s.k,o=s.o==null?1:s.o,w=s.w||3;
+  if(k==='er'){ctx.globalCompositeOperation='destination-out';ctx.globalAlpha=1;ctx.strokeStyle=ctx.fillStyle='#000';nbLine(ctx,p,w)}
+  else{
+    ctx.strokeStyle=ctx.fillStyle=s.c||'#2d2412';
+    if(k==='fount'||k==='brush'){ctx.globalAlpha=o;nbVar(ctx,p,s)}
+    else if(k==='pencil')nbPencil(ctx,s);
+    else{ctx.globalAlpha=o;if(k==='hl')ctx.lineCap='square';nbLine(ctx,p,w)}
+  }
+  ctx.restore();
+}
+const nbSBoxes=new WeakMap();
+function nbSBox(s){
+  let b=nbSBoxes.get(s);if(b)return b;
+  let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;for(const a of s.p){if(a[0]<x0)x0=a[0];if(a[0]>x1)x1=a[0];if(a[1]<y0)y0=a[1];if(a[1]>y1)y1=a[1]}
+  const m=(s.w||3)*(s.k==='hl'?1:.7)+1;b=[x0-m,y0-m,x1+m,y1+m];nbSBoxes.set(s,b);return b;
+}
+function nbSegDist(x,y,a,b){const dx=b[0]-a[0],dy=b[1]-a[1],l=dx*dx+dy*dy;let t=l?((x-a[0])*dx+(y-a[1])*dy)/l:0;t=t<0?0:t>1?1:t;return Math.hypot(x-(a[0]+dx*t),y-(a[1]+dy*t))}
+const nbInside=(poly,x,y)=>{let c=false;for(let i=0,j=poly.length-1;i<poly.length;j=i++){const a=poly[i],b=poly[j];if((a[1]>y)!==(b[1]>y)&&x<(b[0]-a[0])*(y-a[1])/(b[1]-a[1])+a[0])c=!c}return c};
+
+/* ---------- the two canvases over the paper (finished lines / the line being drawn) and the pen tray ---------- */
+const NBI={base:null,live:null,bx:null,lx:null,k:1,dpr:1,W:0,H:0,undo:[],redo:[],cur:null,id:null,pan:null,pts:new Map(),raf:0,mode:null,lt:0,del:null,lasso:null,ring:null,need:false};
+const nbPg=()=>NB.cur&&NB.cur.pg[NB.pi];
+function nbInkFit(){
+  const pw=E.pw;if(!pw||!NB.cur||!NBI.base)return;
+  const r=pw.getBoundingClientRect(),W=Math.round(r.width),H=Math.round(r.height);if(!W||!H)return;
+  NBI.k=r.width/NBL;
+  const dpr=Math.max(.6,Math.min(2,window.devicePixelRatio||1,Math.sqrt(7e6/(W*H)))),cw=Math.round(W*dpr),ch=Math.round(H*dpr);
+  if(NBI.base.width!==cw||NBI.base.height!==ch){NBI.base.width=NBI.live.width=cw;NBI.base.height=NBI.live.height=ch}
+  NBI.dpr=cw/W;NBI.W=W;NBI.H=H;
+  nbInkRedraw();if(NBI.mode==='er'&&NBI.cur&&NBI.cur.p.length)nbInkStroke(NBI.bx,NBI.cur);
+  if(NBI.mode)nbPenFrame();
+  nbObjsReapply();nbPlaceDel();
+}
+function nbInkRedraw(){
+  const c=NBI.bx,pg=nbPg();if(!c)return;
+  c.setTransform(1,0,0,1,0,0);c.clearRect(0,0,NBI.base.width,NBI.base.height);
+  const s=NBI.dpr*NBI.k;c.setTransform(s,0,0,s,0,0);if(NBI.lx)NBI.lx.setTransform(s,0,0,s,0,0);
+  if(pg&&pg.ink)for(const st of pg.ink)nbInkStroke(c,st);
+}
+const nbPenXY=e=>{const r=NBI.live.getBoundingClientRect();return [(e.clientX-r.left)*NBL/r.width,(e.clientY-r.top)*NBL/r.width]};
+const nbPenColor=()=>{const pg=nbPg();return (pg&&pg.pc==='d'&&NB.pc==='#2d2412')?'#f3f0e6':NB.pc};
+function nbPenOn(tool){
+  if(!NB.cur)return;
+  nbSubShow('');nbDeselect();nbDeselectInl();
+  if(document.activeElement&&document.activeElement.blur)document.activeElement.blur();
+  if(tool)NB.tool=tool;
+  NB.pen=true;E.ev.classList.add('penmode');E.pen.classList.add('on');
+  const b=E.tb.querySelector('#nbt-pen');if(b)b.classList.add('on');
+  nbPenUi();nbSaveUi();
+}
+function nbPenOff(){
+  if(!NB.pen)return;
+  nbPenCancel();NB.pen=false;E.ev.classList.remove('penmode');E.pen.classList.remove('on');
+  const b=E.tb.querySelector('#nbt-pen');if(b)b.classList.remove('on');
+}
+function nbPenCancel(){
+  if(NBI.mode==='er'&&NBI.cur&&NBI.cur.p.length)nbPenEnd();
+  NBI.cur=null;NBI.id=null;NBI.mode=null;NBI.del=null;NBI.lasso=null;NBI.ring=null;nbClearLive();
+}
+function nbPenDown(e){
+  if(!NB.pen||!NB.cur||e.button>0)return;
+  e.preventDefault();
+  const touch=e.pointerType==='touch';
+  if(e.pointerType==='pen'){NB.stylus=true;if(NB.finger){NB.finger=false;nbPenUi()}}
+  if(touch&&NB.stylus&&NBI.id!=null)return;        // a palm next to the stylus: ignored
+  NBI.pts.set(e.pointerId,{x:e.clientX,y:e.clientY});
+  try{NBI.live.setPointerCapture(e.pointerId)}catch(_){}
+  if(touch&&NBI.pts.size>1){nbPenCancel();NBI.pan={y:[...NBI.pts.values()].reduce((a,p)=>a+p.y,0)/NBI.pts.size};return}
+  if(touch&&!NB.finger){NBI.pan={y:e.clientY};return}
+  if(NBI.id!=null||NBI.pan)return;
+  NBI.id=e.pointerId;nbPenStart(e);
+}
+function nbPenMove(e){
+  const p=NBI.pts.get(e.pointerId);if(!p)return;
+  p.x=e.clientX;p.y=e.clientY;
+  if(NBI.pan){const ps=[...NBI.pts.values()],y=ps.reduce((a,q)=>a+q.y,0)/ps.length;E.scroll.scrollTop-=y-NBI.pan.y;NBI.pan.y=y;e.preventDefault();return}
+  if(e.pointerId!==NBI.id||!NBI.mode)return;
+  e.preventDefault();
+  const evs=e.getCoalescedEvents?e.getCoalescedEvents():[];
+  for(const q of (evs.length?evs:[e]))nbPenAdd(q);
+  nbPenFrame();
+}
+function nbPenUp(e){
+  if(!NBI.pts.has(e.pointerId))return;
+  NBI.pts.delete(e.pointerId);
+  if(NBI.pan){if(!NBI.pts.size)NBI.pan=null;else NBI.pan.y=[...NBI.pts.values()].reduce((a,p)=>a+p.y,0)/NBI.pts.size;return}
+  if(e.pointerId===NBI.id){if(e.type==='pointercancel'&&NBI.mode==='draw'){nbPenCancel();return}nbPenEnd()}
+}
+function nbPenStart(e){
+  const t=NB.tool,st=NB.pens[t]||{};
+  NBI.mode=t==='lasso'?'lasso':t==='es'?'es':t==='er'?'er':'draw';NBI.lt=0;
+  if(NBI.mode==='draw'||NBI.mode==='er')NBI.cur={k:t,c:NBI.mode==='er'?undefined:nbPenColor(),w:st.w,o:NBI.mode==='er'?1:st.o,sd:(Math.random()*2147483647)|0,p:[]};
+  else if(NBI.mode==='es')NBI.del=[];
+  else NBI.lasso=[];
+  nbPenAdd(e);nbPenFrame();
+}
+function nbPenAdd(e){
+  const [x,y]=nbPenXY(e),m=NBI.mode,now=e.timeStamp;
+  NBI.ring=[x,y];
+  if(m==='draw'||m==='er'){
+    const p=NBI.cur.p,l=p[p.length-1];
+    let pr;
+    if(e.pointerType==='pen'&&e.pressure>0)pr=Math.min(1,Math.max(.06,e.pressure));
+    else{pr=l&&NBI.lt?Math.min(1,Math.max(.25,1.05-Math.hypot(x-l[0],y-l[1])/Math.max(1,now-NBI.lt)*.55)):.6;if(l)pr=l[2]*.65+pr*.35}
+    if(l&&Math.hypot(x-l[0],y-l[1])<.7)return;
+    p.push([+x.toFixed(1),+y.toFixed(1),+pr.toFixed(2)]);NBI.lt=now;
+    if(m==='er'){const c=NBI.bx,n=p.length;c.save();c.globalCompositeOperation='destination-out';c.strokeStyle=c.fillStyle='#000';c.lineCap='round';c.lineWidth=NBI.cur.w;if(n===1){c.beginPath();c.arc(x,y,NBI.cur.w/2,0,6.2832);c.fill()}else{c.beginPath();c.moveTo(p[n-2][0],p[n-2][1]);c.lineTo(x,y);c.stroke()}c.restore()}
+    nbInkGrow(y);
+  }else if(m==='es'){
+    const pg=nbPg(),r=(NB.pens.es.w||10);
+    for(let i=pg.ink.length-1;i>=0;i--){
+      const s=pg.ink[i];if(s.k==='er')continue;const b=nbSBox(s);if(x<b[0]-r||x>b[2]+r||y<b[1]-r||y>b[3]+r)continue;
+      const rr=r+(s.w||3)/2;let hit=false;for(let j=0;j<s.p.length;j++){const a=s.p[j],b=s.p[j+1]||a;if(nbSegDist(x,y,a,b)<=rr){hit=true;break}}
+      if(hit){pg.ink.splice(i,1);NBI.del.push({i,s});NBI.need=true}
+    }
+  }else if(m==='lasso'){
+    const l=NBI.lasso[NBI.lasso.length-1];if(!l||Math.hypot(x-l[0],y-l[1])>1.5)NBI.lasso.push([x,y]);
+  }
+}
+function nbPenFrame(){if(NBI.raf)return;NBI.raf=requestAnimationFrame(()=>{NBI.raf=0;nbPenPaint()})}
+function nbPenPaint(){
+  const c=NBI.lx;if(!c)return;
+  c.save();c.setTransform(1,0,0,1,0,0);c.clearRect(0,0,NBI.live.width,NBI.live.height);c.restore();
+  if(NBI.need){NBI.need=false;nbInkRedraw()}
+  const m=NBI.mode;if(!m)return;
+  if(m==='draw'&&NBI.cur)nbInkStroke(c,NBI.cur);
+  else if(m==='lasso'&&NBI.lasso&&NBI.lasso.length>1){
+    c.save();c.lineWidth=1.6;c.setLineDash([5,4]);c.strokeStyle='#e8820c';c.fillStyle='rgba(232,130,12,.12)';c.beginPath();c.moveTo(NBI.lasso[0][0],NBI.lasso[0][1]);for(const a of NBI.lasso)c.lineTo(a[0],a[1]);c.closePath();c.fill();c.stroke();c.restore();
+  }
+  if((m==='er'||m==='es')&&NBI.ring){const r=m==='er'?NBI.cur.w/2:(NB.pens.es.w||10);c.save();c.lineWidth=1.2;c.strokeStyle='rgba(60,40,0,.7)';c.setLineDash([3,3]);c.beginPath();c.arc(NBI.ring[0],NBI.ring[1],r,0,6.2832);c.stroke();c.restore()}
+}
+function nbPenEnd(){
+  const m=NBI.mode,pg=nbPg();
+  if(!pg){nbPenCancel();return}
+  if(m==='draw'||m==='er'){
+    const s=NBI.cur;
+    if(s&&s.p.length){
+      pg.ink.push(s);if(m==='draw')nbInkStroke(NBI.bx,s);
+      nbUndoPush(()=>{const i=pg.ink.lastIndexOf(s);if(i>=0)pg.ink.splice(i,1)},()=>{pg.ink.push(s)});nbTouch();
+    }
+  }else if(m==='es'){
+    const it=NBI.del;if(it&&it.length){
+      nbUndoPush(()=>{for(let k=it.length-1;k>=0;k--)pg.ink.splice(it[k].i,0,it[k].s)},()=>{for(let k=0;k<it.length;k++)pg.ink.splice(it[k].i,1)});nbTouch();
+    }
+    nbInkRedraw();
+  }else if(m==='lasso'){nbLassoDone();return}
+  NBI.cur=null;NBI.id=null;NBI.mode=null;NBI.del=null;NBI.ring=null;
+  nbClearLive();
+}
+function nbClearLive(){const c=NBI.lx;if(!c)return;c.save();c.setTransform(1,0,0,1,0,0);c.clearRect(0,0,NBI.live.width,NBI.live.height);c.restore()}
+function nbInkGrow(y){       // drawing near the bottom makes the paper longer
+  const pg=nbPg();if(!pg)return;
+  const cur=NBI.H/NBI.k;if(y<cur-70||cur>=6000)return;
+  pg.ph=Math.min(6000,Math.ceil(cur+330));nbPaperMin();nbInkFit();
+}
+function nbPaperMin(){
+  const pg=nbPg(),k=NBI.k||1;
+  E.paper.style.minHeight=pg&&pg.ph?'max(calc(100vw * 1.3), '+Math.ceil(pg.ph*k)+'px)':'';
+}
+/* undo / redo of the ink (a stack for the page on show) */
+function nbUndoPush(un,re){NBI.undo.push({un,re});if(NBI.undo.length>200)NBI.undo.shift();NBI.redo.length=0;nbPenUiState()}
+function nbInkUndo(){const o=NBI.undo.pop();if(!o){toast('ไม่มีอะไรให้เลิกทำ',[],900);return}o.un();NBI.redo.push(o);nbInkRedraw();nbTouch();nbPenUiState()}
+function nbInkRedo(){const o=NBI.redo.pop();if(!o){toast('ไม่มีอะไรให้ทำซ้ำ',[],900);return}o.re();NBI.undo.push(o);nbInkRedraw();nbTouch();nbPenUiState()}
+async function nbInkClear(){
+  const pg=nbPg();if(!pg||!pg.ink.length){toast('ยังไม่มีเส้นปากกาในหน้านี้',[],1500);return}
+  if(!await nbConfirm('ลบเส้นปากกาทั้งหน้านี้? (กดเลิกทำได้)','ลบเส้นทั้งหมด',true))return;
+  const all=pg.ink.slice();pg.ink.length=0;
+  nbUndoPush(()=>{pg.ink.push(...all)},()=>{pg.ink.length=0});nbInkRedraw();nbTouch();
+}
+/* the lasso: draw a loop round some lines and they turn into a picture you can move, pinch and twist */
+function nbLassoDone(){
+  const poly=NBI.lasso||[],pg=nbPg();
+  NBI.cur=null;NBI.id=null;NBI.mode=null;NBI.lasso=null;NBI.ring=null;nbClearLive();
+  if(!pg||poly.length<4){toast('ลากวนรอบเส้นที่อยากเลือก',[],1800);return}
+  const sel=[];
+  pg.ink.forEach((s,i)=>{if(s.k==='er')return;let n=0;for(const a of s.p)if(nbInside(poly,a[0],a[1]))n++;if(n&&n>=s.p.length*.5)sel.push({i,s})});
+  if(!sel.length){toast('ไม่พบเส้นในบ่วง ลองวนให้รอบเส้นทั้งหมด',[],2200);return}
+  let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;for(const {s} of sel){const b=nbSBox(s);x0=Math.min(x0,b[0]);y0=Math.min(y0,b[1]);x1=Math.max(x1,b[2]);y1=Math.max(y1,b[3])}
+  x0-=3;y0-=3;x1+=3;y1+=3;
+  const o={id:rid(),t:'ink',x:+((x0+x1)/2).toFixed(1),y:+((y0+y1)/2).toFixed(1),w:Math.max(8,+(x1-x0).toFixed(1)),h:Math.max(8,+(y1-y0).toFixed(1)),s:1,r:0,
+    st:sel.map(({s})=>({...s,p:s.p.map(a=>[+(a[0]-x0).toFixed(1),+(a[1]-y0).toFixed(1),a[2]])}))};
+  const rem=[];for(let k=sel.length-1;k>=0;k--){rem.push(sel[k]);pg.ink.splice(sel[k].i,1)}
+  pg.objs.push(o);
+  nbUndoPush(()=>{if(NB.sel===o)nbDeselect();const j=pg.objs.indexOf(o);if(j>=0)pg.objs.splice(j,1);for(let k=rem.length-1;k>=0;k--)pg.ink.splice(rem[k].i,0,rem[k].s);nbObjsBuild()},
+    ()=>{for(const {i} of rem)pg.ink.splice(i,1);pg.objs.push(o);nbObjsBuild()});
+  nbInkRedraw();nbObjsBuild();nbPenOff();nbSelect(o);nbTouch();toast('เลือกแล้ว ลาก ถ่าง หรือบิดด้วยนิ้วได้เลย 👆',[['เลิกทำ',()=>{nbPenOn();nbInkUndo();nbPenOff()}]],3500);
+}
+
+/* ---------- objects on the page: pictures, text boxes, grouped lines. Fingers: tap = select, drag = move, two fingers = pinch + twist ---------- */
+const NBEL=new Map();
+const nbEl=o=>(o&&NBEL.get(o.id))||null;
+const nbRoot=()=>NB.ed||E.paper;
+const nbInput=e=>NB.ed?nbBoxInput():nbOnInput(e);
+const nbClampN=(v,a,b)=>Math.min(b,Math.max(a,v));
+function nbPgFix(pg){if(!Array.isArray(pg.ink))pg.ink=[];if(!Array.isArray(pg.objs))pg.objs=[];if(typeof pg.ph!=='number')pg.ph=0;return pg}
+const nbLayered=pg=>!!(pg&&((pg.ink&&pg.ink.length)||(pg.objs&&pg.objs.length)));
+function nbObjEl(o){
+  const el=document.createElement('div');el.className='nbobj '+({img:'nboi',txt:'nbot',ink:'nbok'}[o.t]);el._o=o;el.style.width=o.w+'px';
+  if(o.t==='img'){const im=new Image();im.draggable=false;im.alt='';im.src=o.src;el.style.height=(o.w*(o.ar||1))+'px';el.append(im)}
+  else if(o.t==='txt'){el.innerHTML=o.html;el.style.fontFamily=nbFam(NB.cur&&NB.cur.font)}
+  else{const c=document.createElement('canvas');el.style.height=o.h+'px';el.append(c);el._cv=c}
+  NBEL.set(o.id,el);return el;
+}
+function nbInkObjDraw(o){
+  const el=nbEl(o);if(!el||!el._cv)return;
+  const c=el._cv,k=NBI.k||1,sc=nbClampN(k*o.s*(NBI.dpr||1),1,4);
+  let cw=Math.ceil(o.w*sc),ch=Math.ceil(o.h*sc);const m=Math.sqrt(4e6/(cw*ch));if(m<1){cw=Math.max(1,Math.floor(cw*m));ch=Math.max(1,Math.floor(ch*m))}
+  c.width=cw;c.height=ch;c.style.cssText='width:100%;height:100%;display:block';
+  const x=c.getContext('2d');x.scale(cw/o.w,ch/o.h);for(const s of o.st)nbInkStroke(x,s);o._sc=sc;
+}
+function nbObjH(o){const el=nbEl(o);return o.t==='img'?o.w*(o.ar||1):o.t==='ink'?o.h:(el?el.offsetHeight:30)||30}
+function nbObjApply(o){
+  const el=nbEl(o);if(!el)return;const k=NBI.k||1;
+  el.style.transform='translate('+(o.x*k).toFixed(2)+'px,'+(o.y*k).toFixed(2)+'px) rotate('+o.r.toFixed(4)+'rad) scale('+(o.s*k).toFixed(4)+') translate(-50%,-50%)';
+  if(o===NB.sel){const u=1/(o.s*k);el.style.outlineWidth=(2*u).toFixed(2)+'px';el.style.outlineOffset=(3*u).toFixed(2)+'px'}
+}
+function nbZ(){const pg=nbPg();if(!pg)return;pg.objs.forEach((o,i)=>{const el=nbEl(o);if(el)el.style.zIndex=i+1})}
+function nbObjsBuild(){
+  const pg=nbPg();NBEL.clear();E.os.replaceChildren();if(!pg)return;
+  for(const o of pg.objs)E.os.append(nbObjEl(o));
+  for(const o of pg.objs){nbObjApply(o);if(o.t==='ink')nbInkObjDraw(o)}
+  nbZ();
+}
+function nbObjsReapply(){
+  const pg=nbPg();if(!pg)return;
+  for(const o of pg.objs){nbObjApply(o);if(o.t==='ink'&&o._sc&&Math.abs(o._sc/nbClampN((NBI.k||1)*o.s*(NBI.dpr||1),1,4)-1)>.3)nbInkObjDraw(o)}
+}
+function nbObjFont(){const f=nbFam(NB.cur&&NB.cur.font);E.os.querySelectorAll('.nbot').forEach(e=>{e.style.fontFamily=f})}
+function nbObjGrow(o){        // a picture put or dragged near the bottom makes the paper longer
+  const pg=nbPg();if(!pg||!o)return;const h2=nbObjH(o)*o.s/2,w2=o.w*o.s/2,c=Math.abs(Math.cos(o.r)),s=Math.abs(Math.sin(o.r));
+  const bottom=o.y+w2*s+h2*c,cur=NBI.H/(NBI.k||1);
+  if(bottom+30>cur&&cur<6000){pg.ph=Math.min(6000,Math.ceil(bottom+70));nbPaperMin();nbInkFit()}
+}
+function nbViewCenter(){
+  const pr=E.pw.getBoundingClientRect(),sr=E.scroll.getBoundingClientRect(),k=NBI.k||1,top=Math.max(pr.top,sr.top),bot=Math.min(pr.bottom,sr.bottom);
+  return [NBL/2,Math.max(40,((top+bot)/2-pr.top)/k)];
+}
+function nbSelect(o){
+  const pg=nbPg();if(!pg||!nbEl(o))return;
+  if(NB.sel&&NB.sel!==o){if(NB.edit)nbEditEnd();const pe=nbEl(NB.sel);if(pe){pe.classList.remove('sel');pe.style.outline=''}}
+  nbDeselectInl();NB.sel=o;
+  const i=pg.objs.indexOf(o);if(i>=0&&i<pg.objs.length-1){pg.objs.splice(i,1);pg.objs.push(o);nbTouch()}
+  nbZ();nbEl(o).classList.add('sel');E.scroll.style.touchAction='none';
+  const a=document.activeElement;if(a&&a!==document.body&&a.blur&&!nbEl(o).contains(a))a.blur();
+  nbObjApply(o);nbPlaceDel();
+  if(!NB.hinted){NB.hinted=1;toast('ลากเพื่อย้าย · สองนิ้วถ่าง/หมุนได้ · แตะที่ว่างเพื่อเลิกเลือก',[],3200)}
+}
+function nbDeselect(){
+  if(NB.edit)nbEditEnd();
+  if(NB.sel){const e=nbEl(NB.sel);if(e){e.classList.remove('sel');e.style.outline=''}NB.sel=null}
+  if(E.scroll)E.scroll.style.touchAction='';
+  nbPlaceDel();
+}
+function nbSelInl(im){nbDeselect();nbDeselectInl();NB.inl=im;im.classList.add('sel');nbPlaceDel()}
+function nbDeselectInl(){const im=NB.inl;if(!im)return;NB.inl=null;im.classList.remove('sel');if(!im.className)im.removeAttribute('class');nbPlaceDel()}
+function nbPlaceDel(){
+  const b=E.del;if(!b)return;
+  let cx,top,bot;const W=NBI.W||E.pw.clientWidth,Hh=NBI.H||E.pw.clientHeight;
+  if(NB.sel&&nbEl(NB.sel)){
+    const o=NB.sel,k=NBI.k||1,hw=o.w*o.s/2,hh=nbObjH(o)*o.s/2,c=Math.abs(Math.cos(o.r)),s=Math.abs(Math.sin(o.r));
+    const ex=(hw*c+hh*s)*k,ey=(hw*s+hh*c)*k;cx=o.x*k;top=o.y*k-ey;bot=o.y*k+ey;
+  }else if(NB.inl&&NB.inl.isConnected){
+    const r=NB.inl.getBoundingClientRect(),pr=E.pw.getBoundingClientRect();cx=r.left-pr.left+r.width/2;top=r.top-pr.top;bot=r.bottom-pr.top;
+  }else{b.classList.remove('on');return}
+  const y=top-48>=4?top-48:Math.min(bot+10,Hh-44);
+  b.style.left=nbClampN(cx-19,4,Math.max(4,W-46))+'px';b.style.top=Math.max(4,y)+'px';b.classList.add('on');
+}
+function nbDelSel(){
+  const pg=nbPg();
+  if(NB.inl){const im=NB.inl,q=im.parentElement;NB.inl=null;(q&&q!==E.paper&&q.classList.contains('im')&&q.children.length===1?q:im).remove();nbPlaceDel();nbOnInput();sfx('del');return}
+  const o=NB.sel;if(!o||!pg)return;const i=pg.objs.indexOf(o);
+  nbDeselect();if(i>=0)pg.objs.splice(i,1);nbObjsBuild();nbTouch();sfx('del');
+  toast('ลบแล้ว 🗑️',[['เลิกทำ',()=>{if(nbPg()!==pg)return;pg.objs.splice(Math.min(i,pg.objs.length),0,o);nbObjsBuild();nbSelect(o);nbTouch()}]],5000);
+}
+/* picture */
+async function nbImgAr(src){const im=new Image();im.src=src;await im.decode();return (im.naturalHeight||1)/(im.naturalWidth||1)}
+function nbPickImages(){
+  const fi=h('input',{type:'file',accept:'image/*',multiple:true,hidden:true});
+  fi.onchange=()=>{const f=[...(fi.files||[])];fi.remove();if(f.length)nbAddImages(f)};
+  NB.root.append(fi);fi.click();
+}
+async function nbAddImages(files){
+  const pg=nbPg();if(!pg)return;let bad=0,last=null;
+  for(const f of files){
+    if(pg.objs.length>=200){toast('ใส่ได้ไม่เกิน 200 ชิ้นต่อหน้า');break}
+    try{
+      const src=await nbImgData(f),ar=await nbImgAr(src);let w=Math.min(280,NBL*.72);if(w*ar>440)w=440/ar;w=Math.max(40,w);
+      const [,cy]=nbViewCenter(),o={id:rid(),t:'img',x:NBL/2,y:Math.max(w*ar/2+8,cy),w:+w.toFixed(1),s:1,r:0,src,ar:+ar.toFixed(4)};pg.objs.push(o);last=o;
+    }catch(e){bad++}
+  }
+  if(last){if(nbPg()===pg){if(NB.pen)nbPenOff();nbObjsBuild();nbSelect(last);nbObjGrow(last);nbEmpty()}NB.dirty=true;nbTouch()}
+  if(bad)toast('เปิดรูปไม่ได้ '+bad+' ไฟล์ 😕');
+}
+/* text box: any text can be turned, made big or small like a picture */
+function nbAddTextBox(){
+  const pg=nbPg();if(!pg)return;
+  if(NB.pen)nbPenOff();
+  if(pg.objs.length>=200){toast('ใส่ได้ไม่เกิน 200 ชิ้นต่อหน้า');return}
+  nbDeselect();nbDeselectInl();
+  let html='<div><br></div>',moved=false;const r=NB.rng;
+  if(r&&!r.collapsed&&E.paper.contains(r.commonAncestorContainer)&&r.toString().trim()){
+    const d=document.createElement('div');d.append(r.cloneContents());html=nbClean(d.innerHTML);moved=true;
+    nbRestore();document.execCommand('delete');nbOnInput();
+  }
+  const [cx,cy]=nbViewCenter(),o={id:rid(),t:'txt',x:cx,y:cy,w:moved?Math.min(300,NBL-40):200,s:1,r:0,html};
+  pg.objs.push(o);nbObjsBuild();nbSelect(o);nbObjGrow(o);nbEmpty();nbTouch();
+  if(moved)toast('ย้ายข้อความมาใส่กล่องแล้ว หมุน/ย่อ/ขยายได้',[],2600);else nbEditStart(o);
+}
+function nbEditStart(o){
+  const el=nbEl(o);if(!el||o.t!=='txt')return;
+  if(NB.edit&&NB.edit!==o)nbEditEnd();
+  NB.edit=o;NB.ed=el;el.contentEditable='true';el.classList.add('nbed');el.spellcheck=false;
+  el.focus({preventScroll:true});
+  const r=document.createRange();r.selectNodeContents(el);r.collapse(false);const s=getSelection();s.removeAllRanges();s.addRange(r);NB.rng=r.cloneRange();
+  nbPlaceDel();nbState();
+}
+function nbEditEnd(){
+  const o=NB.edit,el=NB.ed;if(!o||!el)return;
+  NB.edit=null;NB.ed=null;el.contentEditable='false';el.classList.remove('nbed');
+  const pg=nbPg();
+  if(!el.textContent.trim()){
+    if(pg){const i=pg.objs.indexOf(o);if(i>=0)pg.objs.splice(i,1)}
+    el.remove();NBEL.delete(o.id);if(NB.sel===o){NB.sel=null;if(E.scroll)E.scroll.style.touchAction=''}nbPlaceDel();nbEmpty();nbTouch();return;
+  }
+  o.html=el.innerHTML||'<div><br></div>';
+  try{el.blur()}catch(_){}
+  const s=getSelection();if(s.rangeCount&&el.contains(s.anchorNode))s.removeAllRanges();
+  nbPlaceDel();nbTouch();
+}
+function nbBoxInput(){
+  const o=NB.edit,el=NB.ed;if(!o||!el)return;
+  nbNormFonts();
+  if([...el.childNodes].some(c=>c.nodeType===3||(c.nodeType===1&&!/^(DIV|P|H1|H2|H3|UL|OL|BLOCKQUOTE)$/.test(c.tagName))))nbWrapTop(el);
+  o.html=el.innerHTML;nbPlaceDel();nbTouch();
+}
+async function nbBoxPaste(e){
+  const el=e.target.closest&&e.target.closest('.nbobj.nbot.nbed');if(!el)return;
+  const cd=e.clipboardData;e.preventDefault();if(!cd)return;
+  const html=cd.getData('text/html'),txt=cd.getData('text/plain');
+  if(html&&/<(div|p|span|b|i|u|h[1-6]|li|br)\b/i.test(html)){document.execCommand('insertHTML',false,nbCleanPaste(html.replace(/<!--[\s\S]*?-->/g,'').replace(/<img\b[^>]*>/gi,'')))}
+  else if(txt){document.execCommand('insertHTML',false,txt.replace(/\r\n?/g,'\n').split('\n').map(nbLn).join(''))}
+  nbBoxInput();
+}
+/* ---------- the gestures ---------- */
+const NBG={pts:new Map(),mode:'',o:null,sx:0,sy:0,lx:0,ly:0,ox:0,oy:0,moved:false,xf:null,wt:0};
+const nbLP=(x,y)=>{const r=E.pw.getBoundingClientRect(),k=NBI.k||1;return [(x-r.left)/k,(y-r.top)/k]};
+function nbGDown(e){
+  if(NB.pen||!NB.on||!NB.cur||!E.ev.classList.contains('on'))return;
+  const tg=e.target;if(tg.closest&&tg.closest('.nbdel'))return;
+  if(e.pointerType==='mouse'&&e.button!==0)return;
+  const el=tg.closest?tg.closest('.nbobj'):null,o=el&&el._o||null,touch=e.pointerType!=='mouse';
+  NBG.pts.set(e.pointerId,{x:e.clientX,y:e.clientY});
+  if(NBG.pts.size>=2){
+    if(NB.sel&&touch&&NBG.pts.size===2){if(NB.edit)nbEditEnd();if(NB.sel){nbGXform();e.preventDefault()}}
+    else if(NBG.mode!=='xf')NBG.mode='rest';
+    return;
+  }
+  NBG.o=o;NBG.moved=false;NBG.sx=NBG.lx=e.clientX;NBG.sy=NBG.ly=e.clientY;NBG.mode='';
+  const sel=NB.sel;
+  if(o&&o===sel){if(NB.edit===o){NBG.mode='edit';return}NBG.mode='move';NBG.ox=o.x;NBG.oy=o.y;if(!touch)e.preventDefault()}
+  else if(o){NBG.mode='tap';if(!touch){nbSelect(o);NBG.mode='move';NBG.ox=o.x;NBG.oy=o.y;e.preventDefault()}}
+  else NBG.mode=sel&&touch?'pan':'bg';
+}
+function nbGMove(e){
+  const p=NBG.pts.get(e.pointerId);if(!p)return;
+  p.x=e.clientX;p.y=e.clientY;
+  if(NBG.mode==='xf'){nbGXfMove();e.preventDefault();return}
+  if(NBG.pts.size>1||NBG.mode==='rest'||NBG.mode==='edit')return;
+  const dx=e.clientX-NBG.sx,dy=e.clientY-NBG.sy;
+  if(!NBG.moved&&Math.hypot(dx,dy)>(e.pointerType==='mouse'?3:7))NBG.moved=true;
+  if(!NBG.moved)return;
+  const o=NBG.o;
+  if(NBG.mode==='move'&&o){const k=NBI.k||1;o.x=nbClampN(NBG.ox+dx/k,0,NBL);o.y=Math.max(0,NBG.oy+dy/k);nbObjApply(o);nbPlaceDel();e.preventDefault()}
+  else if(NBG.mode==='pan'){E.scroll.scrollTop-=e.clientY-NBG.ly;e.preventDefault()}
+  NBG.ly=e.clientY;
+}
+function nbGUp(e){
+  if(!NBG.pts.has(e.pointerId))return;
+  const cancel=e.type==='pointercancel';NBG.pts.delete(e.pointerId);
+  if(NBG.mode==='xf'){nbGXfEnd();NBG.mode=NBG.pts.size?'rest':'';return}
+  if(NBG.pts.size)return;
+  const m=NBG.mode,o=NBG.o,moved=NBG.moved;NBG.mode='';NBG.o=null;
+  if(cancel||m==='rest'||m==='edit')return;
+  if(m==='move'&&o){
+    if(moved){nbObjGrow(o);nbTouch()}
+    else if(o.t==='txt'&&NB.sel===o&&!NB.edit)nbEditStart(o);
+  }else if(m==='tap'&&o&&!moved)nbSelect(o);
+  else if((m==='pan'||m==='bg')&&!moved&&(NB.sel||NB.edit))nbDeselect();
+}
+function nbGXform(){
+  const o=NB.sel;if(!o)return;const ids=[...NBG.pts.keys()].slice(0,2),a=NBG.pts.get(ids[0]),b=NBG.pts.get(ids[1]);
+  const m=nbLP((a.x+b.x)/2,(a.y+b.y)/2),ang=Math.atan2(b.y-a.y,b.x-a.x);
+  NBG.mode='xf';NBG.xf={o,ids,mx:m[0],my:m[1],d:Math.max(12,Math.hypot(b.x-a.x,b.y-a.y)),last:ang,acc:0,x:o.x,y:o.y,s:o.s,r:o.r};
+}
+function nbGXfMove(){
+  const X=NBG.xf;if(!X)return;const a=NBG.pts.get(X.ids[0]),b=NBG.pts.get(X.ids[1]);if(!a||!b)return;
+  const o=X.o,m=nbLP((a.x+b.x)/2,(a.y+b.y)/2),d=Math.max(12,Math.hypot(b.x-a.x,b.y-a.y)),ang=Math.atan2(b.y-a.y,b.x-a.x);
+  let da=ang-X.last;da=Math.atan2(Math.sin(da),Math.cos(da));X.acc+=da;X.last=ang;
+  const s=nbClampN(X.s*d/X.d,.08,10),ratio=s/X.s,cs=Math.cos(X.acc),sn=Math.sin(X.acc),vx=X.x-X.mx,vy=X.y-X.my;
+  o.s=s;o.r=X.r+X.acc;o.x=m[0]+ratio*(vx*cs-vy*sn);o.y=m[1]+ratio*(vx*sn+vy*cs);
+  nbObjApply(o);nbPlaceDel();
+}
+function nbGXfEnd(){
+  const X=NBG.xf;NBG.xf=null;if(!X)return;const o=X.o,q=Math.PI/2,n=Math.round(o.r/q);
+  if(Math.abs(o.r-n*q)<2.5*Math.PI/180)o.r=n*q;
+  o.r=Math.atan2(Math.sin(o.r),Math.cos(o.r));o.x=nbClampN(o.x,-20,NBL+20);o.y=Math.max(-20,o.y);
+  nbObjApply(o);if(o.t==='ink')nbInkObjDraw(o);nbObjGrow(o);nbPlaceDel();nbTouch();
+}
+function nbGWheel(e){
+  const o=NB.sel;if(NB.pen||!o||NB.edit)return;const el=e.target.closest&&e.target.closest('.nbobj');if(!el||el._o!==o)return;
+  e.preventDefault();
+  if(e.shiftKey)o.r+=e.deltaY*.003;else o.s=nbClampN(o.s*Math.exp(-e.deltaY*.0015),.08,10);
+  nbObjApply(o);nbPlaceDel();clearTimeout(NBG.wt);NBG.wt=setTimeout(()=>{o.r=Math.atan2(Math.sin(o.r),Math.cos(o.r));if(o.t==='ink')nbInkObjDraw(o);nbObjGrow(o);nbTouch()},300);
+}
+function nbGKey(e){
+  if(!NB.on||!NB.sel||NB.edit||NB.pen)return;
+  const a=document.activeElement;if(a&&(/^(INPUT|TEXTAREA)$/.test(a.tagName)||a.isContentEditable))return;
+  if(e.key==='Delete'||e.key==='Backspace'){e.preventDefault();nbDelSel()}
+}
+/* ---------- pen tray ---------- */
+function nbPenBuild(){
+  const tool=(k,ic,lb)=>h('button',{type:'button',class:'pt',id:'nbpt-'+k,'data-tool':k,'aria-label':lb,title:lb,onpointerdown:e=>e.preventDefault(),onclick:()=>nbPenTool(k)},h('span',{},ic),h('small',{},lb));
+  const sep=()=>h('i',{class:'sp'});
+  E.penCl=h('button',{type:'button',class:'pt',id:'nbpt-clear','aria-label':'ลบเส้นปากกาทั้งหน้า',onpointerdown:e=>e.preventDefault(),onclick:nbInkClear},h('span',{},'🧹'),h('small',{},'ล้างหน้า'));
+  E.penA=h('div',{class:'nbpa'},
+    h('button',{type:'button',class:'pt',id:'nbpt-off','aria-label':'เลิกเขียน กลับไปพิมพ์/เลื่อนหน้า',onpointerdown:e=>e.preventDefault(),onclick:nbPenOff},h('span',{},'✋'),h('small',{},'เสร็จ')),sep(),
+    ...NBPENS.map(([k,ic,lb])=>tool(k,ic,lb)),sep(),
+    E.penCl,E.penF=h('button',{type:'button',class:'pt',id:'nbpt-finger','aria-label':'ให้นิ้วเขียน (ปิดไว้ถ้าใช้ปากกาสไตลัส นิ้วจะใช้เลื่อนหน้าแทน)',onpointerdown:e=>e.preventDefault(),onclick:()=>{NB.finger=!NB.finger;nbPenUi();nbSaveUi();toast(NB.finger?'นิ้วเขียนได้ (ใช้สองนิ้วเลื่อนหน้า)':'นิ้วใช้เลื่อนหน้า ใช้ปากกาสไตลัสเขียน',[],2200)}},h('span',{},'👆'),h('small',{},'นิ้วเขียน')),
+    E.penC=h('button',{type:'button',class:'pt',id:'nbpt-col','aria-label':'ย่อ/ขยายแถบปากกา',onpointerdown:e=>e.preventDefault(),onclick:()=>{NB.penCol=!NB.penCol;nbPenUi();nbSaveUi()}},h('span',{},'▾'),h('small',{},'ย่อ')));
+  E.penB=h('div',{class:'nbpb'},...NBPCOL.map(c=>h('button',{type:'button',class:'nbsw','data-c':c,style:'background:'+c,'aria-label':'สี '+c,onpointerdown:e=>e.preventDefault(),onclick:()=>nbPenColorSet(c)})),
+    h('label',{class:'nbsw nbrb',title:'เลือกสีเอง'},E.penK=h('input',{type:'color',id:'nbPenColor','aria-label':'เลือกสีเอง',oninput:e=>nbPenColorSet(e.target.value),value:'#2d2412'})));
+  E.penS=h('input',{type:'range',id:'nbPenSize','aria-label':'ขนาดเส้น',step:'0.1',oninput:()=>nbPenSlide('w',+E.penS.value)});
+  E.penO=h('input',{type:'range',id:'nbPenOp','aria-label':'ความเข้มชัด',min:'10',max:'100',step:'1',oninput:()=>nbPenSlide('o',+E.penO.value/100)});
+  E.penV=h('canvas',{class:'nbpv2',width:'260',height:'72'});
+  E.penSL=h('span',{});E.penOL=h('span',{});
+  E.penH=h('span',{class:'nbph'},'ลากวนรอบเส้นที่อยากเลือก แล้วย้าย ถ่าง หมุนด้วยนิ้วได้');
+  E.penR=h('div',{class:'nbpc'},
+    h('label',{class:'nbpsl'},E.penSL,E.penS),h('label',{class:'nbpsl'},E.penOL,E.penO),E.penV,E.penH);
+  E.pen.append(E.penA,E.penB,E.penR);
+}
+function nbPenTool(k){
+  nbPenCancel();NB.tool=k;nbPenUi();nbSaveUi();
+}
+function nbPenColorSet(c){
+  if(!/^#[0-9a-f]{6}$/i.test(c))return;NB.pc=c.toLowerCase();
+  if(NB.tool==='er'||NB.tool==='es'||NB.tool==='lasso'){NB.tool=NB.lastPen||'ball';nbPenCancel()}
+  nbPenUi();clearTimeout(NB.sct);NB.sct=setTimeout(nbSaveUi,400);
+}
+function nbPenSlide(k,v){
+  const st=NB.pens[NB.tool];if(!st)return;st[k]=v;nbPenUiLabels();nbPenPreview();clearTimeout(NB.sct);NB.sct=setTimeout(nbSaveUi,400);
+}
+function nbPenUiLabels(){
+  const t=NB.tool,st=NB.pens[t]||{};
+  E.penSL.textContent='ขนาด '+(+st.w).toFixed(1).replace(/\.0$/,'');E.penOL.textContent='ความเข้มชัด '+Math.round((st.o==null?1:st.o)*100)+'%';
+}
+function nbPenUi(){
+  if(!E.pen||!E.penA)return;
+  const t=NB.tool,def=NBPENS.find(p=>p[0]===t)||NBPENS[0],st=NB.pens[t]||(NB.pens[t]={w:def[3].w,o:def[3].o}),isPen=NBPEN_OK.has(t) && t!=='er',lasso=t==='lasso',erase=t==='er'||t==='es';
+  if(isPen)NB.lastPen=t;
+  E.penA.querySelectorAll('[data-tool]').forEach(b=>b.classList.toggle('on',b.dataset.tool===t));
+  E.penF.classList.toggle('on',!!NB.finger);E.penC.firstChild.textContent=NB.penCol?'▴':'▾';E.penC.lastChild.textContent=NB.penCol?'ขยาย':'ย่อ';
+  E.pen.classList.toggle('col',!!NB.penCol);
+  E.penB.style.visibility=isPen?'':'hidden';E.penB.classList.toggle('off',!isPen);
+  E.penB.querySelectorAll('[data-c]').forEach(b=>b.classList.toggle('on',b.dataset.c===NB.pc));
+  E.penK.value=NB.pc;E.penK.parentNode.classList.toggle('on',!NBPCOL.includes(NB.pc));
+  E.penS.min=def[3].min;E.penS.max=def[3].max;E.penS.value=st.w;
+  E.penO.value=Math.round((st.o==null?1:st.o)*100);
+  E.penO.parentNode.style.display=isPen?'':'none';E.penS.parentNode.style.display=lasso?'none':'';
+  E.penV.style.display=lasso||erase?'none':'';E.penH.style.display=lasso?'':'none';
+  nbPenUiLabels();nbPenPreview();nbPenUiState();
+}
+function nbPenUiState(){
+  const u=E.tb&&E.tb.querySelector('#nbt-undo'),r=E.tb&&E.tb.querySelector('#nbt-redo');
+  if(u)u.disabled=NB.pen&&!NBI.undo.length;if(r)r.disabled=NB.pen&&!NBI.redo.length;
+  if(E.penCl){const pg=nbPg();E.penCl.disabled=!(pg&&pg.ink&&pg.ink.length)}
+}
+function nbPenPreview(){
+  const cv=E.penV;if(!cv||cv.style.display==='none')return;const t=NB.tool,st=NB.pens[t];if(!st||!NBPEN_OK.has(t))return;
+  const x=cv.getContext('2d');x.setTransform(1,0,0,1,0,0);x.clearRect(0,0,cv.width,cv.height);
+  const pg=nbPg(),dark=pg&&pg.pc==='d';x.fillStyle=dark?'#2b2a33':'#fffdf0';x.fillRect(0,0,cv.width,cv.height);
+  x.setTransform(2,0,0,2,0,0);
+  const p=[];for(let i=0;i<=24;i++){const u=i/24;p.push([8+u*114,18+Math.sin(u*6.3)*10,Math.min(1,.25+Math.sin(u*3.14)*.9)])}
+  nbInkStroke(x,{k:t,c:nbPenColor(),w:st.w,o:st.o,sd:5,p});
+}
+/* initial state (saved settings are read here, after the pen list exists) */
+NB.pen=false;NB.penCol=false;NB.finger=true;NB.stylus=false;NB.tool='ball';NB.pc='#2d2412';NB.sel=null;NB.edit=null;NB.ed=null;NB.inl=null;NB.pens={};
+NBPENS.forEach(([k,,,d])=>{NB.pens[k]={w:d.w,o:d.o}});
+try{
+  const u=JSON.parse(localStorage.getItem('shelf-nb-ui')||'{}');
+  if(u.pens&&typeof u.pens==='object')for(const [k,,,d] of NBPENS){const v=u.pens[k];if(v&&isFinite(v.w)&&isFinite(v.o)){NB.pens[k].w=nbClampN(+v.w,d.min,d.max);NB.pens[k].o=nbClampN(+v.o,.1,1)}}
+  if(NBPENS.some(p=>p[0]===u.tool))NB.tool=u.tool;
+  if(/^#[0-9a-f]{6}$/i.test(u.pc||''))NB.pc=u.pc;
+  if(typeof u.finger==='boolean')NB.finger=u.finger;if(typeof u.pcol==='boolean')NB.penCol=u.pcol;
+}catch(e){}
+
+/* ---------- wiring ---------- */
+function nbLayersInit(){
+  const L=NBI.live;
+  L.addEventListener('pointerdown',nbPenDown);L.addEventListener('pointermove',nbPenMove);
+  L.addEventListener('pointerup',nbPenUp);L.addEventListener('pointercancel',nbPenUp);
+  L.addEventListener('contextmenu',e=>e.preventDefault());
+  const S=E.scroll;
+  S.addEventListener('pointerdown',nbGDown,true);S.addEventListener('pointermove',nbGMove,true);
+  S.addEventListener('pointerup',nbGUp,true);S.addEventListener('pointercancel',nbGUp,true);
+  S.addEventListener('wheel',nbGWheel,{passive:false});
+  E.os.addEventListener('input',()=>{if(NB.ed)nbBoxInput()});
+  E.os.addEventListener('paste',nbBoxPaste);
+  E.os.addEventListener('focusout',e=>{if(NB.edit&&NB.ed&&e.target===NB.ed)setTimeout(()=>{if(NB.edit&&document.activeElement!==NB.ed)nbEditEnd()},60)});
+  E.os.addEventListener('dragstart',e=>e.preventDefault());
+  addEventListener('keydown',nbGKey);
+  if(window.ResizeObserver)new ResizeObserver(()=>{if(NB.on&&NB.cur&&E.ev.classList.contains('on'))nbInkFit()}).observe(E.pw);
+  nbPenBuild();
+}
+function nbLayersReset(){
+  nbPenOff();nbDeselect();nbDeselectInl();NBI.undo.length=0;NBI.redo.length=0;NBG.pts.clear();NBG.mode='';NBG.xf=null;nbPenUiState();
+}
+
+
 ntBuild();$('#rnote').onclick=ntEnter;
 
 paintSnd();paintMus();paintRoom();render();decInit();
 load().then(()=>{render();apply()});
 })();
-</script>
-<script>
-/* installable app: the service worker keeps the page (and the PDF libraries) so it opens like an app */
-if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol)){addEventListener('load',()=>{navigator.serviceWorker.register('sw.js').catch(()=>{})})}
 </script>
 </body>
 </html>
