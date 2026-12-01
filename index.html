@@ -275,6 +275,15 @@ body:has(#reader.on:not(.hide-ui):not(.noting)) .toast{bottom:calc(var(--gbh,0px
 .snl[hidden]{display:none}
 .snsw{width:28px;height:28px}
 .snsw.on{outline:3px solid var(--gold);outline-offset:1px}
+.edsec{display:flex;flex-direction:column;gap:12px;margin-top:10px;padding:0 12px 14px;border:2.5px solid var(--muted);border-radius:16px;background:rgba(255,255,255,.05)}
+.edsec>h4{margin:0 -12px;padding:10px 14px;font:500 17px 'Mitr','Sarabun',sans-serif;border-bottom:2.5px solid var(--muted);border-radius:13px 13px 0 0;background:rgba(224,173,64,.2)}
+.mpv{position:sticky;top:-18px;z-index:7;display:flex;gap:12px;align-items:center;padding:8px 10px;border-radius:12px;border:2px solid var(--gold);background:var(--wall);box-shadow:0 8px 10px -6px rgba(0,0,0,.55)}
+.mpb{flex:none;display:flex;align-items:flex-end;justify-content:center;min-width:74px;padding:8px 12px 0;border-radius:8px;background:var(--back);box-shadow:inset 0 6px 10px rgba(0,0,0,.25);overflow:hidden}
+.mpc{flex:1;min-width:0;font-size:13.5px;line-height:1.45;color:var(--ink)}.mpc b{display:block;font-weight:700;font-size:14px}
+.mpsc{position:relative;flex:none}.mpsc>.mpi{position:absolute;left:0;top:0;transform-origin:0 0}
+.edall[hidden],.edallnote[hidden]{display:none!important}
+.edall{align-self:stretch;justify-content:center;text-align:center;padding:10px 12px;font-size:15px}
+.edallnote{font-size:12.5px;color:var(--muted);margin-top:-6px}
 .snrow{display:flex;flex-wrap:wrap;gap:6px;align-items:center}.snrow #edSn{width:68px;flex:none}.snrow .chip.sm{padding:2px 8px;font-size:12.5px;white-space:nowrap}
 .pk .big{width:132px;margin:0 auto}
 .crop{position:relative;overflow:hidden;margin:0 auto;border-radius:8px;background:#222;touch-action:none;cursor:grab;box-shadow:0 0 0 3px var(--gold)}
@@ -1228,7 +1237,7 @@ const $=(s,r=document)=>r.querySelector(s);
 const h=(t,a={},...c)=>{const e=document.createElement(t);for(const k in a){const v=a[k];if(v===false||v==null)continue;if(k==='class')e.className=v;else if(k.startsWith('on'))e.addEventListener(k.slice(2),v);else e.setAttribute(k,v===true?'':v)}c.flat().forEach(x=>{if(x!=null&&x!==false)e.append(x)});return e};
 
 /* ---------- state & small helpers ---------- */
-const APP_VER='v47';
+const APP_VER='v49';
 const S={cats:[],books:[],trash:[],cabs:[{id:'main',name:'ตู้หลัก',ic:'📚',tone:'oak',lock:null}],cab:'main',locked:false,cd:{},unl:new Set(),nav:null,rdN:null,del:false,dsel:[],sel:[],view:'all',reading:null,hd:0,muted:false,music:false,vaultOpen:false,flt:{q:'',tags:[],fav:false,rd:false,sort:'new'}};
 const R={tok:0,doc:null,book:null,io:null,uiT:0,job:false,W:0,Z:1,zv:0};
 let pend=null,openCtl=null;   // pend = the element a book is opening from; openCtl = the running opening animation
@@ -2161,6 +2170,21 @@ function confirmBox(ttl,body,okLabel,fn){
     h('div',{class:'acts'},h('button',{class:'btn alt',id:'cfNo',onclick:()=>ov.remove()},'ยกเลิก'),h('button',{class:'btn danger',id:'cfYes',onclick:()=>{ov.remove();fn()}},okLabel))));
   document.body.append(ov);sfx('card');
 }
+/* take the spine pictures off the books of every shelf of this cabinet (hidden books are left alone): asks first, can be undone, keeps numbers, colours and the book covers */
+const SPKEYS=['sp','sp0','sph','spt','spb','spTx'];
+function stripSpines(list,after){
+  const l=list.filter(b=>b.sp&&!isHid(b));
+  if(!l.length){toast('ยังไม่มีรูปสันให้เอาออก',[],2500);return}
+  confirmBox('เอารูปสันออกทุกชั้น? 🧹',[
+    h('p',{},'หนังสือ '+l.length+' เล่มจะกลับเป็นสันสีธรรมดา'),
+    h('p',{class:'note'},'เลขบนสัน สีสัน ลายสัน และรูปปกหนังสือยังอยู่ครบ ไม่รวมหนังสือที่ซ่อนไว้ · กดย้อนกลับได้ทันทีหลังเอาออก')],
+    'เอาออก '+l.length+' เล่ม 🧹',()=>{
+      const was=l.map(b=>({b,o:Object.fromEntries(SPKEYS.map(k=>[k,b[k]]))}));
+      l.forEach(b=>{SPKEYS.forEach(k=>delete b[k]);dbSave(b)});
+      sfx('uncheck');render();if(after)after();
+      toast('เอารูปสันออกจาก '+l.length+' เล่มแล้ว 🧹',[['ย้อนกลับ ↩️',()=>{was.forEach(w=>{SPKEYS.forEach(k=>{if(w.o[k]==null)delete w.b[k];else w.b[k]=w.o[k]});dbSave(w.b)});sfx('card');render();if(after)after()}]],10000);
+    });
+}
 function askTrash(ids){
   const list=ids.map(bookOf).filter(Boolean);if(!list.length)return;
   const over=Math.max(0,S.trash.length+list.length-TRASH_MAX);
@@ -3069,7 +3093,8 @@ function openSpineMaker(b,after){
 function openEditor(b){
   sfx('card');
   const prev=h('div',{class:'pv'}),ht=catH(catOf(b.cat));
-  const upd=()=>prev.replaceChildren(spineEl(b,ht,false));
+  let miniUpd=()=>{};      // (the two small previews inside the picture box and the number box: set below)
+  const upd=()=>{prev.replaceChildren(spineEl(b,ht,false));miniUpd()};
   const name=h('input',{type:'text',maxlength:'80','aria-label':'ชื่อหนังสือ'});name.value=title(b);
   name.oninput=()=>{b.name=(name.value.trim()||'ไม่มีชื่อ')+(b.epub?'.epub':'.pdf');upd()};
   const colorIn=h('input',{type:'color','aria-label':'เลือกสีเอง'});colorIn.value=colOf(b);
@@ -3103,9 +3128,9 @@ function openEditor(b){
     toast(lv?'ปรับภาพสันเป็น '+(lv===2?'UHD 💎':'HD ✨')+' ให้ '+l.length+' เล่มในชั้นนี้แล้ว':'ปิด HD ที่รูปสัน '+l.length+' เล่มในชั้นนี้แล้ว (ใช้รูปเดิม)',[['ย้อนกลับ ↩️',()=>{was.forEach(w=>{for(const k of ['sp','sp0','sph']){if(w[k]==null)delete w.x[k];else w.x[k]=w[k]}dbSave(w.x)});upd();paintSp();sfx('uncheck')}]],8000);
   }},'สัน HD ทั้งชั้น ✨');
   const paintSp=()=>{const hv=hdCur();spHdAll.hidden=!shelfOf().some(x=>x.sp);spHdAll.textContent=hv===2?'สัน UHD ทั้งชั้น 💎':hv===1?'สัน HD ทั้งชั้น ✨':'สัน HD ทั้งชั้น ✨ (ปิด)';spHdAll.classList.toggle('on',hv>0);spHdAll.setAttribute('aria-pressed',String(hv>0));spHdAll.setAttribute('aria-label','ปรับภาพสันให้ชัดทั้งชั้นในกดเดียว: '+['ปิดอยู่','HD','UHD'][hv]+' (กดเพื่อเปลี่ยนระดับ ปิด → HD → UHD)');spRst.hidden=!b.sp;const nm=nameOn(b);spTx.textContent=nm?'ชื่อบนสัน: แสดง 👁️':'ชื่อบนสัน: ซ่อน 🙈';spTx.classList.toggle('on',nm);spTx.setAttribute('aria-pressed',String(nm));
-    const [rt,re]=spRange(b),t=Math.round(rt),e=Math.round(re);spFld.hidden=!(b.sp||(snShelf&&shelfOf().some(x=>x.sp)));
+    const [rt,re]=spRange(b),t=Math.round(rt),e=Math.round(re);spFld.hidden=!b.sp;
     spT.value=String(t);spB.value=String(e);spTLab.textContent='รูปเริ่มที่ '+t+'% จากหัวสัน';spBLab.textContent='รูปจบที่ '+e+'% (เว้นล่าง '+(100-e)+'%)';
-    [...spPre.children].forEach(x=>tog(x,x.dataset.v===t+'-'+e))};
+    [...spPre.children].forEach(x=>tog(x,x.dataset.v===t+'-'+e));paintMini()};
   const snIn=h('input',{type:'text',id:'edSn',maxlength:'6',placeholder:'เช่น 4','aria-label':'เลขเล่มหรือตัวเลขบนสัน',autocomplete:'off'});snIn.value=b.sn||'';
   snIn.oninput=()=>{const v=snIn.value.trim().slice(0,6);if(v)b.sn=v;else delete b.sn;upd();paintSn()};      // (the look of the number stays when the number is taken off: it is the next number's look too)
   /* the whole shelf at once: number the books 1, 2, 3… in the order they stand on the shelf, or take every number off; both can be undone from the note that comes up */
@@ -3120,22 +3145,20 @@ function openEditor(b){
     snDo(n=>'ลบเลขบนสันของ '+n+' เล่มในชั้นนี้แล้ว 🗑️',l=>l.forEach(x=>{delete x.sn}));}},'ลบเลขทั้งชั้น 🗑️');
   /* how the number looks: for this book, or (switch on) for every book of the shelf at once; the other books are saved a moment after the last change, or when the dialog closes */
   const SNK=['snp','snq','sns','snc','snx','sne','snw','snv'];
-  let snShelf=false,snT=0;const dirty=new Set();
+  let snT=0;const dirty=new Set();
   snFlush=()=>{clearTimeout(snT);dirty.forEach(x=>dbSave(x));dirty.clear()};
   const later=()=>{clearTimeout(snT);snT=setTimeout(snFlush,1500)};
   const snSet=patch=>{
-    const l=snShelf?shelfOf():[b];
+    const l=[b];
     for(const x of l){for(const k in patch){if(patch[k]==null)delete x[k];else x[k]=patch[k]}dirty.add(x)}
     upd();paintSn();paintSp();later();
   };
   const nmSet=on=>{      // the name on the spine, for this book or the whole shelf (a picture spine shows it on top of the picture, a plain one can hide it)
-    for(const x of snShelf?shelfOf():[b]){if(x.sp){if(on)x.spTx=true;else delete x.spTx}else{if(on)delete x.nx;else x.nx=1}dirty.add(x)}
+    for(const x of [b]){if(x.sp){if(on)x.spTx=true;else delete x.spTx}else{if(on)delete x.nx;else x.nx=1}dirty.add(x)}
     upd();paintSn();paintSp();later();
   };
   const rng=(id,min,max,label,fn)=>{const r=h('input',{type:'range',id,min:String(min),max:String(max),step:'1','aria-label':label});r.oninput=()=>fn(+r.value);return r};
   const segB=(label,opts,fn)=>h('div',{class:'seg',role:'group','aria-label':label},opts.map(([v,l])=>h('button',{type:'button','data-v':v,onclick:()=>{fn(v);sfx('tick')}},l)));
-  const snShelfBtn=h('button',{type:'button',class:'chip',id:'edSnShelf','aria-pressed':'false',onclick:()=>{snShelf=!snShelf;sfx('tick');paintSn();paintSp();if(snShelf)toast('ต่อจากนี้ ช่วงที่แสดงรูป ชื่อบนสัน และเลขบนสัน จะปรับให้หนังสือทั้ง '+shelfOf().length+' เล่มในชั้นนี้พร้อมกัน 📚',[],4500)}},'ปรับสันทั้งชั้นพร้อมกัน 📚');
-  const snShelfNote=h('div',{class:'note sm',id:'edSnShelfNote'});
   const snPos=segB('ตำแหน่งเลข',[['top','บน ⬆️'],['mid','กลาง ⭐'],['bot','ล่าง ⬇️']],v=>snSet({snp:v,snq:null}));snPos.id='edSnPos';
   const snQLab=h('span',{class:'snlab'}),snQ=rng('edSnQ',0,100,'ตำแหน่งละเอียดของเลข วัดจากหัวสันลงมาเป็นเปอร์เซ็นต์',v=>snSet({snq:v}));
   const snSzLab=h('span',{class:'snlab'}),snSz=rng('edSnSz',7,40,'ขนาดตัวเลข',v=>snSet({sns:v}));
@@ -3154,16 +3177,12 @@ function openEditor(b){
   const spPre=segB('ช่วงที่แสดงรูปที่ตั้งไว้ให้',[['0-100','เต็มสัน'],['0-50','ครึ่งบน'],['25-75','ตรงกลาง'],['50-100','ครึ่งล่าง'],['0-70','เว้นล่าง 30%']],v=>{const [t,e]=v.split('-').map(Number);snSet({spt:t||null,spb:e>=100?null:e})});
   const spFld=fld('ช่วงที่แสดงรูปบนสัน ✂️ (ที่เหลือเป็นสีสัน)',h('div',{class:'snset',id:'edSpBox'},spPre,h('div',{class:'snl'},spTLab,spT),h('div',{class:'snl'},spBLab,spB)));spFld.id='edSpRange';
   const snRst=h('button',{type:'button',class:'chip sm',id:'edSnRst',onclick:()=>{
-    const l=snShelf?shelfOf():[b],was=l.map(x=>({x,o:Object.fromEntries(SNK.map(k=>[k,x[k]]))}));
+    const l=[b],was=l.map(x=>({x,o:Object.fromEntries(SNK.map(k=>[k,x[k]]))}));
     snSet(Object.fromEntries(SNK.map(k=>[k,null])));sfx('uncheck');
-    toast(snShelf?'คืนแบบเลขของหนังสือ '+l.length+' เล่มในชั้นนี้เป็นค่าเริ่มต้นแล้ว':'คืนแบบเลขของเล่มนี้เป็นค่าเริ่มต้นแล้ว',[['ย้อนกลับ ↩️',()=>{was.forEach(w=>{SNK.forEach(k=>{if(w.o[k]==null)delete w.x[k];else w.x[k]=w.o[k]});dirty.add(w.x)});upd();paintSn();clearTimeout(snT);snT=setTimeout(snFlush,300)}]],6000);
+    toast('คืนแบบเลขของเล่มนี้เป็นค่าเริ่มต้นแล้ว',[['ย้อนกลับ ↩️',()=>{was.forEach(w=>{SNK.forEach(k=>{if(w.o[k]==null)delete w.x[k];else w.x[k]=w.o[k]});dirty.add(w.x)});upd();paintSn();clearTimeout(snT);snT=setTimeout(snFlush,300)}]],6000);
   }},'คืนแบบเลขเริ่มต้น ↩️');
   const paintSn=()=>{
     const L=snLook(b,ht),on=tog;
-    [spFld,nmFld,snFld].forEach(f=>{f.firstChild.textContent=f.dataset.lab+(snShelf?' · ทั้งชั้น 📚':'')});
-    snShelfBtn.classList.toggle('on',snShelf);snShelfBtn.setAttribute('aria-pressed',String(snShelf));
-    snShelfBtn.textContent=snShelf?'ปรับทั้งชั้นอยู่ 📚 (แตะเพื่อปรับเฉพาะเล่มนี้)':'ปรับสันทั้งชั้นพร้อมกัน 📚';
-    snShelfNote.textContent=snShelf?'ช่วงที่แสดงรูป ชื่อบนสัน และเลขบนสัน (ตำแหน่ง ขนาด สี ขอบ เรืองแสง ทิศ) จะใช้กับหนังสือทั้ง '+shelfOf().length+' เล่มในชั้นนี้':'ตอนนี้ปรับเฉพาะเล่มนี้ กดปุ่มข้างบนถ้าอยากปรับทั้งชั้น';
     [...snPos.children].forEach(x=>on(x,b.snq==null&&(b.snp||'mid')===x.dataset.v));
     const yp=L?Math.round(L.y/ht*100):b.snq!=null?Math.round(b.snq):({top:10,bot:90}[b.snp]||50);
     snQ.value=String(yp);snQLab.textContent='ตำแหน่งละเอียด: '+yp+'% จากหัวสัน';
@@ -3173,13 +3192,13 @@ function openEditor(b){
     const fx=['k','g','kg'].includes(b.snx)?b.snx:'';[...snFx.children].forEach(x=>on(x,x.dataset.v===fx));
     snFxRow.hidden=!fx;const es=snHex(b.sne);on(snEcAuto,!es);snEc.value=es||'#ffffff';
     const sw=typeof b.snw==='number'&&b.snw>=1&&b.snw<=5?Math.round(b.snw):2;snW.value=String(sw);snWLab.textContent='ความแรง: '+sw+' / 5';
-    [...snDir.children].forEach(x=>on(x,(b.snv===1?'1':'')===x.dataset.v));
+    [...snDir.children].forEach(x=>on(x,(b.snv===1?'1':'')===x.dataset.v));paintMini();
   };
   const rdNote=h('div',{class:'note',id:'edRead'},readNow());
   const paintRead=()=>{rdNote.textContent=readNow();doneBtn.classList.toggle('on',!!b.done);doneBtn.setAttribute('aria-pressed',String(!!b.done))};
   const doneBtn=h('button',{type:'button',class:'chip'+(b.done?' on':''),id:'edDone','aria-pressed':String(!!b.done),onclick:()=>{if(b.done)delete b.done;else{b.done=true;b.rt=Date.now()}sfx('tick');paintRead()}},'อ่านจบแล้ว ✅');
   const clrBtn=h('button',{type:'button',class:'chip',id:'edClr',onclick:()=>{delete b.pg;delete b.po;delete b.hp;delete b.hpo;delete b.hrt;delete b.done;delete b.rt;delete b.ot;delete b.op;sfx('uncheck');paintRead()}},'ล้างความคืบหน้า ↺');
-  const snFld=fld('เลขเล่มบนสัน 🔢 (พิมพ์ได้ ตัวเล็ก เรียงในบรรทัดเดียว)',h('div',{class:'spcol'},h('div',{class:'snrow'},snIn,snAll,snClr),snPos,
+  const snFld=fld('เลขเล่ม (พิมพ์ได้ ตัวเล็ก เรียงในบรรทัดเดียว)',h('div',{class:'spcol'},h('div',{class:'snrow'},snIn,snAll,snClr),snPos,
       h('details',{class:'snadv',id:'edSnAdv',open:SNK.some(k=>b[k]!=null)?'':null},h('summary',{},'ปรับแต่งเลขเอง 🎛️ ขนาด สี ขอบ เรืองแสง ตำแหน่งละเอียด'),
         h('div',{class:'snset'},
           h('div',{class:'snl'},snQLab,snQ),
@@ -3189,20 +3208,63 @@ function openEditor(b){
           h('div',{class:'snl'},h('span',{class:'snlab'},'ทิศทางตัวเลข'),snDir),
           h('div',{class:'snl'},snRst)))));
   const nmFld=fld('ชื่อบนสัน 👁️',h('div',{class:'chips'},spTx));
+  /* two small previews of this spine, one in each box, that stay in view while the sliders are moved (the dialog covers the shelf, and the big preview at the top scrolls away) */
+  const MPH=130,mpS=ht>MPH?MPH/ht:1,mpW=widthOf(b);
+  const mini=id=>{
+    const sp=h('div',{class:'mpi',style:'transform:scale('+mpS+')'}),cap=h('div',{class:'mpc'});
+    return {sp,cap,box:h('div',{class:'mpv',id},h('div',{class:'mpb',style:'height:'+(Math.round(ht*mpS)+8)+'px'},h('div',{class:'mpsc','aria-hidden':'true',style:'width:'+Math.round(mpW*mpS)+'px;height:'+Math.round(ht*mpS)+'px'},sp)),cap)};
+  };
+  const mpP=mini('edPvSp'),mpN=mini('edPvSn');
+  miniUpd=()=>{mpP.sp.replaceChildren(spineEl(b,ht,false));mpN.sp.replaceChildren(spineEl(b,ht,false))};
+  /* "use this for every book on the shelf": copies what is set on this book to all the others, one press, with an undo */
+  const shelfN=()=>shelfOf().length;
+  const copyKeys=(keys,label,after)=>{
+    const l=shelfOf(),was=l.map(x=>({x,o:Object.fromEntries(keys.map(k=>[k,x[k]]))}));
+    return {l,was,undo:()=>{was.forEach(w=>{keys.forEach(k=>{if(w.o[k]==null)delete w.x[k];else w.x[k]=w.o[k]});dbSave(w.x)});upd();paintSn();paintSp();sfx('uncheck')}};
+  };
+  const spAll=h('button',{type:'button',class:'btn alt edall',id:'edSpAll',onclick:()=>{
+    const keys=['spt','spb','spTx','nx'],c=copyKeys(keys),on=nameOn(b),cut=!!b.sp;
+    for(const x of c.l){if(x===b)continue;
+      if(cut){if(b.spt==null)delete x.spt;else x.spt=b.spt;if(b.spb==null)delete x.spb;else x.spb=b.spb}
+      if(x.sp){if(on)x.spTx=true;else delete x.spTx}else{if(on)delete x.nx;else x.nx=1}}
+    c.l.forEach(x=>dbSave(x));upd();paintSp();sfx('save');
+    toast('ใช้'+(cut?'ช่วงที่แสดงรูปและ':'')+'การแสดงชื่อบนสัน กับหนังสือ '+c.l.length+' เล่มในชั้นนี้แล้ว 📚',[['ย้อนกลับ ↩️',c.undo]],8000);
+  }},'ใช้ค่านี้กับทุกเล่มบนชั้น 📚');
+  const spAllNote=h('div',{class:'edallnote',id:'edSpAllNote'});
+  const snApplyBtn=h('button',{type:'button',class:'btn alt edall',id:'edSnApply',onclick:()=>{
+    const c=copyKeys(SNK);
+    for(const x of c.l){if(x===b)continue;for(const k of SNK){if(b[k]==null)delete x[k];else x[k]=b[k]}}
+    c.l.forEach(x=>dbSave(x));upd();paintSn();sfx('save');
+    toast('ใช้แบบเลข (ตำแหน่ง ขนาด สี ขอบ เรืองแสง ทิศ) กับหนังสือ '+c.l.length+' เล่มในชั้นนี้แล้ว 📚 (ตัวเลขของแต่ละเล่มไม่เปลี่ยน)',[['ย้อนกลับ ↩️',c.undo]],8000);
+  }},'ใช้แบบเลขนี้กับทุกเล่มบนชั้น 📚');
+  const snApplyNote=h('div',{class:'edallnote',id:'edSnApplyNote'},'ตัวเลขของแต่ละเล่มไม่เปลี่ยน ใช้เฉพาะหน้าตาของเลข (ตำแหน่ง ขนาด สี ขอบ เรืองแสง ทิศ)');
+  const paintMini=()=>{
+    const nm=nameOn(b),[rt,re]=spRange(b),L=snLook(b,ht),n=shelfN();
+    mpP.cap.replaceChildren(h('b',{},'ตัวอย่างรูปสัน'),b.sp?'รูปแสดง '+Math.round(rt)+'–'+Math.round(re)+'% ของความสูงสัน':'ยังไม่มีรูปสัน (กด "ออกแบบสันจากรูป")',h('br',{}),'ชื่อบนสัน: '+(nm?'แสดง 👁️':'ซ่อน 🙈'));
+    mpN.cap.replaceChildren(h('b',{},'ตัวอย่างเลข'),b.sn&&L?'เลข '+b.sn+' · ขนาด '+L.fs+' px · ตำแหน่ง '+Math.round(L.y/ht*100)+'% จากหัวสัน':'ยังไม่ได้ใส่เลข พิมพ์ในช่อง "เลขเล่ม" ด้านล่าง');
+    spAll.textContent='ใช้ค่านี้กับทุกเล่มบนชั้น ('+n+' เล่ม) 📚';snApplyBtn.textContent='ใช้แบบเลขนี้กับทุกเล่มบนชั้น ('+n+' เล่ม) 📚';
+    spAll.hidden=snApplyBtn.hidden=spAllNote.hidden=snApplyNote.hidden=n<2;
+    spAllNote.textContent=b.sp?'ใช้กับทุกเล่ม: ช่วงที่แสดงรูป ('+Math.round(rt)+'–'+Math.round(re)+'%) และชื่อบนสัน ('+(nm?'แสดง':'ซ่อน')+')':'เล่มนี้ยังไม่มีรูปสัน จึงใช้เฉพาะการแสดง/ซ่อนชื่อบนสัน ('+(nm?'แสดง':'ซ่อน')+')';
+  };
   ov.append(h('div',{class:'dlg',role:'dialog','aria-label':'แก้ไขหนังสือ'},
     h('h3',{},'แก้ไขหนังสือ ✏️'),prev,
     h('div',{class:'fld'},h('span',{},b.epub?'ความหนาของสันขึ้นกับความยาวของเรื่อง ('+b.pages+' บท) และความสูงเท่ากันทั้งหมวด 📏':'ความหนาของสันขึ้นกับจำนวนหน้า ('+b.pages+' หน้า) และความสูงเท่ากันทั้งหมวด 📏')),
     fld('ชื่อหนังสือ ✏️',name),
-    h('div',{class:'fld'},h('div',{class:'chips'},snShelfBtn),snShelfNote),
-    fld('รูปสัน 🖼️ (ใช้รูปปกหรือไฟล์ของคุณเอง)',h('div',{class:'chips'},h('button',{type:'button',class:'btn sm',id:'edSpine',onclick:()=>openSpineMaker(b,()=>{upd();paintSp()})},'ออกแบบสันจากรูป 🖼️'),spRst,spHdAll)),
-    spFld,
-    nmFld,
-    snFld,
-    fld('สีสัน 🎨',h('div',{class:'sws'},sw,colorIn)),
-    fld('สีตัวอักษร 🔤',seg('สีตัวอักษร',[['auto','อัตโนมัติ ✨'],['light','ขาว ⚪'],['dark','ดำ ⚫']],'ink','auto')),
-    fld('ลายสัน 🎀',seg('ลายสัน',[['plain','เรียบ ⬜'],['bands','แถบคาด ➖'],['gold','แถบทอง 🌟'],['tag','ป้ายหัว 🏷️']],'style','bands')),
-    fld('ความคืบหน้าการอ่าน 📖',h('div',{},rdNote,h('div',{class:'chips'},doneBtn,clrBtn))),
-    fld('ซ่อนหนังสือ 🔒',h('div',{class:'chips'},hidBtn)),
+    h('section',{class:'edsec',id:'edSecSp','aria-label':'รูปสันและชื่อบนสัน'},h('h4',{},'🖼️ รูปสัน และชื่อบนสัน'),mpP.box,
+      fld('รูปสัน 🖼️ (ใช้รูปปกหรือไฟล์ของคุณเอง)',h('div',{class:'chips'},h('button',{type:'button',class:'btn sm',id:'edSpine',onclick:()=>openSpineMaker(b,()=>{upd();paintSp()})},'ออกแบบสันจากรูป 🖼️'),spRst,spHdAll)),
+      spFld,
+      nmFld,
+      spAll,spAllNote),
+    h('section',{class:'edsec',id:'edSecSn','aria-label':'เลขบนสัน'},h('h4',{},'🔢 เลขเล่มบนสัน'),mpN.box,
+      snFld,
+      snApplyBtn,snApplyNote),
+    h('section',{class:'edsec',id:'edSecCol','aria-label':'สีและลายสัน'},h('h4',{},'🎨 สีและลายของสัน'),
+      fld('สีสัน 🎨',h('div',{class:'sws'},sw,colorIn)),
+      fld('สีตัวอักษร 🔤',seg('สีตัวอักษร',[['auto','อัตโนมัติ ✨'],['light','ขาว ⚪'],['dark','ดำ ⚫']],'ink','auto')),
+      fld('ลายสัน 🎀',seg('ลายสัน',[['plain','เรียบ ⬜'],['bands','แถบคาด ➖'],['gold','แถบทอง 🌟'],['tag','ป้ายหัว 🏷️']],'style','bands'))),
+    h('section',{class:'edsec',id:'edSecRd','aria-label':'การอ่านและการซ่อน'},h('h4',{},'📖 การอ่านและการซ่อน'),
+      fld('ความคืบหน้าการอ่าน 📖',h('div',{},rdNote,h('div',{class:'chips'},doneBtn,clrBtn))),
+      fld('ซ่อนหนังสือ 🔒',h('div',{class:'chips'},hidBtn))),
     h('div',{class:'fld'},h('span',{},'ย้ายชั้นหรือใส่แนว ทำทีเดียวทั้งเรื่องได้ที่ปุ่ม "✏️ แก้ไข" ใต้ป้ายชื่อชั้นหนังสือ 🗂️')),
     h('div',{class:'acts'},h('button',{class:'btn alt',onclick:reset},'คืนค่าเดิม ↩️'),h('button',{class:'btn',onclick:done},'เสร็จ ✅'))));
   document.body.append(ov);upd();paintSp();paintSn();
@@ -3619,7 +3681,8 @@ const visibleBooks=()=>S.books.filter(b=>!isHid(b));
 const favCount=()=>visibleBooks().filter(b=>b.fav).length,favShelves=()=>visCats().filter(c=>c.fav),favTotal=()=>favCount()+favShelves().length;
 const moved=b=>(b.pg||0)>1||(!!b.epub&&(b.po||0)>.02);      // (read past the first page; an EPUB still inside its first chapter counts once you are past the very top of it)
 const isReading=b=>!b.done&&(moved(b)||!!b.op);      // (…or simply opened)
-const readTop=(l,key=b=>b.rt||0)=>{const m=new Map();for(const b of l){const o=m.get(b.cat);if(!o||key(b)>key(o)||(key(b)===key(o)&&(b.ot||0)>(o.ot||0)))m.set(b.cat,b)}return l.filter(b=>m.get(b.cat)===b)};      // books of one shelf = one series: only the one read last
+const isSolo=b=>((catOf(b.cat)||{}).sec==='solo');      // (the one shelf of the "single books" cabinet holds books that have nothing to do with each other)
+const readTop=(l,key=b=>b.rt||0)=>{const m=new Map();for(const b of l){if(isSolo(b))continue;const o=m.get(b.cat);if(!o||key(b)>key(o)||(key(b)===key(o)&&(b.ot||0)>(o.ot||0)))m.set(b.cat,b)}return l.filter(b=>isSolo(b)||m.get(b.cat)===b)};      // books of one shelf = one series: only the one read last (the single-books shelf is the exception: every book being read is listed)
 const readCount=()=>readTop(visibleBooks().filter(isReading)).length;
 const readPg=b=>(isHid(b)?b.hp:b.pg)||0,readPo=b=>(isHid(b)?b.hpo:b.po)||0;                  // (a hidden book shows its own page here, inside the hidden shelf; it is still never in the reading list)
 const isRd=b=>!b.done&&(readPg(b)>1||(!!b.epub&&readPo(b)>.02)||(!isHid(b)&&!!b.op));
@@ -3782,7 +3845,7 @@ function findBooks(f,all){
   if(f.fav)l=l.filter(b=>b.fav);
   if(f.rd){l=l.filter(isReading);if(!q)l=readTop(l)}      // (searching inside "reading" still finds every volume)
   if(f.tags.length)l=l.filter(b=>f.tags.every(t=>tagsOf(b).includes(t)));
-  if(f.rd&&S.rdN&&!all&&!q&&l.length>S.rdN)l=l.slice().sort((a,c)=>(c.rt||0)-(a.rt||0)).slice(0,S.rdN);      // only the latest N books you are reading
+  if(f.rd&&S.rdN&&!all&&!q){const so=l.filter(isSolo),rest=l.filter(b=>!isSolo(b));if(rest.length>S.rdN)l=[...so,...rest.slice().sort((a,c)=>(c.rt||0)-(a.rt||0)).slice(0,S.rdN)]}      // only the latest N books you are reading (the single books are not counted: all of them stay)
   if(q)return l.map(b=>({b,s:scoreBook(b,q,raw)})).filter(x=>x.s>0).sort((a,c)=>c.s-a.s||coll.compare(title(a.b),title(c.b))).map(x=>x.b);
   return l.slice().sort(f.sort==='name'?(a,c)=>coll.compare(title(a),title(c)):f.rd?(a,c)=>(c.rt||0)-(a.rt||0):(a,c)=>(c.added||0)-(a.added||0));   // "newest" = most recently read when looking at the books you are reading
 }
@@ -3873,7 +3936,7 @@ function findEl(){
       filtered?h('button',{class:'btn alt',id:'fClear',onclick:()=>{S.flt.q='';S.flt.tags=[];S.flt.fav=false;S.flt.rd=false;qIn.value='';qX.hidden=true;again()}},'ล้างตัวกรอง ✖'):null,
       h('p',{},(shelfMode?'พบ '+tsh.length+' ชั้น ('+tshBooks+' เล่ม)':(f.q?'คำค้น "'+f.q+'" · ':'')+(tot>list.length?'แสดง '+list.length+' จาก '+tot+' เล่ม':'พบ '+list.length+' เล่ม'))+(fsh.length?' · ชั้นที่ชอบ '+fsh.length+' ชั้น':'')+(tc.size?' · เลือกหลายแนว = ต้องมีทุกแนว':' · ยังไม่มีแนว กด "แก้ไข" ที่ปกหนังสือเพื่อใส่แนว 🏷️'))),
     chips,
-    ...(shelfMode?[h('div',{class:'frow'},sort),h('div',{style:'height:10px'}),tshBox]:onlyShelves?[]:[h('div',{class:'frow'},sort,rdBar),h('div',{style:'height:10px'}),h('div',{class:'case'},row,h('div',{class:'plank'}))]),
+    ...(shelfMode?[h('div',{class:'frow'},sort),h('div',{style:'height:10px'}),tshBox]:onlyShelves?[]:[h('div',{class:'frow'},sort,rdBar),f.rd&&S.rdN&&!f.q&&list.some(isSolo)?h('p',{class:'note sm',id:'rdSoloNote'},'📕 หนังสือในตู้เล่มเดี่ยว ('+list.filter(isSolo).length+' เล่ม) แสดงครบทุกเล่ม ไม่นับในจำนวนนี้'):null,h('div',{style:'height:10px'}),h('div',{class:'case'},row,h('div',{class:'plank'}))]),
     shelfMode?null:fshBox);
 }
 
@@ -4373,7 +4436,11 @@ function cabDialog(k){
     }
     const del=h('button',{class:'btn danger sm',id:'cabDel',onclick:()=>{ov.remove();deleteCabFlow(k)}},'ลบตู้นี้ 🗑️');
     if(S.cabs.length<2){del.disabled=true;del.title='ต้องมีอย่างน้อย 1 ตู้'}
-    body=[h('div',{class:'cabsec'},h('h4',{},'ความปลอดภัย 🔐'),...sec),h('div',{class:'cabsec'},del,S.cabs.length<2?h('p',{class:'note sm'},'ลบไม่ได้เพราะต้องมีอย่างน้อย 1 ตู้'):null),
+    const spBtn=h('button',{type:'button',class:'btn alt sm',id:'cabSpOff',onclick:()=>stripSpines(S.books,paintSpOff)}),
+      paintSpOff=()=>{const n=S.books.filter(b=>b.sp&&!isHid(b)).length;spBtn.textContent='เอารูปสันออกทุกชั้น 🧹 ('+n+' เล่ม)';spBtn.disabled=!n};paintSpOff();
+    body=[h('div',{class:'cabsec'},h('h4',{},'ความปลอดภัย 🔐'),...sec),
+      h('div',{class:'cabsec',id:'cabSecSp'},h('h4',{},'รูปสันหนังสือ 🖼️'),h('p',{class:'note sm'},'เอารูปสันของหนังสือทุกเล่มทุกชั้นในตู้นี้ออก ให้กลับเป็นสันสีธรรมดา (ไม่แตะรูปปก และไม่รวมหนังสือที่ซ่อนไว้)'),spBtn),
+      h('div',{class:'cabsec'},del,S.cabs.length<2?h('p',{class:'note sm'},'ลบไม่ได้เพราะต้องมีอย่างน้อย 1 ตู้'):null),
       h('p',{class:'note sm',id:'appVer'},'เวอร์ชันแอป '+APP_VER),
       h('div',{class:'acts'},h('span'),h('button',{class:'btn',id:'cabOk',onclick:()=>{const v=nm.value.trim();if(v&&v!==k.name){k.name=v.slice(0,30);saveCabs();render()}ov.remove()}},'เสร็จ ✅'))];
   }
