@@ -124,12 +124,14 @@ nav input{width:100%;padding:8px 10px;border-radius:8px;border:2px solid var(--g
 .spine::before{top:12px}.spine::after{bottom:12px}
 .sp-plain::before,.sp-plain::after,.sp-tag::after{display:none}
 .sp-img::before,.sp-img::after{display:none}
-.sp-img.notx span{display:none}
-.sp-img span{color:#fff!important;text-shadow:0 0 3px #000,0 0 7px rgba(0,0,0,.85)}
-.spine .sn{position:absolute;left:50%;writing-mode:vertical-rl;text-orientation:upright;font-weight:800;line-height:1;letter-spacing:0;white-space:nowrap;pointer-events:none}
-.spine .sn-t{top:14px;transform:translateX(-50%)}
-.spine .sn-b{bottom:14px;transform:translateX(-50%)}
-.spine .sn-m{top:50%;transform:translate(-50%,-50%)}
+.spine.notx span{display:none}
+.sp-img span,.spov span{color:#fff!important;text-shadow:0 0 3px #000,0 0 7px rgba(0,0,0,.85)}
+.spine .spi{position:absolute;left:0;width:100%;background-repeat:no-repeat;z-index:1;pointer-events:none;box-shadow:inset 3px 0 3px rgba(255,255,255,.2),inset -3px 0 4px rgba(0,0,0,.4)}
+.spine.part .sn,.spine.part .fs,.spine.part .mc,.spine.part span{position:relative;z-index:2}
+.spine.part .sn,.spine.part .fs,.spine.part .mc{position:absolute}
+.fld[hidden]{display:none}
+.spine .sn{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);font-weight:800;line-height:1;letter-spacing:0;white-space:nowrap;pointer-events:none}
+.spine .sn.snv{writing-mode:vertical-rl;text-orientation:upright}
 .spine.snm span{max-height:calc(100% - 14px)}
 .sp-gold::before,.sp-gold::after{background:#e0ad40;opacity:1;height:5px}
 .sp-tag::before{top:10px;left:50%;right:auto;width:10px;height:10px;border-radius:50%;transform:translateX(-50%);opacity:.6}
@@ -206,6 +208,7 @@ body:has(#reader.on:not(.hide-ui):not(.noting)) .toast{bottom:calc(var(--gbh,0px
 .toast .tx{pointer-events:auto;position:absolute;top:6px;right:6px;width:32px;height:32px;padding:0;border:0;border-radius:50%;background:rgba(255,255,255,.16);color:var(--barink);font:600 15px/1 'Sarabun',sans-serif;cursor:pointer}   /* the message never blocks taps on the shelf behind it; its buttons still work */
 .ov{position:fixed;inset:0;background:rgba(0,0,0,.55);display:grid;place-items:center;padding:16px;z-index:30;animation:fade .2s}
 @keyframes fade{from{opacity:0}}
+.dlg:focus{outline:none}
 .dlg{background:var(--wall);color:var(--ink);border-radius:16px;padding:18px;width:min(420px,100%);max-height:92vh;overflow:auto;display:flex;flex-direction:column;gap:12px;animation:zin .25s ease-out}
 .dlg h3{font:500 20px 'Mitr','Sarabun',sans-serif;margin:0}
 .pv{height:260px;background:var(--back);border-radius:10px;display:flex;align-items:flex-end;justify-content:center;overflow:hidden;box-shadow:inset 0 10px 18px rgba(0,0,0,.25)}
@@ -262,6 +265,16 @@ body:has(#reader.on:not(.hide-ui):not(.noting)) .toast{bottom:calc(var(--gbh,0px
 .sprow{display:flex;align-items:center;justify-content:center;gap:8px;font-size:15px}
 .sprow input[type=range]{flex:1;min-width:0;accent-color:var(--gold)}
 .spcol{display:flex;flex-direction:column;gap:8px;align-items:flex-start}
+.snadv{width:100%;border:1.5px solid var(--muted);border-radius:12px;padding:6px 10px}
+.snadv>summary{cursor:pointer;font-size:14px;font-weight:600;padding:4px 0;list-style-position:inside}
+.snset{display:flex;flex-direction:column;gap:12px;padding:8px 0 4px}
+.snl{display:flex;flex-direction:column;gap:6px;align-items:flex-start}
+.snl .snlab{font-size:13.5px;opacity:.9}
+.snl input[type=range]{width:100%;accent-color:var(--gold);min-height:28px}
+.snl input[type=color]{width:42px;height:34px;padding:0;border:0;background:none}
+.snl[hidden]{display:none}
+.snsw{width:28px;height:28px}
+.snsw.on{outline:3px solid var(--gold);outline-offset:1px}
 .snrow{display:flex;flex-wrap:wrap;gap:6px;align-items:center}.snrow #edSn{width:68px;flex:none}.snrow .chip.sm{padding:2px 8px;font-size:12.5px;white-space:nowrap}
 .pk .big{width:132px;margin:0 auto}
 .crop{position:relative;overflow:hidden;margin:0 auto;border-radius:8px;background:#222;touch-action:none;cursor:grab;box-shadow:0 0 0 3px var(--gold)}
@@ -427,7 +440,14 @@ body:has(#reader.on:not(.hide-ui):not(.noting)) .toast{bottom:calc(var(--gbh,0px
 #pinsheet .pl .pj{flex:1;display:flex;align-items:center;gap:10px;text-align:left;background:rgba(255,255,255,.07);border:0;border-radius:10px;padding:8px 12px;color:inherit;font-size:15px;font-family:inherit}
 #pinsheet .pl .pj i{width:16px;height:16px;border-radius:50%;display:block;flex:none}
 #pinsheet .pl .pj em{margin-left:auto;font-style:normal;opacity:.65;font-size:13px}
-#pinsheet .pl .px{width:40px;border:0;border-radius:10px;background:rgba(255,255,255,.07);color:inherit;font-size:14px}
+#pinsheet .pl .px,#pinsheet .pl .pe{width:40px;flex:none;border:0;border-radius:10px;background:rgba(255,255,255,.07);color:inherit;font-size:14px}
+#pinsheet .pl .pj .pn{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:14px;opacity:.92}
+#pinsheet .pl .pj .pn+em{margin-left:6px}
+#pinsheet .pl .pedit{align-items:center}
+#pinsheet .pl .pedit .pdot{width:16px;height:16px;border-radius:50%;flex:none;margin:0 4px 0 10px}
+#pinsheet .pl .pnin{flex:1;min-width:0;height:40px;border-radius:10px;border:1.5px solid var(--gold);background:rgba(255,255,255,.1);color:inherit;padding:0 10px;font:inherit;font-size:15px}
+#pinsheet .pl .pe.pok{background:var(--gold);color:#2a1d08;font-weight:700}
+#pinsheet .pbtns{margin-top:8px;display:flex;gap:8px;flex-wrap:wrap}
 #pinsheet .pl .none{opacity:.7;padding:6px 2px;font-size:14px}
 #pinsheet .swt{display:flex;gap:10px;align-items:center;margin-top:14px;font-size:14px}
 #pinsheet .swt input{width:20px;height:20px;accent-color:var(--gold)}
@@ -1208,7 +1228,7 @@ const $=(s,r=document)=>r.querySelector(s);
 const h=(t,a={},...c)=>{const e=document.createElement(t);for(const k in a){const v=a[k];if(v===false||v==null)continue;if(k==='class')e.className=v;else if(k.startsWith('on'))e.addEventListener(k.slice(2),v);else e.setAttribute(k,v===true?'':v)}c.flat().forEach(x=>{if(x!=null&&x!==false)e.append(x)});return e};
 
 /* ---------- state & small helpers ---------- */
-const APP_VER='v46';
+const APP_VER='v47';
 const S={cats:[],books:[],trash:[],cabs:[{id:'main',name:'ตู้หลัก',ic:'📚',tone:'oak',lock:null}],cab:'main',locked:false,cd:{},unl:new Set(),nav:null,rdN:null,del:false,dsel:[],sel:[],view:'all',reading:null,hd:0,muted:false,music:false,vaultOpen:false,flt:{q:'',tags:[],fav:false,rd:false,sort:'new'}};
 const R={tok:0,doc:null,book:null,io:null,uiT:0,job:false,W:0,Z:1,zv:0};
 let pend=null,openCtl=null;   // pend = the element a book is opening from; openCtl = the running opening animation
@@ -1602,11 +1622,14 @@ document.addEventListener('visibilitychange',()=>musGo(2.4,.6));
 /* ---------- storage: IndexedDB (books = metadata, files = PDF bytes) ---------- */
 let idb=null;const mem=new Map();
 const openDB=()=>new Promise(res=>{try{const r=indexedDB.open('pdf-shelf',2);r.onupgradeneeded=()=>{const d=r.result;['books','files','kv'].forEach(n=>{if(!d.objectStoreNames.contains(n))d.createObjectStore(n,n==='books'?{keyPath:'id'}:undefined)})};r.onsuccess=()=>res(r.result);r.onerror=r.onblocked=()=>res(null)}catch(e){res(null)}});
-const idbReq=(store,mode,fn)=>new Promise(res=>{if(!idb)return res(undefined);try{const t=idb.transaction(store,mode),r=fn(t.objectStore(store));t.oncomplete=()=>res(r&&r.result);t.onerror=t.onabort=()=>res(undefined)}catch(e){res(undefined)}});
+let idbRe=null;
+const idbReopen=()=>idbRe||(idbRe=openDB().then(d=>{idbRe=null;if(d){try{if(idb&&idb!==d)idb.close()}catch(e){}idb=d}return d}));      // (a phone can close the database connection while the app sleeps: open it again instead of losing the save)
+const idbReq=(store,mode,fn)=>new Promise(res=>{if(!idb)return res(undefined);const go=again=>{try{const t=idb.transaction(store,mode),r=fn(t.objectStore(store));t.oncomplete=()=>res(r&&r.result);t.onerror=t.onabort=()=>res(undefined)}catch(e){if(again)return res(undefined);idbReopen().then(d=>d?go(true):res(undefined))}};go(false)});
 const dbSave=(b,bytes)=>new Promise(res=>{
   if(!b.cab)b.cab=S.cab;
   if(!idb){if(bytes)mem.set(b.id,bytes);return res(true)}
-  try{const t=idb.transaction(bytes?['books','files']:['books'],'readwrite');t.objectStore('books').put(b);if(bytes)t.objectStore('files').put(bytes,b.id);t.oncomplete=()=>res(true);t.onerror=t.onabort=()=>res(false)}catch(e){res(false)}
+  const go=again=>{try{const t=idb.transaction(bytes?['books','files']:['books'],'readwrite');t.objectStore('books').put(b);if(bytes)t.objectStore('files').put(bytes,b.id);t.oncomplete=()=>res(true);t.onerror=t.onabort=()=>res(false)}catch(e){if(again)return res(false);idbReopen().then(d=>d?go(true):res(false))}};
+  go(false);
 });
 const dbDel=id=>{mem.delete(id);try{NT.mem.delete(id)}catch(e){}idbReq('kv','readwrite',s=>s.delete('ann:'+id));return new Promise(res=>{if(!idb)return res();try{const t=idb.transaction(['books','files'],'readwrite');t.objectStore('books').delete(id);t.objectStore('files').delete(id);t.oncomplete=t.onerror=t.onabort=()=>res()}catch(e){res()}})};
 const cabL=id=>id===S.cab&&!S.locked?{cats:S.cats,books:S.books,trash:S.trash}:S.cd[id];       // the shelves/books/trash of any cabinet (the one on show lives in S.cats/S.books/S.trash)
@@ -1644,6 +1667,7 @@ async function load(){
     if(r.bytes){const bytes=r.bytes;delete r.bytes;await dbSave(r,bytes);fix=false}          // migrate old records (bytes inside metadata)
     if(fix)dbSave(r);
   }
+  prgMerge(list.filter(r=>!r.tr));      // (a place reached just before the app was closed or killed, that the database did not get)
   S.cd={};cabs.forEach(k=>{S.cd[k.id]={cats:allc.filter(x=>x.cab===k.id),books:[],trash:[]}});
   list.forEach(r=>S.cd[r.cab][r.tr?'trash':'books'].push(r));
   cabs.forEach(k=>{const d=S.cd[k.id];d.books.sort((a,b)=>(a.added||0)-(b.added||0));d.trash.sort((a,b)=>b.tr-a.tr);
@@ -2348,16 +2372,41 @@ function addCat(nav){
   inp.addEventListener('blur',()=>fin(true));
   last.replaceWith(inp);inp.focus();
 }
+/* the picture on a spine can show only a part of the spine (b.spt = where it starts, b.spb = where it ends, in % of the height: the rest is the plain spine colour, with its stripes);
+   the name on the spine can be switched off (b.nx=1) on a plain spine, or switched on (b.spTx) on a picture spine */
+const spRange=b=>{const t=typeof b.spt==='number'&&b.spt>=0&&b.spt<=95?b.spt:0,e=typeof b.spb==='number'&&b.spb>=5&&b.spb<=100?b.spb:100;return e-t>=5?[t,e]:[0,100]};
+const nameOn=b=>b.sp?!!b.spTx:!b.nx;
+/* the number on a spine (b.sn): small, on ONE line (the digits side by side). Everything about it can be set, for one book or for the whole shelf:
+   size b.sns (px), colour b.snc, outline / glow b.snx ('k' | 'g' | 'kg') with colour b.sne and strength b.snw (1–5), place b.snp (top / mid / bot) or b.snq (0–100: % down the spine), b.snv=1 for upright, one under another */
+const snHex=v=>typeof v==='string'&&/^#[0-9a-fA-F]{6}$/.test(v)?v.toLowerCase():null;
+function snLook(b,ht){
+  const sn=String(b.sn||'').trim().slice(0,6);if(!sn)return null;
+  const w=widthOf(b),n=[...sn].length,vert=b.snv===1,pos=b.snp==='top'||b.snp==='bot'?b.snp:'mid',dark=b.ink==='dark'||(b.ink!=='light'&&lum(colOf(b))>150);
+  const fit=vert?Math.max(8,Math.floor(Math.min(w*.95,ht*.62/n))):Math.max(7,Math.floor((w-3)/(n*.64)));      // the biggest size that still fits inside the spine
+  const auto=vert?Math.max(11,Math.round(Math.min(pos==='mid'?w*.95:w*.78,ht*(pos==='mid'?.62:.4)/n))):Math.min(15,fit);
+  const want=typeof b.sns==='number'&&b.sns>=6&&b.sns<=48?Math.round(b.sns):0,fs=want?Math.min(want,fit):auto;
+  const hN=vert?n*fs+4:fs+4,q=typeof b.snq==='number'&&b.snq>=0&&b.snq<=100?b.snq:null;
+  let y=q!=null?q/100*ht:pos==='top'?14+hN/2:pos==='bot'?ht-14-hN/2:ht/2;y=Math.round(Math.max(hN/2+2,Math.min(ht-hN/2-2,y)));
+  const [pt,pb]=spRange(b),onPic=!!b.sp&&y>=pt/100*ht&&y<=pb/100*ht;      // (white on the picture, dark or white by the spine colour elsewhere)
+  const base=onPic?(b.ink==='dark'?'#1b1b1b':'#ffffff'):!dark?'#ffffff':'#1b1b1b',col=snHex(b.snc)||base;
+  const fx=['k','g','kg'].includes(b.snx)?b.snx:'',sw=typeof b.snw==='number'&&b.snw>=1&&b.snw<=5?Math.round(b.snw):2,ec=snHex(b.sne),sh=[];
+  if(fx.includes('k')){const k=ec||(lum(col)>150?'#1b1b1b':'#ffffff'),r=.5+sw*.5;for(const[x,y]of[[1,0],[-1,0],[0,1],[0,-1],[.7,.7],[-.7,.7],[.7,-.7],[-.7,-.7]])sh.push((x*r).toFixed(1)+'px '+(y*r).toFixed(1)+'px 0 '+k)}
+  if(fx.includes('g')){const g=ec||col;sh.push('0 0 '+sw*1.5+'px '+g,'0 0 '+sw*3.5+'px '+g)}
+  return {sn,vert,pos,q,fs,want,fit,auto,col,shadow:sh.join(','),y,hN,w,fx};
+}
 function spineEl(b,ht,selected){
   const c=colOf(b),dark=b.ink==='dark'||(b.ink!=='light'&&lum(c)>150),pic=!!b.sp,w=widthOf(b);      // the spine is always as wide as the real book (by its pages): a picture is fitted to it, never the other way round
-  const sn=String(b.sn||'').trim().slice(0,6),pos=b.snp==='top'||b.snp==='bot'?b.snp:'mid',n=[...sn].length;
-  // a typed number (the volume, say): upright, one letter under another, as big as the spine is wide (the middle is the biggest); the letters must also fit the height
-  const snF=sn?Math.round(Math.max(11,Math.min(pos==='mid'?w*.95:w*.78,ht*(pos==='mid'?.62:.4)/n))):0,snH=sn?n*snF+4:0;
-  const nc=pic?(b.ink==='dark'?'#1b1b1b':'#fff'):!dark?'#fff':'#1b1b1b';      // (no outline or shadow round the number; on a picture spine it is white, or dark when you chose dark letters)
-  const s=h('div',{class:'spine sp-'+(pic?'img':(b.style||'bands'))+(pic&&!b.spTx?' notx':'')+(sn&&pos==='mid'?' snm':'')+(selected?' sel':'')+(b.miss?' miss':''),title:b.name},h('span',{},title(b)),
-    sn?h('b',{class:'sn sn-'+(pos==='top'?'t':pos==='bot'?'b':'m'),style:'font-size:'+snF+'px;color:'+nc},sn):null,
+  const [pt,pb]=spRange(b),part=pic&&(pt>0||pb<100),T=Math.round(pt/100*ht),B=Math.round(pb/100*ht),L=snLook(b,ht);
+  /* where the title may stand: [zt, zb] (px from the top). A picture over only a part of the spine leaves the bigger free part to the title; the number takes its own band out of it */
+  let zt=0,zb=ht,over=pic&&!part;
+  if(part){const ft=T,fb=ht-B;if(Math.max(ft,fb)>=60){if(fb>=ft)zt=B;else zb=T}else over=true}
+  if(L){const n0=L.y-L.hN/2-6,n1=L.y+L.hN/2+6;if(n1>zt&&n0<zb){if(Math.max(0,n0-zt)>=Math.max(0,zb-n1))zb=Math.min(zb,n0);else zt=Math.max(zt,n1)}}
+  const where=!L?'':L.q!=null?(L.y<ht*.33?'t':L.y>ht*.67?'b':'m'):L.pos==='top'?'t':L.pos==='bot'?'b':'m',zoned=zt>0||zb<ht;
+  const s=h('div',{class:'spine sp-'+(pic&&!part?'img':(b.style||'bands'))+(part?' part':'')+(pic&&over&&part?' spov':'')+(nameOn(b)?'':' notx')+(zoned&&zb-zt<ht*.6?' snm':'')+(selected?' sel':'')+(b.miss?' miss':''),title:b.name},h('span',{},title(b)),
+    part?h('i',{class:'spi','aria-hidden':'true',style:'top:'+T+'px;height:'+(B-T)+'px;background-image:url("'+b.sp+'");background-size:'+w+'px '+ht+'px;background-position:0 -'+T+'px'}):null,
+    L?h('b',{class:'sn sn-'+where+(L.vert?' snv':''),style:'font-size:'+L.fs+'px;color:'+L.col+';top:'+L.y+'px'+(L.shadow?';text-shadow:'+L.shadow:'')},L.sn):null,
     b.fav?h('i',{class:'fs','aria-hidden':'true'},'★'):null,b.miss?h('i',{class:'mc','aria-hidden':'true'},'☁️'):null);
-  s.style.cssText='width:'+w+'px;height:'+ht+'px;background:'+(pic?'url("'+b.sp+'") center/100% 100% no-repeat,'+c:'linear-gradient(90deg,'+shade(c,-.22)+','+c+' 45%,'+shade(c,-.32)+')')+';color:'+(dark?'#1b1b1b':'#fff')+';font-size:'+(w<22?10:12)+'px'+(!sn?'':pos==='top'?';padding-top:'+(snH+18)+'px':pos==='bot'?';padding-bottom:'+(snH+18)+'px':';padding-bottom:'+Math.round(ht/2+snH/2+8)+'px');
+  s.style.cssText='width:'+w+'px;height:'+ht+'px;background:'+(pic&&!part?'url("'+b.sp+'") center/100% 100% no-repeat,'+c:'linear-gradient(90deg,'+shade(c,-.22)+','+c+' 45%,'+shade(c,-.32)+')')+';color:'+(dark?'#1b1b1b':'#fff')+';font-size:'+(w<22?10:12)+'px'+(zoned?';padding-top:'+Math.round(zt)+'px;padding-bottom:'+Math.round(ht-zb)+'px':'');
   return s;
 }
 /* the book you read last on a shelf (only shelves with 2+ books on show; hidden books leave no trace): one pass over the books, rebuilt on every stage render */
@@ -3030,17 +3079,19 @@ function openEditor(b){
     const w=h('div',{class:'seg',role:'group','aria-label':label}),mark=()=>[...w.children].forEach((x,i)=>x.classList.toggle('on',(b[key]||def)===opts[i][0]));
     opts.forEach(([v,l])=>w.append(h('button',{onclick:()=>{b[key]=v;mark();upd()}},l)));mark();return w;
   };
-  const fld=(l,c)=>h('div',{class:'fld'},h('span',{},l),c);
+  const fld=(l,c)=>{const f=h('div',{class:'fld'},h('span',{},l),c);f.dataset.lab=l;return f};
+  const tog=(x,f)=>{x.classList.toggle('on',f);if(x.tagName==='BUTTON')x.setAttribute('aria-pressed',String(f))};
   const ov=h('div',{class:'ov',onclick:e=>{if(e.target===ov)done()}});
-  const done=()=>{if(!ov.isConnected)return;ov.remove();dbSave(b);sfx('save');render()};
+  let snFlush=()=>{};      // (saves the other books of the shelf when their number style was changed together: set below)
+  const done=()=>{if(!ov.isConnected)return;snFlush();ov.remove();dbSave(b);sfx('save');render()};
   ov._done=done;
   const hidBtn=h('button',{type:'button',class:'chip'+(b.hid?' on':''),id:'edHide','aria-pressed':String(!!b.hid),onclick:()=>{
     const paint=()=>{hidBtn.classList.toggle('on',!!b.hid);hidBtn.setAttribute('aria-pressed',String(!!b.hid));hidBtn.textContent=b.hid?'ซ่อนอยู่ 🔒 (แตะเพื่อแสดง)':'ซ่อนเล่มนี้ 🔒'};
     if(b.hid){delete b.hid;sfx('unlock');paint()}else{const run=()=>{b.hid=true;sfx('lock');paint()};vlock?run():vkSetPin('new',run)}}},b.hid?'ซ่อนอยู่ 🔒 (แตะเพื่อแสดง)':'ซ่อนเล่มนี้ 🔒');
-  const reset=()=>{delete b.color;delete b.ink;delete b.style;delete b.sp;delete b.spTx;delete b.sph;delete b.sp0;delete b.sn;delete b.snp;ov.remove();openEditor(b)};
+  const reset=()=>{delete b.color;delete b.ink;delete b.style;delete b.sp;delete b.spTx;delete b.spt;delete b.spb;delete b.nx;delete b.sph;delete b.sp0;delete b.sn;['snp','snq','sns','snc','snx','sne','snw','snv'].forEach(k=>delete b[k]);ov.remove();openEditor(b)};
   const readNow=()=>b.done?'อ่านจบแล้ว ✅':isRd(b)?'อ่านถึง'+unit(b)+' '+(readPg(b)||1)+' จาก '+b.pages+' 📖':'ยังไม่ได้เริ่มอ่าน';
-  const spRst=h('button',{type:'button',class:'chip',id:'edSpReset',onclick:()=>{delete b.sp;delete b.spTx;delete b.sph;delete b.sp0;sfx('uncheck');upd();paintSp()}},'ใช้สันสีธรรมดา ↩️');
-  const spTx=h('button',{type:'button',class:'chip',id:'edSpTx','aria-pressed':'false',onclick:()=>{if(b.spTx)delete b.spTx;else b.spTx=true;sfx('tick');upd();paintSp()}},'แสดงชื่อทับบนรูปสัน');
+  const spRst=h('button',{type:'button',class:'chip',id:'edSpReset',onclick:()=>{delete b.sp;delete b.spTx;delete b.spt;delete b.spb;delete b.sph;delete b.sp0;sfx('uncheck');upd();paintSp()}},'ใช้สันสีธรรมดา ↩️');
+  const spTx=h('button',{type:'button',class:'chip',id:'edSpTx','aria-pressed':'false',onclick:()=>{nmSet(!nameOn(b));sfx('tick')}},'ชื่อบนสัน');      // (one switch for every spine: a plain spine shows its name unless switched off, a picture spine hides it unless switched on)
   const shelfOf=()=>isHid(b)?S.books.filter(isHid):inCat(b.cat);
   /* HD for every spine picture of the shelf in one press: off → HD → UHD → off (each book keeps its original picture, so "off" brings it back) */
   const hdCur=()=>{const l=shelfOf().filter(x=>x.sp);return b.sp?(b.sph||0):((l[0]&&l[0].sph)||0)};
@@ -3051,29 +3102,102 @@ function openEditor(b){
     spHdAll.disabled=false;upd();paintSp();sfx(lv?'hd':'uncheck');
     toast(lv?'ปรับภาพสันเป็น '+(lv===2?'UHD 💎':'HD ✨')+' ให้ '+l.length+' เล่มในชั้นนี้แล้ว':'ปิด HD ที่รูปสัน '+l.length+' เล่มในชั้นนี้แล้ว (ใช้รูปเดิม)',[['ย้อนกลับ ↩️',()=>{was.forEach(w=>{for(const k of ['sp','sp0','sph']){if(w[k]==null)delete w.x[k];else w.x[k]=w[k]}dbSave(w.x)});upd();paintSp();sfx('uncheck')}]],8000);
   }},'สัน HD ทั้งชั้น ✨');
-  const paintSp=()=>{const hv=hdCur();spHdAll.hidden=!shelfOf().some(x=>x.sp);spHdAll.textContent=hv===2?'สัน UHD ทั้งชั้น 💎':hv===1?'สัน HD ทั้งชั้น ✨':'สัน HD ทั้งชั้น ✨ (ปิด)';spHdAll.classList.toggle('on',hv>0);spHdAll.setAttribute('aria-pressed',String(hv>0));spHdAll.setAttribute('aria-label','ปรับภาพสันให้ชัดทั้งชั้นในกดเดียว: '+['ปิดอยู่','HD','UHD'][hv]+' (กดเพื่อเปลี่ยนระดับ ปิด → HD → UHD)');spRst.hidden=!b.sp;spTx.hidden=!b.sp;spTx.classList.toggle('on',!!b.spTx);spTx.setAttribute('aria-pressed',String(!!b.spTx))};
+  const paintSp=()=>{const hv=hdCur();spHdAll.hidden=!shelfOf().some(x=>x.sp);spHdAll.textContent=hv===2?'สัน UHD ทั้งชั้น 💎':hv===1?'สัน HD ทั้งชั้น ✨':'สัน HD ทั้งชั้น ✨ (ปิด)';spHdAll.classList.toggle('on',hv>0);spHdAll.setAttribute('aria-pressed',String(hv>0));spHdAll.setAttribute('aria-label','ปรับภาพสันให้ชัดทั้งชั้นในกดเดียว: '+['ปิดอยู่','HD','UHD'][hv]+' (กดเพื่อเปลี่ยนระดับ ปิด → HD → UHD)');spRst.hidden=!b.sp;const nm=nameOn(b);spTx.textContent=nm?'ชื่อบนสัน: แสดง 👁️':'ชื่อบนสัน: ซ่อน 🙈';spTx.classList.toggle('on',nm);spTx.setAttribute('aria-pressed',String(nm));
+    const [rt,re]=spRange(b),t=Math.round(rt),e=Math.round(re);spFld.hidden=!(b.sp||(snShelf&&shelfOf().some(x=>x.sp)));
+    spT.value=String(t);spB.value=String(e);spTLab.textContent='รูปเริ่มที่ '+t+'% จากหัวสัน';spBLab.textContent='รูปจบที่ '+e+'% (เว้นล่าง '+(100-e)+'%)';
+    [...spPre.children].forEach(x=>tog(x,x.dataset.v===t+'-'+e))};
   const snIn=h('input',{type:'text',id:'edSn',maxlength:'6',placeholder:'เช่น 4','aria-label':'เลขเล่มหรือตัวเลขบนสัน',autocomplete:'off'});snIn.value=b.sn||'';
-  snIn.oninput=()=>{const v=snIn.value.trim().slice(0,6);if(v)b.sn=v;else{delete b.sn;delete b.snp}upd()};
+  snIn.oninput=()=>{const v=snIn.value.trim().slice(0,6);if(v)b.sn=v;else delete b.sn;upd();paintSn()};      // (the look of the number stays when the number is taken off: it is the next number's look too)
   /* the whole shelf at once: number the books 1, 2, 3… in the order they stand on the shelf, or take every number off; both can be undone from the note that comes up */
   const snDo=(label,change)=>{
     const l=shelfOf(),was=l.map(x=>({x,sn:x.sn,snp:x.snp}));change(l);
-    l.forEach(x=>dbSave(x));snIn.value=b.sn||'';upd();sfx('tick');
-    toast(label(l.length),[['ย้อนกลับ ↩️',()=>{was.forEach(w=>{if(w.sn==null)delete w.x.sn;else w.x.sn=w.sn;if(w.snp==null)delete w.x.snp;else w.x.snp=w.snp;dbSave(w.x)});snIn.value=b.sn||'';upd();sfx('uncheck')}]],8000);
+    l.forEach(x=>dbSave(x));snIn.value=b.sn||'';upd();paintSn();sfx('tick');
+    toast(label(l.length),[['ย้อนกลับ ↩️',()=>{was.forEach(w=>{if(w.sn==null)delete w.x.sn;else w.x.sn=w.sn;if(w.snp==null)delete w.x.snp;else w.x.snp=w.snp;dbSave(w.x)});snIn.value=b.sn||'';upd();paintSn();sfx('uncheck')}]],8000);
   };
   const snAll=h('button',{type:'button',class:'chip sm',id:'edSnAll','aria-label':'เรียงเลขเล่มให้หนังสือทุกเล่มในชั้นนี้ตามลำดับบนชั้น',onclick:()=>snDo(n=>'ใส่เลข 1–'+n+' ให้หนังสือ '+n+' เล่มในชั้นนี้แล้ว 🔢',l=>l.forEach((x,i)=>{x.sn=String(i+1)}))},'เรียงเลขทั้งชั้น 🔢');
   const snClr=h('button',{type:'button',class:'chip sm',id:'edSnClr','aria-label':'ลบเลขบนสันของหนังสือทุกเล่มในชั้นนี้',onclick:()=>{
     if(!shelfOf().some(x=>x.sn)){toast('ชั้นนี้ยังไม่มีเลขบนสัน',[],2500);return}
-    snDo(n=>'ลบเลขบนสันของ '+n+' เล่มในชั้นนี้แล้ว 🗑️',l=>l.forEach(x=>{delete x.sn;delete x.snp}));}},'ลบเลขทั้งชั้น 🗑️');
+    snDo(n=>'ลบเลขบนสันของ '+n+' เล่มในชั้นนี้แล้ว 🗑️',l=>l.forEach(x=>{delete x.sn}));}},'ลบเลขทั้งชั้น 🗑️');
+  /* how the number looks: for this book, or (switch on) for every book of the shelf at once; the other books are saved a moment after the last change, or when the dialog closes */
+  const SNK=['snp','snq','sns','snc','snx','sne','snw','snv'];
+  let snShelf=false,snT=0;const dirty=new Set();
+  snFlush=()=>{clearTimeout(snT);dirty.forEach(x=>dbSave(x));dirty.clear()};
+  const later=()=>{clearTimeout(snT);snT=setTimeout(snFlush,1500)};
+  const snSet=patch=>{
+    const l=snShelf?shelfOf():[b];
+    for(const x of l){for(const k in patch){if(patch[k]==null)delete x[k];else x[k]=patch[k]}dirty.add(x)}
+    upd();paintSn();paintSp();later();
+  };
+  const nmSet=on=>{      // the name on the spine, for this book or the whole shelf (a picture spine shows it on top of the picture, a plain one can hide it)
+    for(const x of snShelf?shelfOf():[b]){if(x.sp){if(on)x.spTx=true;else delete x.spTx}else{if(on)delete x.nx;else x.nx=1}dirty.add(x)}
+    upd();paintSn();paintSp();later();
+  };
+  const rng=(id,min,max,label,fn)=>{const r=h('input',{type:'range',id,min:String(min),max:String(max),step:'1','aria-label':label});r.oninput=()=>fn(+r.value);return r};
+  const segB=(label,opts,fn)=>h('div',{class:'seg',role:'group','aria-label':label},opts.map(([v,l])=>h('button',{type:'button','data-v':v,onclick:()=>{fn(v);sfx('tick')}},l)));
+  const snShelfBtn=h('button',{type:'button',class:'chip',id:'edSnShelf','aria-pressed':'false',onclick:()=>{snShelf=!snShelf;sfx('tick');paintSn();paintSp();if(snShelf)toast('ต่อจากนี้ ช่วงที่แสดงรูป ชื่อบนสัน และเลขบนสัน จะปรับให้หนังสือทั้ง '+shelfOf().length+' เล่มในชั้นนี้พร้อมกัน 📚',[],4500)}},'ปรับสันทั้งชั้นพร้อมกัน 📚');
+  const snShelfNote=h('div',{class:'note sm',id:'edSnShelfNote'});
+  const snPos=segB('ตำแหน่งเลข',[['top','บน ⬆️'],['mid','กลาง ⭐'],['bot','ล่าง ⬇️']],v=>snSet({snp:v,snq:null}));snPos.id='edSnPos';
+  const snQLab=h('span',{class:'snlab'}),snQ=rng('edSnQ',0,100,'ตำแหน่งละเอียดของเลข วัดจากหัวสันลงมาเป็นเปอร์เซ็นต์',v=>snSet({snq:v}));
+  const snSzLab=h('span',{class:'snlab'}),snSz=rng('edSnSz',7,40,'ขนาดตัวเลข',v=>snSet({sns:v}));
+  const snSzAuto=h('button',{type:'button',class:'chip sm',id:'edSnSzAuto',onclick:()=>{snSet({sns:null});sfx('tick')}},'อัตโนมัติ ✨');
+  const snColAuto=h('button',{type:'button',class:'chip sm',id:'edSnColAuto',onclick:()=>{snSet({snc:null});sfx('tick')}},'อัตโนมัติ ✨');
+  const snCol=h('input',{type:'color',id:'edSnCol','aria-label':'สีเลข เลือกสีเอง'});snCol.oninput=()=>snSet({snc:snCol.value});
+  const snSw=[['#ffffff','ขาว'],['#1b1b1b','ดำ'],['#f2c230','ทอง'],['#e5484d','แดง'],['#3fa86a','เขียว'],['#3b8de0','ฟ้า'],['#ff7ad9','ชมพู'],['#00e5ff','ฟ้าสว่าง']].map(([c,n])=>h('button',{type:'button',class:'sw snsw','data-c':c,'aria-label':'สีเลข '+n,style:'background:'+c,onclick:()=>{snSet({snc:c});sfx('tick')}}));
+  const snFx=segB('เอฟเฟกต์ตัวเลข',[['','ไม่มี'],['k','ขอบ stroke'],['g','เรืองแสง ✨'],['kg','ขอบ + เรืองแสง']],v=>snSet({snx:v||null}));
+  const snEcAuto=h('button',{type:'button',class:'chip sm',id:'edSnEcAuto',onclick:()=>{snSet({sne:null});sfx('tick')}},'อัตโนมัติ ✨');
+  const snEc=h('input',{type:'color',id:'edSnEc','aria-label':'สีของขอบหรือแสงเรือง'});snEc.oninput=()=>snSet({sne:snEc.value});
+  const snWLab=h('span',{class:'snlab'}),snW=rng('edSnW',1,5,'ความแรงของขอบหรือแสงเรือง',v=>snSet({snw:v}));
+  const snFxRow=h('div',{class:'snl',id:'edSnFxRow'},h('span',{class:'snlab'},'สีของขอบ / แสง'),h('div',{class:'sws'},snEcAuto,snEc),snWLab,snW);
+  const snDir=segB('ทิศทางตัวเลข',[['','แนวนอน ➡️'],['1','แนวตั้ง ⬇️']],v=>snSet({snv:v?1:null}));
+  const spTLab=h('span',{class:'snlab'}),spT=rng('edSpT',0,95,'รูปเริ่มที่กี่เปอร์เซ็นต์จากหัวสัน',v=>{const e=spRange(b)[1],ne=Math.max(e,v+5);snSet({spt:v||null,spb:ne>=100?null:ne})});
+  const spBLab=h('span',{class:'snlab'}),spB=rng('edSpB',5,100,'รูปจบที่กี่เปอร์เซ็นต์จากหัวสัน',v=>{const t=spRange(b)[0],nt=Math.min(t,v-5);snSet({spt:nt<=0?null:nt,spb:v>=100?null:v})});
+  const spPre=segB('ช่วงที่แสดงรูปที่ตั้งไว้ให้',[['0-100','เต็มสัน'],['0-50','ครึ่งบน'],['25-75','ตรงกลาง'],['50-100','ครึ่งล่าง'],['0-70','เว้นล่าง 30%']],v=>{const [t,e]=v.split('-').map(Number);snSet({spt:t||null,spb:e>=100?null:e})});
+  const spFld=fld('ช่วงที่แสดงรูปบนสัน ✂️ (ที่เหลือเป็นสีสัน)',h('div',{class:'snset',id:'edSpBox'},spPre,h('div',{class:'snl'},spTLab,spT),h('div',{class:'snl'},spBLab,spB)));spFld.id='edSpRange';
+  const snRst=h('button',{type:'button',class:'chip sm',id:'edSnRst',onclick:()=>{
+    const l=snShelf?shelfOf():[b],was=l.map(x=>({x,o:Object.fromEntries(SNK.map(k=>[k,x[k]]))}));
+    snSet(Object.fromEntries(SNK.map(k=>[k,null])));sfx('uncheck');
+    toast(snShelf?'คืนแบบเลขของหนังสือ '+l.length+' เล่มในชั้นนี้เป็นค่าเริ่มต้นแล้ว':'คืนแบบเลขของเล่มนี้เป็นค่าเริ่มต้นแล้ว',[['ย้อนกลับ ↩️',()=>{was.forEach(w=>{SNK.forEach(k=>{if(w.o[k]==null)delete w.x[k];else w.x[k]=w.o[k]});dirty.add(w.x)});upd();paintSn();clearTimeout(snT);snT=setTimeout(snFlush,300)}]],6000);
+  }},'คืนแบบเลขเริ่มต้น ↩️');
+  const paintSn=()=>{
+    const L=snLook(b,ht),on=tog;
+    [spFld,nmFld,snFld].forEach(f=>{f.firstChild.textContent=f.dataset.lab+(snShelf?' · ทั้งชั้น 📚':'')});
+    snShelfBtn.classList.toggle('on',snShelf);snShelfBtn.setAttribute('aria-pressed',String(snShelf));
+    snShelfBtn.textContent=snShelf?'ปรับทั้งชั้นอยู่ 📚 (แตะเพื่อปรับเฉพาะเล่มนี้)':'ปรับสันทั้งชั้นพร้อมกัน 📚';
+    snShelfNote.textContent=snShelf?'ช่วงที่แสดงรูป ชื่อบนสัน และเลขบนสัน (ตำแหน่ง ขนาด สี ขอบ เรืองแสง ทิศ) จะใช้กับหนังสือทั้ง '+shelfOf().length+' เล่มในชั้นนี้':'ตอนนี้ปรับเฉพาะเล่มนี้ กดปุ่มข้างบนถ้าอยากปรับทั้งชั้น';
+    [...snPos.children].forEach(x=>on(x,b.snq==null&&(b.snp||'mid')===x.dataset.v));
+    const yp=L?Math.round(L.y/ht*100):b.snq!=null?Math.round(b.snq):({top:10,bot:90}[b.snp]||50);
+    snQ.value=String(yp);snQLab.textContent='ตำแหน่งละเอียด: '+yp+'% จากหัวสัน';
+    const fs=L?L.fs:15;snSz.value=String(Math.max(7,Math.min(40,fs)));
+    snSzLab.textContent='ขนาด: '+(b.sns?Math.round(b.sns)+' px':'อัตโนมัติ ('+fs+' px)')+(L&&L.want&&L.want>L.fit?' · สันแคบ ย่อให้พอดี '+L.fit+' px':'');on(snSzAuto,!b.sns);
+    const cs=snHex(b.snc);on(snColAuto,!cs);snCol.value=cs||(L?L.col:'#ffffff');snSw.forEach(x=>on(x,cs===x.dataset.c));
+    const fx=['k','g','kg'].includes(b.snx)?b.snx:'';[...snFx.children].forEach(x=>on(x,x.dataset.v===fx));
+    snFxRow.hidden=!fx;const es=snHex(b.sne);on(snEcAuto,!es);snEc.value=es||'#ffffff';
+    const sw=typeof b.snw==='number'&&b.snw>=1&&b.snw<=5?Math.round(b.snw):2;snW.value=String(sw);snWLab.textContent='ความแรง: '+sw+' / 5';
+    [...snDir.children].forEach(x=>on(x,(b.snv===1?'1':'')===x.dataset.v));
+  };
   const rdNote=h('div',{class:'note',id:'edRead'},readNow());
   const paintRead=()=>{rdNote.textContent=readNow();doneBtn.classList.toggle('on',!!b.done);doneBtn.setAttribute('aria-pressed',String(!!b.done))};
   const doneBtn=h('button',{type:'button',class:'chip'+(b.done?' on':''),id:'edDone','aria-pressed':String(!!b.done),onclick:()=>{if(b.done)delete b.done;else{b.done=true;b.rt=Date.now()}sfx('tick');paintRead()}},'อ่านจบแล้ว ✅');
   const clrBtn=h('button',{type:'button',class:'chip',id:'edClr',onclick:()=>{delete b.pg;delete b.po;delete b.hp;delete b.hpo;delete b.hrt;delete b.done;delete b.rt;delete b.ot;delete b.op;sfx('uncheck');paintRead()}},'ล้างความคืบหน้า ↺');
+  const snFld=fld('เลขเล่มบนสัน 🔢 (พิมพ์ได้ ตัวเล็ก เรียงในบรรทัดเดียว)',h('div',{class:'spcol'},h('div',{class:'snrow'},snIn,snAll,snClr),snPos,
+      h('details',{class:'snadv',id:'edSnAdv',open:SNK.some(k=>b[k]!=null)?'':null},h('summary',{},'ปรับแต่งเลขเอง 🎛️ ขนาด สี ขอบ เรืองแสง ตำแหน่งละเอียด'),
+        h('div',{class:'snset'},
+          h('div',{class:'snl'},snQLab,snQ),
+          h('div',{class:'snl'},snSzLab,snSz,snSzAuto),
+          h('div',{class:'snl'},h('span',{class:'snlab'},'สีเลข'),h('div',{class:'sws'},snColAuto,...snSw,snCol)),
+          h('div',{class:'snl'},h('span',{class:'snlab'},'ขอบ / เรืองแสง'),snFx),snFxRow,
+          h('div',{class:'snl'},h('span',{class:'snlab'},'ทิศทางตัวเลข'),snDir),
+          h('div',{class:'snl'},snRst)))));
+  const nmFld=fld('ชื่อบนสัน 👁️',h('div',{class:'chips'},spTx));
   ov.append(h('div',{class:'dlg',role:'dialog','aria-label':'แก้ไขหนังสือ'},
     h('h3',{},'แก้ไขหนังสือ ✏️'),prev,
     h('div',{class:'fld'},h('span',{},b.epub?'ความหนาของสันขึ้นกับความยาวของเรื่อง ('+b.pages+' บท) และความสูงเท่ากันทั้งหมวด 📏':'ความหนาของสันขึ้นกับจำนวนหน้า ('+b.pages+' หน้า) และความสูงเท่ากันทั้งหมวด 📏')),
     fld('ชื่อหนังสือ ✏️',name),
-    fld('รูปสัน 🖼️ (ใช้รูปปกหรือไฟล์ของคุณเอง)',h('div',{class:'chips'},h('button',{type:'button',class:'btn sm',id:'edSpine',onclick:()=>openSpineMaker(b,()=>{upd();paintSp()})},'ออกแบบสันจากรูป 🖼️'),spRst,spTx,spHdAll)),
-    fld('เลขเล่มบนสัน 🔢 (พิมพ์ได้ ตัวใหญ่ ขึ้นแนวตั้ง)',h('div',{class:'spcol'},h('div',{class:'snrow'},snIn,snAll,snClr),seg('ตำแหน่งเลข',[['top','บน ⬆️'],['mid','กลาง ⭐'],['bot','ล่าง ⬇️']],'snp','mid'))),
+    h('div',{class:'fld'},h('div',{class:'chips'},snShelfBtn),snShelfNote),
+    fld('รูปสัน 🖼️ (ใช้รูปปกหรือไฟล์ของคุณเอง)',h('div',{class:'chips'},h('button',{type:'button',class:'btn sm',id:'edSpine',onclick:()=>openSpineMaker(b,()=>{upd();paintSp()})},'ออกแบบสันจากรูป 🖼️'),spRst,spHdAll)),
+    spFld,
+    nmFld,
+    snFld,
     fld('สีสัน 🎨',h('div',{class:'sws'},sw,colorIn)),
     fld('สีตัวอักษร 🔤',seg('สีตัวอักษร',[['auto','อัตโนมัติ ✨'],['light','ขาว ⚪'],['dark','ดำ ⚫']],'ink','auto')),
     fld('ลายสัน 🎀',seg('ลายสัน',[['plain','เรียบ ⬜'],['bands','แถบคาด ➖'],['gold','แถบทอง 🌟'],['tag','ป้ายหัว 🏷️']],'style','bands')),
@@ -3081,7 +3205,8 @@ function openEditor(b){
     fld('ซ่อนหนังสือ 🔒',h('div',{class:'chips'},hidBtn)),
     h('div',{class:'fld'},h('span',{},'ย้ายชั้นหรือใส่แนว ทำทีเดียวทั้งเรื่องได้ที่ปุ่ม "✏️ แก้ไข" ใต้ป้ายชื่อชั้นหนังสือ 🗂️')),
     h('div',{class:'acts'},h('button',{class:'btn alt',onclick:reset},'คืนค่าเดิม ↩️'),h('button',{class:'btn',onclick:done},'เสร็จ ✅'))));
-  document.body.append(ov);upd();paintSp();name.focus();
+  document.body.append(ov);upd();paintSp();paintSn();
+  const dl=ov.querySelector('.dlg');dl.tabIndex=-1;dl.focus({preventScroll:true});      // (the cursor is not put in the name box: that would bring the keyboard up before you asked for it; the dialog itself gets the focus so screen readers start inside it)
 }
 
 /* ---------- reader ---------- */
@@ -3142,19 +3267,44 @@ function updPage(){
     if(R.doc.epub){const t=R.doc.titles[i];$('#pgRng').setAttribute('aria-valuetext','บทที่ '+(i+1)+(t?' '+t:''))}
   }catch(e){console.error('updPage',e)}
 }
+/* A tiny journal of the place you reached, kept in localStorage: writing it is instant and survives the page being killed, which the (asynchronous) database write may not.
+   An entry is taken out as soon as the database has the same place; at start-up whatever is still in it is put back into the books. */
+const PRGK='shelf-prog';
+const prgRead=()=>{try{const o=JSON.parse(localStorage.getItem(PRGK)||'{}');return o&&typeof o==='object'&&!Array.isArray(o)?o:{}}catch(e){return{}}};
+const prgWrite=o=>{try{if(Object.keys(o).length)localStorage.setItem(PRGK,JSON.stringify(o));else localStorage.removeItem(PRGK)}catch(e){}};
+const prgStamp=b=>(b.rt||0)+'|'+(b.hrt||0)+'|'+(b.ot||0)+'|'+(b.pg||0)+'|'+(b.hp||0);
+function prgNote(b){
+  if(!b||!b.id)return;const o=prgRead(),e={t:Date.now()};
+  if(isHid(b)){e.h=1;e.hp=b.hp;if(b.hpo!=null)e.hpo=b.hpo;e.hrt=b.hrt}
+  else{e.pg=b.pg;if(b.po!=null)e.po=b.po;e.rt=b.rt;e.ot=b.ot;if(b.op)e.op=1;if(b.done)e.done=1}
+  o[b.id]=e;const ks=Object.keys(o);if(ks.length>60)ks.sort((x,y)=>o[x].t-o[y].t).slice(0,ks.length-60).forEach(k=>delete o[k]);prgWrite(o);
+}
+function prgDrop(b,stamp){if(prgStamp(b)!==stamp)return;const o=prgRead();if(o[b.id]){delete o[b.id];prgWrite(o)}}
+function prgMerge(list){      // start-up: put back what the database missed (only if the journal is newer than the book's own record)
+  const o=prgRead();if(!Object.keys(o).length)return;const fix=[];
+  for(const r of list){
+    const e=o[r.id];if(!e)continue;delete o[r.id];
+    if(e.h){if((e.hrt||0)>(r.hrt||0)){r.hp=e.hp;if(e.hpo!=null)r.hpo=e.hpo;else delete r.hpo;r.hrt=e.hrt;fix.push(r)}}
+    else if((e.rt||0)>(r.rt||0)||(e.ot||0)>(r.ot||0)){
+      if(e.pg!=null)r.pg=e.pg;else delete r.pg;if(e.po!=null)r.po=e.po;else delete r.po;
+      r.rt=e.rt;if(e.ot)r.ot=e.ot;if(e.op)r.op=1;if(e.done)r.done=true;else delete r.done;fix.push(r);
+    }
+  }
+  prgWrite({});fix.forEach(r=>dbSave(r));      // (entries of books that are gone are simply dropped)
+}
 /* where you stopped: b.pg = page, b.rt = when, b.done = reached the last page (or marked by hand) */
 function noteRead(p){
   const b=R.book,n=R.doc&&R.doc.numPages;if(!b||!n)return;
   if(isHid(b)){                       // a hidden book (or one on a hidden shelf): remembers its page (hp) so you can read on, but is never counted as "กำลังอ่าน" (no pg / rt / done)
-    if(b.hp===p)return;b.hp=p;b.hrt=Date.now();R.moved=true;clearTimeout(R.svT);R.svT=setTimeout(()=>flushRead(b),700);return;
+    if(b.hp===p)return;b.hp=p;b.hrt=Date.now();R.moved=true;prgNote(b);clearTimeout(R.svT);R.svT=setTimeout(()=>flushRead(b),700);return;
   }
   const fin=n>=2&&p>=n,again=!!b.done&&!fin&&p>=2;       // (again: a book marked as finished is being read a second time)
   if(!again&&(b.pg||1)===p&&(!fin||b.done))return;
   if(again)delete b.done;
-  b.pg=p;b.rt=Date.now();if(fin)b.done=true;R.moved=true;
+  b.pg=p;b.rt=Date.now();if(fin)b.done=true;R.moved=true;prgNote(b);
   clearTimeout(R.svT);R.svT=setTimeout(()=>flushRead(b),700);
 }
-function flushRead(b){clearTimeout(R.svT);R.svT=0;if(b&&R.moved){R.moved=false;R.saved=true;dbSave(b).then(ok=>{if(!ok&&!R.warnSave){R.warnSave=true;toast('บันทึกหน้าที่อ่านไม่สำเร็จ ⚠️ ที่เก็บข้อมูลในเครื่องอาจเต็มหรือถูกบล็อก',[],7000)}})}}      // (R.saved: something was saved since the book was opened → redraw the progress bars and counts when it closes)
+function flushRead(b){clearTimeout(R.svT);R.svT=0;if(b&&R.moved){R.moved=false;R.saved=true;const st=prgStamp(b);dbSave(b).then(ok=>{if(ok)prgDrop(b,st);else if(!R.warnSave){R.warnSave=true;toast('บันทึกหน้าที่อ่านไม่สำเร็จ ⚠️ ที่เก็บข้อมูลในเครื่องอาจเต็มหรือถูกบล็อก',[],7000)}})}}      // (R.saved: something was saved since the book was opened → redraw the progress bars and counts when it closes)
 addEventListener('pagehide',()=>{if(R.svT)flushRead(R.book)});
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&R.svT)flushRead(R.book)});      // (a phone app is usually left by switching away, which fires this and not pagehide)
 /* Pages are drawn through a small queue: two at a time, the one nearest the middle of the screen first, and a page you have already scrolled
@@ -3266,11 +3416,11 @@ function epNote(i,f){      // remember the place (chapter + fraction); finished 
   const n=R.doc.numPages,fin=i>=n&&f>=.9,po=Math.round(f*1000)/1000;
   if(isHid(b)){
     if(b.hp===i&&Math.abs((b.hpo||0)-po)<.01)return;
-    b.hp=i;b.hpo=po;b.hrt=Date.now();R.moved=true;clearTimeout(R.svT);R.svT=setTimeout(()=>flushRead(b),700);return;
+    b.hp=i;b.hpo=po;b.hrt=Date.now();R.moved=true;prgNote(b);clearTimeout(R.svT);R.svT=setTimeout(()=>flushRead(b),700);return;
   }
   if((b.pg||1)===i&&Math.abs((b.po||0)-po)<.01&&(!fin||b.done))return;
   if(b.done&&!fin&&(i>=2||po>.05))delete b.done;
-  b.pg=i;b.po=po;b.rt=Date.now();if(fin)b.done=true;R.moved=true;
+  b.pg=i;b.po=po;b.rt=Date.now();if(fin)b.done=true;R.moved=true;prgNote(b);
   clearTimeout(R.svT);R.svT=setTimeout(()=>flushRead(b),700);
 }
 function epSay(t){const a=$('#alive');if(!a)return;a.textContent='';setTimeout(()=>{a.textContent=t},60)}      // (a screen reader says it)
@@ -3367,7 +3517,7 @@ async function openReader(b){
   const tok=++R.tok,box=$('#pages'),rd=$('#reader'),was=rd.classList.contains('on');
   openCtl&&openCtl.abort();openCtl=null;
   const pa=pend&&pend.id===b.id&&!was?pend:null;pend=null;
-  closeSheet();closePop();toastEl&&toastEl.remove();if(R.book&&R.book!==b)flushRead(R.book);ntLeave();R.ann=null;R.book=b;if(!was)R.saved=false;if(!isHid(b)){b.ot=Date.now();if(!b.done){b.op=1;b.rt=b.ot}dbSave(b);R.saved=true}R.cur=1;R.rest=false;R.job=false;$('#hdp').hidden=true;$('#rnote').hidden=true;paintArrows();      // (opening a book is the start of reading it: it is in "กำลังอ่าน" even if you leave at once. b.op = opened)
+  closeSheet();closePop();toastEl&&toastEl.remove();if(R.book&&R.book!==b)flushRead(R.book);ntLeave();R.ann=null;R.book=b;if(!was)R.saved=false;if(!isHid(b)){b.ot=Date.now();if(!b.done){b.op=1;b.rt=b.ot}const st=prgStamp(b);prgNote(b);dbSave(b).then(ok=>{if(ok)prgDrop(b,st)});R.saved=true}R.cur=1;R.rest=false;R.job=false;$('#hdp').hidden=true;$('#rnote').hidden=true;paintArrows();      // (opening a book is the start of reading it: it is in "กำลังอ่าน" even if you leave at once. b.op = opened)
   $('#rname').textContent=b.name;$('#rpage').textContent='';paintFav();rd.classList.toggle('epub',!!b.epub);gbWords(!!b.epub);
   zoomHard();$('#gobar').hidden=true;box.replaceChildren();box.scrollTop=0;
   const ctl=pa?bookAnim(b,pa.src,()=>{openCtl=null;rd.classList.remove('pre');showUI()}):null;
@@ -4348,9 +4498,19 @@ function bkParse(txt){                     // the file comes from outside: check
     if(r.epub){r.epub=1;r.ep=Math.max(0,Math.min(1e6,+r.ep||0))}else{delete r.epub;delete r.ep}
     if(r.op)r.op=1;else delete r.op;
     if(r.sph!==1&&r.sph!==2)delete r.sph;
+    if(typeof r.spt!=='number'||!(r.spt>=0&&r.spt<=95))delete r.spt;
+    if(typeof r.spb!=='number'||!(r.spb>=5&&r.spb<=100))delete r.spb;
+    if((r.spb==null?100:r.spb)-(r.spt||0)<5){delete r.spt;delete r.spb}
+    if(r.nx!==1)delete r.nx;
     if(!r.sph||!r.sp||typeof r.sp0!=='string'||!/^data:image\//.test(r.sp0))delete r.sp0;
     for(const k of ['po','hpo']){if(typeof r[k]!=='number'||!(r[k]>=0))delete r[k];else r[k]=Math.min(1,r[k])}
-    if(typeof r.sn!=='string'||!r.sn.trim()){delete r.sn;delete r.snp}else{r.sn=r.sn.trim().slice(0,6);if(!['top','mid','bot'].includes(r.snp))delete r.snp}
+    if(typeof r.sn!=='string'||!r.sn.trim())delete r.sn;else r.sn=r.sn.trim().slice(0,6);
+    if(!['top','mid','bot'].includes(r.snp))delete r.snp;
+    for(const [k,lo,hi] of [['snq',0,100],['sns',6,48],['snw',1,5]]){if(typeof r[k]!=='number'||!(r[k]>=lo&&r[k]<=hi))delete r[k]}
+    for(const k of ['snc','sne']){if(typeof r[k]!=='string'||!/^#[0-9a-fA-F]{6}$/.test(r[k]))delete r[k];else r[k]=r[k].toLowerCase()}
+    if(!['k','g','kg'].includes(r.snx))delete r.snx;
+    if(r.snv!==1)delete r.snv;
+    if(Array.isArray(r.pins))r.pins=r.pins.filter(x=>x&&typeof x==='object').map(x=>{const o={...x};if(typeof o.n==='string'){o.n=o.n.trim().slice(0,30);if(!o.n)delete o.n}else delete o.n;return o});else delete r.pins;
     return r;
   });
   return {full,vlock:full?lk(d.vlock):null,pw:full&&typeof d.pw==='string'&&d.pw?d.pw.slice(0,200):null,cabs,cats,books,ann:d.ann&&typeof d.ann==='object'?d.ann:{},ui:d.ui&&typeof d.ui==='object'?d.ui:{},decor:d.decor,room:d.room,music:d.music,eye:d.eye,pinui:d.pinui,nb:nbCleanData(d.nb),at:+d.at||0};
@@ -5398,11 +5558,12 @@ $('#rhd').onclick=()=>{
   R.job=S.hd>0;if(S.hd)hdTick();else $('#hdp').hidden=true;
   if(R.io)[...$('#pages').children].forEach(d=>{R.io.unobserve(d);R.io.observe(d)});
 };
-/* ---- pins: colour a page, jump to any page, or hide the pins for a clean page (b.pins = [{p:page, c:colour}]) ---- */
+/* ---- pins: colour a page, name it, jump to any page, or hide the pins for a clean page (b.pins = [{p:page, c:colour, n:name (optional)}]) ---- */
 const PINC=[['แดง','#e5484d'],['ส้ม','#f08a24'],['เหลือง','#f2c230'],['เขียว','#3fa86a'],['ฟ้า','#3b8de0'],['ม่วง','#9b6bd6']];
 let pinHide=false,pinFlt=-1,sheet=null;
 const pinsOf=b=>b&&Array.isArray(b.pins)?b.pins:[];
 const pinAt=(b,p)=>pinsOf(b).find(x=>x.p===p);
+const pinNm=x=>x&&typeof x.n==='string'?x.n:'';
 function pinChip(){
   const c=$('#rpage'),x=R.book&&R.cur?pinAt(R.book,R.cur):null;c.classList.toggle('pinned',!!x);if(x)c.style.setProperty('--pc',PINC[x.c][1]);else c.style.removeProperty('--pc');
   [...$('#pdrops').children].forEach(d=>d.classList.toggle('cur',+d.dataset.p===R.cur));
@@ -5426,7 +5587,7 @@ function dropsPlace(){
 }
 function dropsPaint(){
   const box=$('#pdrops'),l=R.doc?pinsOf(R.book):[];
-  box.replaceChildren(...l.filter(x=>PINC[x.c]).map(x=>h('button',{type:'button',class:'pd','data-p':x.p,'data-c':x.c,'aria-label':'ไปหมุด'+unit(R.book)+' '+x.p+' (สี'+PINC[x.c][0]+')',style:'--pc:'+PINC[x.c][1],onclick:()=>{jumpTo(x.p);sfx('flip')}},h('i',{class:'dr'}),h('b',{},x.p))));
+  box.replaceChildren(...l.filter(x=>PINC[x.c]).map(x=>h('button',{type:'button',class:'pd','data-p':x.p,'data-c':x.c,'aria-label':'ไปหมุด'+unit(R.book)+' '+x.p+(pinNm(x)?' '+pinNm(x):'')+' (สี'+PINC[x.c][0]+')',title:pinNm(x)||null,style:'--pc:'+PINC[x.c][1],onclick:()=>{jumpTo(x.p);sfx('flip')}},h('i',{class:'dr'}),h('b',{},x.p))));
   box.hidden=!l.length||pinHide;dropsPlace();pinChip();
 }
 addEventListener('resize',()=>{if(R.doc)dropsPlace()});
@@ -5437,9 +5598,14 @@ function pinPaint(){
 }
 function setPin(p,c){
   const b=R.book;if(!b||!R.doc)return;
-  const l=pinsOf(b).filter(x=>x.p!==p);if(c>=0)l.push({p,c});l.sort((x,y)=>x.p-y.p);
+  const old=pinAt(b,p),l=pinsOf(b).filter(x=>x.p!==p);if(c>=0){const o={p,c};if(pinNm(old))o.n=old.n;l.push(o)}l.sort((x,y)=>x.p-y.p);      // (a new colour for a pinned page keeps its name)
   if(l.length)b.pins=l;else delete b.pins;
-  dbSave(b);sfx(c>=0?'check':'uncheck');pinPaint();sheetList();sheetSync();
+  if(sheet&&sheet.edit===p)sheet.edit=0;dbSave(b);sfx(c>=0?'check':'uncheck');pinPaint();sheetList();sheetSync();
+}
+function renamePin(p,name){      // an empty name takes the name off
+  const b=R.book,x=b&&pinAt(b,p);if(!x)return;const v=String(name||'').trim().slice(0,30);
+  if(v)x.n=v;else delete x.n;
+  if(sheet)sheet.edit=0;dbSave(b);sfx(v?'check':'uncheck');pinPaint();sheetList();sheetSync();
 }
 const pageY=el=>Math.max(0,el.offsetTop-$('#pages').offsetTop-Math.round($('#reader header').getBoundingClientRect().height)-4);      // scroll position that puts a page's top edge just under the top bar, not behind it
 function jumpTo(p){
@@ -5452,9 +5618,9 @@ function jumpTo(p){
 function closeSheet(){if(sheet){sheet.el.remove();sheet=null}}
 function sheetSync(){
   if(!sheet||!R.doc)return;const p=R.cur||1,x=pinAt(R.book,p);
-  sheet.lab.textContent='ปักหมุด'+unit(R.book)+'นี้ ('+unit(R.book)+' '+p+')';
+  sheet.lab.textContent='ปักหมุด'+unit(R.book)+'นี้ ('+unit(R.book)+' '+p+')'+(pinNm(x)?' · '+pinNm(x):'');
   sheet.cols.forEach((b,i)=>{const on=!!x&&x.c===i;b.classList.toggle('on',on);b.setAttribute('aria-pressed',String(on))});
-  sheet.rm.hidden=!x;
+  sheet.rm.hidden=!x;sheet.rn.hidden=!x;if(x)sheet.rn.textContent=pinNm(x)?'เปลี่ยนชื่อหมุดนี้ ✏️':'ตั้งชื่อหมุดนี้ ✏️';
 }
 function sheetList(){
   if(!sheet)return;const all=pinsOf(R.book),have=[...new Set(all.map(x=>x.c))].sort();
@@ -5462,25 +5628,36 @@ function sheetList(){
   const shown=pinFlt<0?all:all.filter(x=>x.c===pinFlt);
   sheet.cnt.textContent='หมุดทั้งหมด '+all.length+' จุด';
   sheet.flt.replaceChildren(...(have.length>1?[['ทั้งหมด',-1],...have.map(c=>[PINC[c][0],c])].map(([nm,c])=>h('button',{type:'button',class:'chip'+(pinFlt===c?' on':''),'data-c':c,onclick:()=>{pinFlt=c;sheetList();sfx('tick')}},c>=0?[h('i',{style:'background:'+PINC[c][1]}),nm]:nm)):[]));
-  sheet.list.replaceChildren(...(shown.length?shown.map(x=>h('li',{},
-    h('button',{type:'button',class:'pj','data-p':x.p,'aria-label':'ไป'+unit(R.book)+' '+x.p+' (หมุดสี'+PINC[x.c][0]+')',onclick:()=>{closeSheet();jumpTo(x.p);sfx('flip')}},h('i',{style:'background:'+PINC[x.c][1]}),unit(R.book)+' '+x.p,h('em',{},PINC[x.c][0])),
-    h('button',{type:'button',class:'px','aria-label':'เอาหมุด'+unit(R.book)+' '+x.p+' ออก',onclick:()=>setPin(x.p,-1)},'✕'))):[h('li',{class:'none'},all.length?'ไม่มีหมุดสีนี้':'ยังไม่มีหมุด กดสีด้านบนเพื่อปักหมุด'+unit(R.book)+'ที่กำลังอ่าน 📌')]));
+  sheet.list.replaceChildren(...(shown.length?shown.map(x=>{
+    if(sheet.edit===x.p){      // this pin's name is being typed
+      const inp=h('input',{type:'text',class:'pnin',maxlength:'30',placeholder:'ชื่อหมุด เช่น ตอนสำคัญ','aria-label':'ชื่อหมุด'+unit(R.book)+' '+x.p,autocomplete:'off'});inp.value=pinNm(x);
+      inp.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();renamePin(x.p,inp.value)}else if(e.key==='Escape'){e.preventDefault();e.stopPropagation();sheet.edit=0;sheetList()}});
+      setTimeout(()=>{if(inp.isConnected){inp.focus();inp.select();inp.scrollIntoView({block:'nearest'})}},30);
+      return h('li',{class:'pedit'},h('i',{class:'pdot',style:'background:'+PINC[x.c][1]}),inp,
+        h('button',{type:'button',class:'pe pok','aria-label':'บันทึกชื่อหมุด',onclick:()=>renamePin(x.p,inp.value)},'✔'),
+        h('button',{type:'button',class:'px','aria-label':'ยกเลิกการตั้งชื่อ',onclick:()=>{sheet.edit=0;sheetList()}},'✕'));
+    }
+    return h('li',{},
+    h('button',{type:'button',class:'pj','data-p':x.p,'aria-label':'ไป'+unit(R.book)+' '+x.p+(pinNm(x)?' '+pinNm(x):'')+' (หมุดสี'+PINC[x.c][0]+')',onclick:()=>{closeSheet();jumpTo(x.p);sfx('flip')}},h('i',{style:'background:'+PINC[x.c][1]}),unit(R.book)+' '+x.p,pinNm(x)?h('span',{class:'pn'},pinNm(x)):null,h('em',{},PINC[x.c][0])),
+    h('button',{type:'button',class:'pe','aria-label':(pinNm(x)?'เปลี่ยนชื่อหมุด':'ตั้งชื่อหมุด')+unit(R.book)+' '+x.p,onclick:()=>{sheet.edit=x.p;sheetList();sfx('tick')}},'✏️'),
+    h('button',{type:'button',class:'px','aria-label':'เอาหมุด'+unit(R.book)+' '+x.p+' ออก',onclick:()=>setPin(x.p,-1)},'✕'))}):[h('li',{class:'none'},all.length?'ไม่มีหมุดสีนี้':'ยังไม่มีหมุด กดสีด้านบนเพื่อปักหมุด'+unit(R.book)+'ที่กำลังอ่าน 📌')]));
 }
 function openSheet(){
   if(!R.doc)return;if(sheet){closeSheet();return}
   const lab=h('div',{class:'lab'}),cnt=h('div',{class:'ssub'}),flt=h('div',{class:'flt'}),list=h('ul',{class:'pl'}),
     rm=h('button',{type:'button',class:'btn alt sm',id:'pinRm',onclick:()=>setPin(R.cur||1,-1)},'เอาหมุด'+unit(R.book)+'นี้ออก'),
+    rn=h('button',{type:'button',class:'btn alt sm',id:'pinRn',onclick:()=>{if(!sheet||!pinAt(R.book,R.cur||1))return;pinFlt=-1;sheet.edit=R.cur||1;sheetList();sfx('tick')}},'ตั้งชื่อหมุดนี้ ✏️'),
     cols=PINC.map(([nm,col],i)=>h('button',{type:'button',class:'pc','data-c':i,'aria-label':'ปักหมุดสี'+nm,onclick:()=>setPin(R.cur||1,i)},h('i',{style:'background:'+col}),nm)),
     hideCb=h('input',{type:'checkbox',id:'pinShow','aria-label':'แสดงหมุดบน'+unit(R.book)});
   hideCb.checked=!pinHide;
   hideCb.onchange=()=>{pinHide=!hideCb.checked;idbReq('kv','readwrite',s=>s.put({hide:pinHide},'pinui'));pinPaint();sfx(pinHide?'uncheck':'check')};
   const el=h('div',{id:'pinsheet',role:'dialog','aria-label':'หมุด'+unit(R.book)},
     h('h3',{},h('span',{},'หมุด'+unit(R.book)+' 📌'),h('button',{type:'button',class:'sx',id:'pinClose','aria-label':'ปิด',onclick:closeSheet},'✕')),
-    lab,h('div',{class:'cols'},cols),h('div',{style:'margin-top:8px'},rm),
+    lab,h('div',{class:'cols'},cols),h('div',{class:'pbtns'},rm,rn),
     cnt,flt,list,
     h('label',{class:'swt'},hideCb,h('span',{},'แสดงหมุดบน'+unit(R.book)+' (ปิดเพื่อซ่อน ไม่ได้ลบหมุด)')));
   el.addEventListener('keydown',e=>{if(e.key!=='Escape')e.stopPropagation()});
-  sheet={el,lab,cnt,flt,list,rm,cols};
+  sheet={el,lab,cnt,flt,list,rm,rn,cols,edit:0};
   $('#reader').append(el);sfx('card');sheetList();sheetSync();
 }
 /* the go-to-page bar: always at the bottom of the reader, shown and hidden together with the other bars */
@@ -5553,7 +5730,7 @@ $('#pages').addEventListener('click',e=>{                    // (capture: runs b
   const r=pg.getBoundingClientRect();                         // the pin ribbon (and a little room around it for a finger)
   if(e.clientX>=r.right-80&&e.clientX<=r.right-34&&e.clientY>=r.top-6&&e.clientY<=r.top+44){e.stopPropagation();openPop(+pg.dataset.i,{bottom:r.top+32})}
 },true);
-addEventListener('keydown',e=>{if(e.key==='Escape'&&(sheet||pop)){e.stopImmediatePropagation();e.preventDefault();closeSheet();closePop()}},true);
+addEventListener('keydown',e=>{if(e.key==='Escape'&&(sheet||pop)){e.stopImmediatePropagation();e.preventDefault();if(sheet&&sheet.edit&&!pop){sheet.edit=0;sheetList();return}closeSheet();closePop()}},true);      // (while a pin's name is being typed, Escape only closes the name box)
 
 /* eye-care: tap = next strength, 0 (off) → 1 → 2 → 3 → 0 …; the choice is remembered for every book */
 const EYE_NAMES=['ปิด','บางเบา','อ่อน','กลาง','เข้ม'];
