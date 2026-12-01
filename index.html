@@ -140,11 +140,12 @@ nav input{width:100%;padding:8px 10px;border-radius:8px;border:2px solid var(--g
 @media (hover:hover){.tier.sorting .spine:not(.lift):hover{transform:none;filter:none}}
 @media (hover:hover){.tier .spine:hover{transform:translateY(-14px);filter:brightness(1.13)}}
 .tier .spine:active{transform:translateY(-6px) scale(.97)}
-/* press-and-hold on a spine: two little speech bubbles ("ซ่อน" and ⭐) pop up over the lifted book */
-.spop{position:fixed;z-index:14;display:flex;gap:10px;pointer-events:none}
+/* press-and-hold on a spine: three little speech bubbles ("ซ่อน", "แก้ไข" and ⭐) pop up over the lifted book */
+.spop{position:fixed;z-index:14;display:flex;gap:8px;pointer-events:none}
 .spop .spb{pointer-events:auto;position:relative;min-width:58px;height:44px;padding:0 16px;border:0;border-radius:16px;background:#fff7e6;color:#4a3015;font-family:inherit;font-weight:700;font-size:17px;line-height:1;display:flex;align-items:center;justify-content:center;cursor:pointer;box-shadow:0 5px 14px rgba(0,0,0,.4),inset 0 -2px 0 rgba(0,0,0,.08);animation:spIn .17s ease-out both;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
 .spop .spb::after{content:"";position:absolute;bottom:-6px;left:var(--tx,50%);width:14px;height:14px;margin-left:-7px;background:inherit;border-radius:0 0 4px 0;transform:rotate(45deg)}
 .spop .spb.fav{font-size:21px}
+@media (max-width:380px){.spop{gap:6px}.spop .spb{min-width:50px;padding:0 11px;font-size:16px}}
 .spop .spb.fav.on{background:#ffd96a;box-shadow:0 5px 14px rgba(0,0,0,.4),0 0 0 2px #b98a1a}
 .spop .spb:active{filter:brightness(.92)}
 .spop .spb:focus-visible{outline:3px solid #fff;outline-offset:2px}
@@ -345,10 +346,41 @@ body:has(#reader.on:not(.hide-ui):not(.noting)) .toast{bottom:calc(var(--gbh,0px
 .pg[data-pin="0"]{--pc:#e5484d}.pg[data-pin="1"]{--pc:#f08a24}.pg[data-pin="2"]{--pc:#f2c230}.pg[data-pin="3"]{--pc:#3fa86a}.pg[data-pin="4"]{--pc:#3b8de0}.pg[data-pin="5"]{--pc:#9b6bd6}
 #pages.nopin .pg[data-pin]::after{display:none}
 /* quick-jump drops: one coloured water-drop per pin at the right edge, shown with the bar */
-#pdrops{position:absolute;right:3px;top:110px;z-index:5;display:flex;flex-direction:column;gap:2px;max-height:max(88px,calc(50% - var(--hh,100px) - 56px));overflow-y:auto;scrollbar-width:none;padding:2px 0;transition:opacity .25s}
-#pdrops::-webkit-scrollbar{display:none}
+#pdrops{position:absolute;inset:0;z-index:5;pointer-events:none;transition:opacity .25s}
+/* EPUB (novels): chapters are real text, so a screen reader can read them */
+.sr{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
+#reader.epub #rhd,#reader.epub #rnote,#reader.epub #hdp{display:none!important}
+#reader:not(.epub) #rfs,#reader:not(.epub) #rtoc{display:none!important}
+#rtoc{position:relative;flex:none;display:inline-flex;align-items:center;justify-content:center;align-self:center;width:32px;height:32px;margin:-2px 0;padding:0;color:#f1f1ee;background:#1a1e1d;border:0;border-radius:50%;cursor:pointer;-webkit-tap-highlight-color:transparent}
+#rtoc svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;pointer-events:none}
+#rtoc:active{background:#343a38}
+#rtoc:focus-visible{outline:2px solid var(--gold);outline-offset:1px}
+#rfs{font-weight:700;letter-spacing:.5px}
+#pages{--efs:20px;--elh:1.8;--eff:'Sarabun',system-ui,sans-serif;--ebg:#fff;--efg:#1c1c1a;--elk:#0b5cad}
+.pg.ech{box-sizing:border-box;width:min(720px,100%);padding:30px 22px 40px;background:var(--ebg);color:var(--efg);font:400 var(--efs)/var(--elh) var(--eff);overflow-wrap:break-word;outline:0}
+#pages[data-th="dark"] .pg.ech{box-shadow:0 4px 14px rgba(0,0,0,.6),0 0 0 1px rgba(255,255,255,.12)}
+.ech h1,.ech h2,.ech h3,.ech h4,.ech h5,.ech h6{line-height:1.4;margin:1.1em 0 .6em;font-weight:700}
+.ech h1{font-size:1.5em}.ech h2{font-size:1.32em}.ech h3{font-size:1.18em}.ech h4,.ech h5,.ech h6{font-size:1.05em}
+.ech>:first-child{margin-top:0}
+.ech p{margin:0 0 .9em}
+.ech img{display:block;max-width:100%;height:auto;margin:.8em auto}
+.ech blockquote{margin:.8em 0;padding-left:1em;border-left:3px solid rgba(128,128,128,.5)}
+.ech a{color:var(--elk);text-decoration:underline}
+.ech table{display:block;max-width:100%;overflow:auto;border-collapse:collapse;margin:.8em 0}
+.ech td,.ech th{border:1px solid rgba(128,128,128,.45);padding:.3em .5em}
+.ech [data-ta=center]{text-align:center}.ech [data-ta=right]{text-align:right}.ech [data-ta=justify]{text-align:justify}
+.ech ul,.ech ol{padding-left:1.4em;margin:.5em 0 .9em}.ech pre{white-space:pre-wrap;font-size:.9em}.ech rt{font-size:.55em}.ech hr{border:0;border-top:1px solid rgba(128,128,128,.5);margin:1.2em 0}
+.ov.ovl{background:rgba(0,0,0,.12);place-items:end center}
+.efsz{display:flex;align-items:center;gap:10px}.efsz input{flex:1;min-width:0;accent-color:var(--gold)}
+.efrows{display:flex;flex-direction:column;gap:10px}
+.tocd .toc{list-style:none;margin:0;padding:0;max-height:56vh;overflow:auto;display:flex;flex-direction:column;gap:3px}
+.tocd .tb{display:block;width:100%;text-align:left;border:0;border-radius:10px;background:rgba(255,255,255,.07);color:inherit;font:inherit;font-size:15px;padding:9px 12px;line-height:1.35;cursor:pointer}
+.tocd .tb.cur{background:var(--gold);color:#2a1d08;font-weight:600}
+.tocd .tb:disabled{opacity:.45}
+
 #pdrops[hidden]{display:none}
-#pdrops .pd{position:relative;flex:none;width:38px;height:40px;border:0;background:transparent;padding:0;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.hide-ui #pdrops .pd{pointer-events:none}
+#pdrops .pd{position:absolute;right:3px;top:0;width:38px;height:40px;border:0;background:transparent;padding:0;cursor:pointer;pointer-events:auto;-webkit-tap-highlight-color:transparent}
 #pdrops .pd .dr{position:absolute;left:7px;top:9px;width:24px;height:24px;background:var(--pc);border-radius:0 50% 50% 50%;transform:rotate(45deg);box-shadow:0 2px 5px rgba(0,0,0,.5),inset 0 0 0 1.5px rgba(255,255,255,.55)}
 #pdrops .pd b{position:absolute;left:0;right:0;top:15px;text-align:center;font:700 11px/1 'Sarabun',system-ui,sans-serif;color:#fff;text-shadow:0 1px 2px rgba(0,0,0,.65);pointer-events:none}
 #pdrops .pd[data-c="2"] b{color:#2a1d08;text-shadow:none}
@@ -373,7 +405,11 @@ body:has(#reader.on:not(.hide-ui):not(.noting)) .toast{bottom:calc(var(--gbh,0px
 #gobar .rwrap{position:relative;margin:6px 0 0}
 #gobar input[type=range]{width:100%;accent-color:var(--gold);margin:0;display:block;height:30px;touch-action:pan-y}
 #gobar .ticks{position:relative;height:10px;margin:0 8px}
-#gobar .ticks i{position:absolute;top:0;width:6px;height:10px;margin-left:-3px;border-radius:2px}
+#gobar .ticks i{position:absolute;top:0;width:6px;height:10px;margin-left:-3px;border-radius:2px;transition:width .15s,height .15s,margin .15s}
+#gobar #pgMag{flex:none;width:46px;height:40px;padding:0;border:0;border-radius:999px;display:flex;align-items:center;justify-content:center;background:rgba(255,255,255,.09);color:#dfe6e3;box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.28);cursor:pointer;-webkit-tap-highlight-color:transparent}
+#gobar #pgMag svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+#gobar #pgMag[aria-pressed="true"]{background:var(--gold);color:#2a1d08;box-shadow:none}
+#gobar .rwrap.mag-on .ticks i{width:10px;height:14px;margin-left:-5px;box-shadow:0 0 0 2px rgba(255,255,255,.9)}
 #pinsheet .lab{margin:12px 0 4px;font-weight:600}
 #pinsheet .cols{display:grid;grid-template-columns:repeat(6,1fr);gap:5px}
 #pinsheet .pc{display:flex;flex-direction:column;align-items:center;gap:3px;background:transparent;border:2px solid transparent;border-radius:12px;padding:6px 0;color:inherit;font-size:12px;font-family:inherit}
@@ -1121,9 +1157,9 @@ body.nb-open{overflow:hidden}
   <div id="props"></div>
 </div>
 <div id="dim" aria-hidden="true"></div><div id="flk" aria-hidden="true"></div><canvas id="fx" aria-hidden="true"></canvas>
-<input id="f" type="file" accept="application/pdf,.pdf,image/*,.jpg,.jpeg,.png,.webp,.gif,.bmp" multiple hidden>
+<input id="f" type="file" accept="application/pdf,.pdf,application/epub+zip,.epub,image/*,.jpg,.jpeg,.png,.webp,.gif,.bmp" multiple hidden>
 <input id="fi" type="file" accept="image/*" hidden>
-<input id="msAll" type="file" accept="application/pdf,.pdf" multiple hidden>
+<input id="msAll" type="file" accept="application/pdf,.pdf,application/epub+zip,.epub" multiple hidden>
 <div class="bar" id="bar">
   <button class="barx" id="barX" type="button" aria-label="ปิดแถบนี้ (ล้างที่เลือก)" title="ปิด">✕</button>
   <span id="cnt"></span>
@@ -1144,14 +1180,15 @@ body.nb-open{overflow:hidden}
 <div id="reader" role="dialog" aria-label="อ่าน PDF">
   <header>
     <button class="btn alt" id="rclose">ปิด ❌</button><button class="btn alt" id="rts" aria-label="ตั้งค่าแตะเพื่อเลื่อน" title="ตั้งค่า: แตะเพื่อเลื่อน">⚙️</button><span class="sp"></span>
-    <button class="btn alt" id="rhd" aria-pressed="false" aria-label="ปรับภาพให้ชัด: ปิดอยู่ (กดเพื่อเปลี่ยนระดับ)" title="ปรับภาพให้ชัด: กดเพื่อเปลี่ยนระดับ ปกติ → HD → UHD → ปิด">HD 🔍</button>
+    <button class="btn alt" id="rfs" aria-label="ตั้งค่าตัวอักษร" title="ตัวอักษร">Aa</button><button class="btn alt" id="rhd" aria-pressed="false" aria-label="ปรับภาพให้ชัด: ปิดอยู่ (กดเพื่อเปลี่ยนระดับ)" title="ปรับภาพให้ชัด: กดเพื่อเปลี่ยนระดับ ปกติ → HD → UHD → ปิด">HD 🔍</button>
     <button class="btn alt" id="reye" aria-pressed="false" aria-label="โหมดถนอมสายตา (กดเพื่อเปลี่ยนระดับ)" title="โหมดถนอมสายตา: กดเพื่อเปลี่ยนระดับ 1 → 2 → 3 → 4 → ปิด">🌙 ถนอมตา</button>
     <button class="btn alt" id="rfav" aria-pressed="false" aria-label="ใส่ดาว เก็บเป็นที่ชอบ" title="ที่ชอบ ⭐">☆</button>
-    <div class="meta"><span id="rname"></span><button type="button" id="rnote" aria-label="โน้ต: เขียน ไฮไลต์ พิมพ์ข้อความ ใส่สติกเกอร์ และส่งออก" title="โน้ตบนหน้า" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/><path d="m15 5 4 4"/></svg></button><button type="button" id="rpage" aria-label="ไปหน้า และหมุดหน้า (กดเพื่อเปิด)"></button></div>
+    <div class="meta"><span id="rname"></span><button type="button" id="rnote" aria-label="โน้ต: เขียน ไฮไลต์ พิมพ์ข้อความ ใส่สติกเกอร์ และส่งออก" title="โน้ตบนหน้า" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/><path d="m15 5 4 4"/></svg></button><button type="button" id="rtoc" aria-label="สารบัญ" title="สารบัญ"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h10"/></svg></button><button type="button" id="rpage" aria-label="ไปหน้า และหมุดหน้า (กดเพื่อเปิด)"></button></div>
   </header>
+  <div id="alive" class="sr" role="status" aria-live="polite"></div>
   <div id="pages"></div>
   <div id="gobar" role="group" aria-label="ไปหน้า" hidden>
-    <div class="gr"><label for="pgNum">ไปหน้า</label><input type="number" id="pgNum" inputmode="numeric" min="1" max="1" aria-label="พิมพ์เลขหน้าที่จะไป"><span class="of" id="pgOf">/ 1</span></div>
+    <div class="gr"><label for="pgNum">ไปหน้า</label><input type="number" id="pgNum" inputmode="numeric" min="1" max="1" aria-label="พิมพ์เลขหน้าที่จะไป"><span class="of" id="pgOf">/ 1</span><span class="sp"></span><button type="button" id="pgMag" aria-pressed="false" aria-label="แม่เหล็ก: ล็อกแถบเลื่อนให้เด้งไปทีละหมุด" title="แม่เหล็ก: ล็อกแถบเลื่อนให้ไปทีละหมุด"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 15-4-4 6.75-6.77a7.79 7.79 0 0 1 11 11L13 22l-4-4 6.39-6.36a2.14 2.14 0 0 0-3-3L6 15"/><path d="m5 8 4 4"/><path d="m12 15 4 4"/></svg></button></div>
     <div class="rwrap"><input type="range" id="pgRng" min="1" max="1" step="1" aria-label="ลากเพื่อเลื่อนไปหน้าต่าง ๆ"><div class="ticks" id="pgTicks" aria-hidden="true"></div></div>
   </div>
   <div id="eye" aria-hidden="true"></div>
@@ -1193,7 +1230,7 @@ const trashShown=()=>S.trash.filter(b=>!isHid(b));
 const bookOf=id=>S.books.find(b=>b.id===id);
 const inCat=id=>S.books.filter(b=>b.cat===id&&!isHid(b));          // what is on show (hidden books are left out)
 const inCatAll=id=>S.books.filter(b=>b.cat===id);
-const title=b=>b.name.replace(/\.pdf$/i,'');
+const title=b=>b.name.replace(/\.(pdf|epub)$/i,'');
 const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
 const hex2rgb=x=>{const n=parseInt(x.slice(1),16);return[n>>16,n>>8&255,n&255]};
 const rgb2hex=(r,g,b)=>'#'+[r,g,b].map(v=>Math.max(0,Math.min(255,Math.round(v))).toString(16).padStart(2,'0')).join('');
@@ -1202,7 +1239,7 @@ const lum=x=>{const[r,g,b]=hex2rgb(x);return .299*r+.587*g+.114*b};
 const hsl2hex=(H,s,l)=>{const a=s*Math.min(l,1-l),f=n=>{const k=(n+H/30)%12;return Math.round(255*(l-a*Math.max(-1,Math.min(k-3,9-k,1))))};return rgb2hex(f(0),f(8),f(4))};
 const colOf=b=>b.color||hsl2hex(b.hue||0,.38,.34);
 const catH=c=>[176,190,204,218][hashOf(c.id)%4];
-const widthOf=b=>Math.round(Math.min(46,Math.max(14,8+(b.pages||1)*.12)));
+const widthOf=b=>Math.round(Math.min(46,Math.max(14,8+((b.epub?b.ep:b.pages)||1)*.12)));
 const PRESETS=['#8c3b3b','#b5651d','#c9a227','#4a7c59','#2f6f7e','#3b4f8c','#6b4a8c','#3a3a3a','#e8e2d0'];
 let dl=null;
 if(window.claude&&claude.use){claude.use('downloads').then(x=>{dl=x}).catch(()=>{})}
@@ -1655,10 +1692,218 @@ async function renderCover(doc){
   await page.render({canvasContext:x,viewport:vp}).promise;
   return c.toDataURL('image/jpeg',.82);
 }
+/* ---------- EPUB: a book is a zip of XHTML files. Unzipped here with the browser's own inflate; the chapters are rebuilt as plain, real text (headings, paragraphs, pictures) so a screen reader such as TalkBack can read them ---------- */
+const isEpub=f=>/epub/i.test(f.type||'')||/\.epub$/i.test(f.name||'');
+const unit=b=>b&&b.epub?'บท':'หน้า';
+const EP_MIME={jpg:'image/jpeg',jpeg:'image/jpeg',png:'image/png',gif:'image/gif',webp:'image/webp',svg:'image/svg+xml',avif:'image/avif',bmp:'image/bmp'};
+async function inflateRaw(u8){
+  const ds=new DecompressionStream('deflate-raw'),w=ds.writable.getWriter();
+  w.write(u8).catch(()=>{});w.close().catch(()=>{});
+  return new Uint8Array(await new Response(ds.readable).arrayBuffer());
+}
+function zipOpen(u8){
+  const n8=u8.length,dv=new DataView(u8.buffer,u8.byteOffset,n8);
+  let e=-1;for(let i=n8-22;i>=Math.max(0,n8-65557);i--)if(dv.getUint32(i,true)===0x06054b50){e=i;break}
+  if(e<0)throw new Error('zip');
+  const cnt=dv.getUint16(e+10,true);let p=dv.getUint32(e+16,true);
+  const map=new Map(),td=new TextDecoder();
+  for(let k=0;k<cnt;k++){
+    if(p+46>n8||dv.getUint32(p,true)!==0x02014b50)throw new Error('zip');
+    const nl=dv.getUint16(p+28,true),xl=dv.getUint16(p+30,true),cl=dv.getUint16(p+32,true);
+    map.set(td.decode(u8.subarray(p+46,p+46+nl)),{m:dv.getUint16(p+10,true),c:dv.getUint32(p+20,true),u:dv.getUint32(p+24,true),o:dv.getUint32(p+42,true)});
+    p+=46+nl+xl+cl;
+  }
+  const low=new Map([...map.keys()].map(k=>[k.toLowerCase(),k]));
+  const key=nm=>{
+    if(map.has(nm))return nm;let d=nm;try{d=decodeURIComponent(nm)}catch(e){}
+    return map.has(d)?d:(low.get(d.toLowerCase())||null);
+  };
+  const z={
+    has:nm=>!!key(nm),size:nm=>{const k=key(nm);return k?map.get(k).u:0},
+    async bytes(nm){
+      const k=key(nm);if(!k)return null;const en=map.get(k),o=en.o;
+      if(dv.getUint32(o,true)!==0x04034b50)throw new Error('zip');
+      const st=o+30+dv.getUint16(o+26,true)+dv.getUint16(o+28,true),raw=u8.subarray(st,st+en.c);
+      if(en.m===0)return raw;if(en.m===8)return inflateRaw(raw);throw new Error('zip');
+    },
+    async text(nm){const b=await z.bytes(nm);return b?new TextDecoder('utf-8').decode(b):null}
+  };
+  return z;
+}
+const epDir=p=>p.includes('/')?p.slice(0,p.lastIndexOf('/')+1):'';
+function epRes(base,href){      // a link inside the file `base` → {path inside the zip, #fragment}; null for a link to another site
+  const raw=String(href==null?'':href).trim(),i=raw.indexOf('#'),h0=i<0?raw:raw.slice(0,i);let fr=i<0?'':raw.slice(i+1);
+  if(/^[a-z][a-z0-9+.-]*:/i.test(h0))return null;
+  const out=[];for(const q of (h0===''?base:(h0.startsWith('/')?h0.slice(1):epDir(base)+h0)).split('/')){if(q==='..')out.pop();else if(q!=='.'&&q!=='')out.push(q)}
+  let path=out.join('/');try{path=decodeURIComponent(path)}catch(e){}
+  try{fr=decodeURIComponent(fr)}catch(e){}
+  return{path,frag:fr};
+}
+const xmlDoc=(t,type)=>{try{const d=new DOMParser().parseFromString(t,type||'application/xml');return d.getElementsByTagName('parsererror').length?null:d}catch(e){return null}};
+const epTxt=n=>(n&&n.textContent||'').replace(/\s+/g,' ').trim();
+async function epNav(z,nm){
+  const t=await z.text(nm.path);if(!t)return[];
+  const d=xmlDoc(t,'application/xhtml+xml')||new DOMParser().parseFromString(t,'text/html');
+  const navs=[...d.getElementsByTagName('nav')];
+  const nv=navs.find(n=>/(^|\s)toc(\s|$)/.test(n.getAttribute('epub:type')||n.getAttribute('type')||''))||navs[0];if(!nv)return[];
+  const out=[],walk=(ol,dep)=>{
+    for(const li of ol.children){
+      if((li.localName||'').toLowerCase()!=='li')continue;
+      const kids=[...li.children],a=kids.find(c=>/^(a|span)$/i.test(c.localName||'')),sub=kids.find(c=>/^ol$/i.test(c.localName||''));
+      if(a){const r=/^a$/i.test(a.localName)?epRes(nm.path,a.getAttribute('href')):null;out.push({t:epTxt(a)||'—',path:r?r.path:null,frag:r?r.frag:'',d:dep})}
+      if(sub)walk(sub,dep+1);
+    }
+  };
+  const ol=[...nv.children].find(c=>/^ol$/i.test(c.localName||''));if(ol)walk(ol,0);
+  return out;
+}
+async function epNcx(z,nm){
+  const t=await z.text(nm.path),d=t&&xmlDoc(t);if(!d)return[];
+  const out=[],walk=(el,dep)=>{
+    for(const np of el.children){
+      if(np.localName!=='navPoint')continue;
+      const lab=epTxt(np.getElementsByTagNameNS('*','text')[0]),c=[...np.children].find(x=>x.localName==='content'),r=c?epRes(nm.path,c.getAttribute('src')):null;
+      out.push({t:lab||'—',path:r?r.path:null,frag:r?r.frag:'',d:dep});walk(np,dep+1);
+    }
+  };
+  const nmap=d.getElementsByTagNameNS('*','navMap')[0];if(nmap)walk(nmap,0);
+  return out;
+}
+async function epubOpen(u8){
+  if(typeof DecompressionStream!=='function')throw new Error('nodecomp');
+  try{new DecompressionStream('deflate-raw')}catch(e){throw new Error('nodecomp')}
+  const z=zipOpen(u8);
+  const enc=await z.text('META-INF/encryption.xml');      // (obfuscated fonts are harmless; anything else is real DRM)
+  if(enc&&/Algorithm="(?!http:\/\/www\.idpf\.org\/2008\/embedding|http:\/\/ns\.adobe\.com\/pdf\/enc#RC)[^"]*"/.test(enc.replace(/<\?xml[^>]*\?>/,'').replace(/xmlns(:\w+)?="[^"]*"/g,'')))throw new Error('drm');
+  const ct=await z.text('META-INF/container.xml'),cd=ct&&xmlDoc(ct),rf=cd&&cd.getElementsByTagNameNS('*','rootfile')[0],opfPath=rf&&rf.getAttribute('full-path');
+  if(!opfPath)throw new Error('epub');
+  const ot=await z.text(opfPath),od=ot&&xmlDoc(ot);if(!od)throw new Error('epub');
+  const man=new Map();
+  for(const it of od.getElementsByTagNameNS('*','item')){const id=it.getAttribute('id'),r=epRes(opfPath,it.getAttribute('href'));if(id&&r)man.set(id,{id,path:r.path,type:it.getAttribute('media-type')||'',props:it.getAttribute('properties')||''})}
+  const sp=od.getElementsByTagNameNS('*','spine')[0],spine=[];
+  if(sp)for(const ir of sp.getElementsByTagNameNS('*','itemref')){const m=man.get(ir.getAttribute('idref'));if(m&&/html|xml/i.test(m.type)&&!/ncx/i.test(m.type)&&z.has(m.path))spine.push(m)}
+  if(!spine.length)throw new Error('epub');
+  const meta=n=>epTxt(od.getElementsByTagNameNS('*',n)[0]);
+  let cov=null;
+  for(const mt of od.getElementsByTagNameNS('*','meta'))if(mt.getAttribute('name')==='cover'){cov=man.get(mt.getAttribute('content'))||cov}
+  if(!cov)cov=[...man.values()].find(m=>/cover-image/.test(m.props))||null;
+  if(!cov||!/^image\//i.test(cov.type))cov=[...man.values()].find(m=>/^image\//i.test(m.type)&&/cover/i.test(m.id+' '+m.path))||null;
+  let toc=[];
+  try{
+    const nav=[...man.values()].find(m=>/(^|\s)nav(\s|$)/.test(m.props));
+    if(nav)toc=await epNav(z,nav);
+    if(!toc.length&&sp){const nx=man.get(sp.getAttribute('toc'))||[...man.values()].find(m=>/ncx/i.test(m.type));if(nx)toc=await epNcx(z,nx)}
+  }catch(e){toc=[]}
+  return{z,opfPath,spine,toc,title:meta('title'),author:meta('creator'),lang:meta('language'),cover:cov?cov.path:null};
+}
+/* one chapter → one <section> of plain markup: only a safe set of tags is kept, styles / scripts / classes are dropped (the reader has its own typography), pictures come from the zip */
+const EP_KEEP=new Set('a abbr article aside b bdi bdo big blockquote br caption center cite code dd del dfn div dl dt em figcaption figure footer h1 h2 h3 h4 h5 h6 header hr i ins kbd li main mark nav ol p pre q rp rt ruby s samp section small span strike strong sub sup table tbody td tfoot th thead tr tt u ul var'.split(' '));
+const EP_SKIP=new Set('script style link meta title head iframe object embed form input button select textarea audio video source canvas applet noscript template math'.split(' '));
+const EP_DIV=new Set(['header','footer','main','nav','article','aside','center']);      // (no page landmarks inside a chapter)
+function epImg(out,src,alt,c){
+  const r=src&&epRes(c.path,src);
+  if(!r||!c.pk.z.has(r.path)){if(alt)out.appendChild(document.createTextNode(alt));return}
+  const im=document.createElement('img');im.alt=alt||'';im.decoding='async';im.dataset.zp=r.path;out.appendChild(im);c.pend.push(im);
+}
+function epClean(node,out,c){
+  for(const n of node.childNodes){
+    if(n.nodeType===3){out.appendChild(document.createTextNode(n.nodeValue));continue}
+    if(n.nodeType!==1)continue;
+    const tg=(n.localName||'').toLowerCase();
+    if(EP_SKIP.has(tg))continue;
+    if(tg==='svg'){for(const im of n.getElementsByTagName('image')){const hr=im.getAttribute('xlink:href')||im.getAttribute('href');if(hr)epImg(out,hr,'',c)}continue}      // (a cover page is often an svg holding one picture)
+    if(tg==='img'){epImg(out,n.getAttribute('src'),n.getAttribute('alt')||'',c);continue}
+    if(!EP_KEEP.has(tg)){epClean(n,out,c);continue}
+    const e=document.createElement(EP_DIV.has(tg)?'div':tg);
+    const id=n.getAttribute('id')||(tg==='a'?n.getAttribute('name'):'');
+    if(id){const k=c.pre+id;if(!c.ids.has(k)){c.ids.add(k);e.id=k}}
+    for(const a of ['alt','title','lang','dir']){const v=n.getAttribute(a);if(v)e.setAttribute(a,v.slice(0,300))}
+    for(const a of ['colspan','rowspan']){const v=n.getAttribute(a);if(v&&/^\d{1,3}$/.test(v))e.setAttribute(a,v)}
+    if(!e.lang){const xl=n.getAttribute('xml:lang');if(xl)e.lang=xl.slice(0,20)}
+    {const st=n.getAttribute('style')||'',al=n.getAttribute('align')||'',m=/text-align\s*:\s*(center|right|justify)/i.exec(st)||/^(center|right|justify)$/i.exec(al);if(m)e.dataset.ta=m[1].toLowerCase();else if(tg==='center')e.dataset.ta='center'}
+    if(tg==='a'){
+      const hr=n.getAttribute('href');
+      if(hr!=null&&hr!==''){
+        const r=epRes(c.path,hr);
+        if(!r){e.setAttribute('href','#');e.dataset.ext=String(hr).slice(0,300)}
+        else{const ci=c.idx.get(r.path);if(ci!=null){e.setAttribute('href','#');e.dataset.ei=String(ci);if(r.frag)e.dataset.ef=r.frag}}
+      }
+    }
+    epClean(n,e,c);out.appendChild(e);
+  }
+}
+async function epBuild(pk,i,ctx){
+  const m=pk.spine[i],t=(await pk.z.text(m.path))||'';
+  let d=xmlDoc(t,'application/xhtml+xml');if(!d)d=new DOMParser().parseFromString(t,'text/html');
+  const body=d.getElementsByTagName('body')[0]||d.documentElement;
+  const sec=document.createElement('section');sec.className='pg ech';sec.dataset.i=String(i+1);sec.tabIndex=-1;
+  if(pk.lang)sec.lang=pk.lang;
+  const c={pk,path:m.path,idx:ctx.idx,pre:'e'+i+'-',ids:new Set(),pend:[]};
+  epClean(body,sec,c);
+  for(const im of c.pend){
+    const pth=im.dataset.zp;delete im.dataset.zp;
+    try{
+      let url=ctx.urls.get(pth);
+      if(!url){const b=await pk.z.bytes(pth);if(!b){im.remove();continue}const ex=((pth.match(/\.([a-z0-9]+)$/i)||[])[1]||'').toLowerCase();url=URL.createObjectURL(new Blob([b],{type:EP_MIME[ex]||'image/jpeg'}));ctx.urls.set(pth,url)}
+      im.src=url;
+    }catch(e){im.remove()}
+  }
+  const hd=sec.querySelector('h1,h2,h3');
+  return{sec,head:hd?epTxt(hd).slice(0,120):'',empty:!sec.textContent.trim()&&!sec.querySelector('img')};
+}
+/* the cover: the picture the book names, or (when it has none) a plain cover drawn from its title */
+function epTextCover(title,author,hue){
+  const W=300,H=420,c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d');
+  const g=x.createLinearGradient(0,0,0,H);g.addColorStop(0,'hsl('+hue+',42%,40%)');g.addColorStop(1,'hsl('+((hue+28)%360)+',48%,20%)');x.fillStyle=g;x.fillRect(0,0,W,H);
+  x.fillStyle='rgba(255,255,255,.14)';x.fillRect(0,0,14,H);x.fillStyle='rgba(255,255,255,.5)';x.fillRect(34,H-92,W-68,2);
+  const wrap=(txt,font,max,lines)=>{
+    x.font=font;const segs=typeof Intl!=='undefined'&&Intl.Segmenter?[...new Intl.Segmenter('th',{granularity:'word'}).segment(txt)].map(s=>s.segment):[...txt];
+    const out=[];let cur='';
+    for(const s of segs){
+      if(x.measureText(cur+s).width<=max){cur+=s;continue}
+      if(cur.trim()){out.push(cur.trim());cur=''}
+      let t=s;while(x.measureText(t).width>max&&t.length>1){let k=t.length-1;while(k>1&&x.measureText(t.slice(0,k)).width>max)k--;out.push(t.slice(0,k));t=t.slice(k)}
+      cur=t;
+    }
+    if(cur.trim())out.push(cur.trim());
+    if(out.length>lines){out.length=lines;out[lines-1]=out[lines-1].replace(/.{0,2}$/,'…')}
+    return out;
+  };
+  x.textAlign='center';x.textBaseline='middle';x.fillStyle='#fff';x.shadowColor='rgba(0,0,0,.4)';x.shadowBlur=6;
+  const FT='"Sarabun","Noto Sans Thai",system-ui,sans-serif',tl=wrap(title,'700 32px '+FT,W-76,5),y0=H*.42-(tl.length-1)*21;
+  tl.forEach((l,i)=>{x.font='700 32px '+FT;x.fillText(l,W/2+6,y0+i*42)});
+  if(author){x.shadowBlur=0;x.fillStyle='rgba(255,255,255,.85)';const al=wrap(author,'500 20px '+FT,W-76,2);al.forEach((l,i)=>{x.font='500 20px '+FT;x.fillText(l,W/2+6,H-58+i*26)})}
+  return c.toDataURL('image/jpeg',.86);
+}
+async function epCover(pk,title,hue){
+  try{
+    const bytes=pk.cover&&await pk.z.bytes(pk.cover);
+    if(bytes){
+      const ex=((pk.cover.match(/\.([a-z0-9]+)$/i)||[])[1]||'').toLowerCase(),url=URL.createObjectURL(new Blob([bytes],{type:EP_MIME[ex]||'image/jpeg'}));
+      try{
+        const im=new Image();im.src=url;await im.decode();
+        const w0=im.naturalWidth,h0=im.naturalHeight;
+        if(w0>0&&h0>0){
+          const k=Math.min(1,300/w0),w=Math.max(1,Math.round(w0*k)),ht=Math.max(1,Math.round(h0*k)),c=document.createElement('canvas');c.width=w;c.height=ht;
+          const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,w,ht);x.drawImage(im,0,0,w,ht);return c.toDataURL('image/jpeg',.82);
+        }
+      }finally{URL.revokeObjectURL(url)}
+    }
+  }catch(e){}
+  return epTextCover(title,pk.author||'',hue);
+}
+async function makeEpubBook(f,cat,added){
+  const pk=await epubOpen(new Uint8Array(await f.arrayBuffer()));
+  const id=rid(),hue=hashOf(id)%360,nm=(pk.title||stem(f.name)||'EPUB').replace(/[\\/:*?"<>|\u0000-\u001f]+/g,' ').replace(/\s+/g,' ').trim().slice(0,150)||'EPUB';
+  let bytes=0;for(const m of pk.spine)bytes+=pk.z.size(m.path);
+  const b={id,name:nm+'.epub',size:f.size||0,pages:pk.spine.length,ep:Math.max(1,Math.round(bytes/4500)),epub:1,cover:await epCover(pk,nm,hue),cat:cat.id,cab:cat.cab||S.cab,hue,added};
+  if(!await dbSave(b,f)&&!await dbSave(b,new Uint8Array(await f.arrayBuffer())))throw new Error('save');
+  return b;
+}
 /* ---------- adding PDFs: one or many at once (3 are processed in parallel, but the order you chose is kept) ---------- */
 const isPdf=f=>/pdf$/i.test(f.type)||/\.pdf$/i.test(f.name);
 const isImg=f=>/^image\//i.test(f.type)||/\.(jpe?g|png|webp|gif|bmp|avif)$/i.test(f.name);
-const stem=n=>String(n).replace(/\.(pdf|jpe?g|png|webp|gif|bmp|avif)$/i,'').trim();
+const stem=n=>String(n).replace(/\.(pdf|epub|jpe?g|png|webp|gif|bmp|avif)$/i,'').trim();
 /* pictures (jpg, png, …) become PDF pages: the picture is drawn on a white canvas (so the phone's "turned" photos come out upright and a see-through png gets a white page),
    very large ones are scaled down, then it is saved as a JPEG page. One picture = a 1-page book; several can be joined into one book (see openStage) */
 async function imgJpeg(f){
@@ -1724,7 +1969,7 @@ function findSeriesCat(base){                 // a shelf that already holds this
 }
 /* items: [{file,state,msg}]. `added` = start time + position in the list, so the saved order = the order you chose. */
 async function runBatch(items,cat,tick,flag){
-  if(!await ready()){items.forEach(i=>{i.state='bad';i.msg='โหลดตัวอ่าน PDF ไม่สำเร็จ ตรวจอินเทอร์เน็ตแล้วลองใหม่'});tick();return 0}
+  if(items.some(i=>!isEpub(i.file))&&!await ready()){items.forEach(i=>{i.state='bad';i.msg='โหลดตัวอ่าน PDF ไม่สำเร็จ ตรวจอินเทอร์เน็ตแล้วลองใหม่'});tick();return 0}
   const base=Date.now(),BUDGET=120*1048576;let next=0,ok=0,lastSnd=0,inflight=0;
   const worker=async()=>{
     let pw=null;try{pw=new pdfjsLib.PDFWorker({name:'import'});pw.promise.catch(()=>{})}catch(e){}      // (a lane that only met broken pictures never used its reader thread: closing it must not raise an error)
@@ -1735,16 +1980,16 @@ async function runBatch(items,cat,tick,flag){
       if(inflight>0&&inflight+sz>BUDGET){await new Promise(r=>setTimeout(r,120));continue}      // big files one at a time (a phone cannot hold several 90 MB files at once)
       const i=next++,it=items[i];inflight+=sz;it.state='work';tick();
       try{
-        const mb=!it.imgs&&isPdf(it.file)?findMiss(it.file):null;
+        const mb=!it.imgs&&(isPdf(it.file)||isEpub(it.file))?findMiss(it.file):null;
         if(mb){await attachMiss(mb,it.file);it.state='done';ok++;if(Date.now()-lastSnd>250){lastSnd=Date.now();sfx('place')}render()}      // (a ☁️ book from a backup was waiting for exactly this file)
         else{
         const src=it.imgs?await imagesToPdf(it.imgs,it.file.name):isImg(it.file)?await imagesToPdf([it.file],stem(it.file.name)+'.pdf'):it.file;      // pictures first become a PDF
-        const b=await makeBook(src,it.cat||cat,base+i,pw);
+        const b=isEpub(src)?await makeEpubBook(src,it.cat||cat,base+i):await makeBook(src,it.cat||cat,base+i,pw);
         {const L=cabL(b.cab)||{books:S.books};L.books.push(b);L.books.sort((x,y)=>(x.added||0)-(y.added||0))}it.state='done';ok++;
         if(Date.now()-lastSnd>250){lastSnd=Date.now();sfx('place')}
         render();
         }
-      }catch(e){console.error('addFiles',e);it.state='bad';it.msg=e&&e.message==='save'?'เก็บไม่ได้ พื้นที่ในเบราว์เซอร์ไม่พอ':(it.imgs||isImg(it.file))?'เปิดภาพไม่ได้ ไฟล์อาจเสียหรือเบราว์เซอร์ไม่รองรับชนิดนี้':'เปิดไฟล์ไม่ได้ ไฟล์อาจเสียหรือมีรหัสผ่าน'}
+      }catch(e){console.error('addFiles',e);it.state='bad';it.msg=e&&e.message==='save'?'เก็บไม่ได้ พื้นที่ในเบราว์เซอร์ไม่พอ':(it.imgs||isImg(it.file))?'เปิดภาพไม่ได้ ไฟล์อาจเสียหรือเบราว์เซอร์ไม่รองรับชนิดนี้':isEpub(it.file)?(e&&e.message==='drm'?'EPUB นี้มี DRM (ล็อกลิขสิทธิ์) เปิดไม่ได้ 🔒':e&&e.message==='nodecomp'?'เบราว์เซอร์รุ่นนี้ยังเปิด EPUB ไม่ได้ ลองอัปเดต Chrome':'เปิด EPUB ไม่ได้ ไฟล์อาจเสีย'):'เปิดไฟล์ไม่ได้ ไฟล์อาจเสียหรือมีรหัสผ่าน'}
       inflight-=sz;tick();
     }}finally{try{pw&&pw.destroy()}catch(e){}}
   };
@@ -1754,8 +1999,8 @@ async function runBatch(items,cat,tick,flag){
 let stg=null;
 function intake(files){
   if(S.locked){toast('ตู้นี้ล็อคอยู่ 🔒 ปลดล็อคก่อนจึงจะเพิ่มไฟล์ได้',[],3500);return}
-  const all=[...files],list=all.filter(f=>isPdf(f)||isImg(f));
-  if(!list.length){toast('เลือกได้เฉพาะไฟล์ PDF หรือภาพ (jpg, png) ⚠️');return}
+  const all=[...files],list=all.filter(f=>isPdf(f)||isEpub(f)||isImg(f));
+  if(!list.length){toast('เลือกได้เฉพาะไฟล์ PDF, EPUB หรือภาพ (jpg, png) ⚠️');return}
   if(stg&&stg.ov.isConnected){if(stg.busy)toast('กำลังเพิ่มไฟล์อยู่ รอสักครู่ ⏳');else stg.add(list);return}
   openStage(list);   // always through the list: if the file picker of your phone only lets you pick one file at a time, keep tapping "เลือกไฟล์เพิ่ม" and they pile up here
 }
@@ -1798,7 +2043,7 @@ function openStage(list){
   const move=(i,d)=>{const j=i+d;if(j<0||j>=st.items.length)return;[st.items[i],st.items[j]]=[st.items[j],st.items[i]];sfx('tick');paint()};
   function paint(){
     const n=st.items.length,done=st.items.filter(x=>x.state==='done'||x.state==='bad').length;
-    head.textContent=st.items.some(x=>x.imgs||isImg(x.file))?'เพิ่มไฟล์ '+n+' รายการ 📥':'เพิ่ม PDF '+n+' ไฟล์ 📥';
+    head.textContent=st.items.some(x=>x.imgs||isImg(x.file)||isEpub(x.file))?'เพิ่มไฟล์ '+n+' รายการ 📥':'เพิ่ม PDF '+n+' ไฟล์ 📥';
     {const im=loneImgs();joinBox.hidden=st.busy||im.length<2;
       if(!joinBox.hidden){joinCb.checked=st.join;joinTx.textContent='รวม '+im.length+' ภาพเป็นหนังสือเล่มเดียว';joinNm.hidden=joinHint.hidden=!st.join;
         if(!st.joinTouched)st.joinName=seriesBase(im[0].file.name)||stem(im[0].file.name);
@@ -1813,7 +2058,7 @@ function openStage(list){
     {const on=new Set(gs.filter(isOn).flatMap(g=>g.items));destFld.hidden=!!on.size&&st.items.every(it=>it.state==='done'||on.has(it))}       // every file goes to a shelf of its own: nothing left to choose, so the bar goes
     ul.replaceChildren(...st.items.map((it,i)=>h('li',{class:it.state==='bad'?'bad':''},
       h('span',{class:'no'},String(i+1)),
-      h('span',{class:'nm'},(it.imgs||isImg(it.file)?'🖼️ ':'')+it.file.name,h('small',{},it.state==='bad'?it.msg:(it.imgs?it.imgs.length+' ภาพ · ':'')+mbOf(it.file.size))),
+      h('span',{class:'nm'},(it.imgs||isImg(it.file)?'🖼️ ':isEpub(it.file)?'📗 ':'')+it.file.name,h('small',{},it.state==='bad'?it.msg:(it.imgs?it.imgs.length+' ภาพ · ':'')+mbOf(it.file.size))),
       st.busy?h('span',{class:'st'},it.state==='done'?'✅':it.state==='work'?'🔄':it.state==='bad'?'⚠️':'⏳')
         :[h('button',{class:'mv',disabled:i===0,'aria-label':'เลื่อนขึ้น',onclick:()=>move(i,-1)},'↑'),h('button',{class:'mv',disabled:i===n-1,'aria-label':'เลื่อนลง',onclick:()=>move(i,1)},'↓'),h('button',{class:'mv','aria-label':'เอาออก',onclick:()=>{st.items.splice(i,1);sfx('uncheck');n>1?paint():close()}},'✕')])));
     sum.textContent=st.busy?'กำลังเพิ่ม '+done+'/'+n+' ⏳ (ไฟล์เล็กทำพร้อมกันได้ ไฟล์ใหญ่ทำทีละไฟล์ แต่จัดเรียงตามลำดับที่เลือก)':st.note||(n>1?'เล่มที่ 1 จะอยู่ซ้ายสุดของหมวด กด ↑ ↓ เพื่อสลับลำดับ ✋':'');
@@ -1860,6 +2105,7 @@ async function merge(){
   try{
     if(!await ready())throw new Error('lib');
     const picked=S.sel.map(bookOf).filter(Boolean),out=await PDFLib.PDFDocument.create();
+    if(picked.some(b=>b.epub)){toast('รวมเล่มได้เฉพาะ PDF (EPUB รวมกับเล่มอื่นไม่ได้) ⚠️',[],4000);merging=false;btn.textContent='รวมเป็นเล่มเดียว ✨';render();return}
     if(picked.some(b=>b.miss)){toast('มีเล่ม ☁️ ที่ยังไม่มีไฟล์ PDF ใส่ไฟล์ให้ครบก่อนนะ',[],4000);merging=false;btn.textContent='รวมเป็นเล่มเดียว ✨';render();return}
     for(const b of picked){
       const src=await PDFLib.PDFDocument.load(await getBytes(b.id),{ignoreEncryption:true});
@@ -1876,7 +2122,7 @@ async function merge(){
 async function save(b){
   if(!dl)return;
   const bytes=await getBytes(b.id);if(!bytes)return;
-  dl.save({filename:/\.pdf$/i.test(b.name)?b.name:b.name+'.pdf',data:new Blob([bytes],{type:'application/pdf'})}).catch(e=>{if(!e||e.code!=='declined')toast('บันทึกไฟล์ไม่สำเร็จ 😢')});
+  dl.save({filename:b.epub?(/\.epub$/i.test(b.name)?b.name:b.name+'.epub'):(/\.pdf$/i.test(b.name)?b.name:b.name+'.pdf'),data:new Blob([bytes],{type:b.epub?'application/epub+zip':'application/pdf'})}).catch(e=>{if(!e||e.code!=='declined')toast('บันทึกไฟล์ไม่สำเร็จ 😢')});
 }
 function toggle(id){const i=S.sel.indexOf(id);i<0?S.sel.push(id):S.sel.splice(i,1);sfx(i<0?'check':'uncheck');render()}
 /* ---------- deleting books: a separate delete mode (pick any number, confirm) -> they go to the trash first (the last 10 can be restored) ---------- */
@@ -1917,7 +2163,7 @@ function purgeBooks(list){S.trash=S.trash.filter(b=>!list.includes(b));list.forE
 const trashWhen=t=>{try{return new Date(t).toLocaleString('th-TH',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})}catch(e){return''}};
 const trashRow=b=>h('div',{class:'trow','data-id':b.id},
   h('span',{class:'tth'},b.cover?h('img',{src:b.cover,alt:''}):h('i',{style:'background:'+colOf(b)})),
-  h('span',{class:'tx'},h('b',{},title(b)),h('small',{},(b.pages||'?')+' หน้า · ลบเมื่อ '+trashWhen(b.tr))),
+  h('span',{class:'tx'},h('b',{},title(b)),h('small',{},(b.pages||'?')+' '+unit(b)+' · ลบเมื่อ '+trashWhen(b.tr))),
   h('button',{class:'btn sm trestore','aria-label':'กู้คืน '+b.name,onclick:()=>restoreBooks([b])},'กู้คืน ↩️'),
   h('button',{class:'btn alt sm tpurge','aria-label':'ลบถาวร '+b.name,onclick:()=>confirmBox('ลบถาวร? ⚠️',[h('p',{},'"'+title(b)+'" จะหายไปถาวร กู้คืนไม่ได้อีก')],'ลบถาวร',()=>purgeBooks([b]))},'ลบถาวร'));
 function trashEl(){
@@ -2333,7 +2579,7 @@ function overviewEl(){
   if(!vis.length)stack.append(h('p',{class:'secnone'},'ตอนนี้ปิดตาทุกตู้อยู่ 🙈 กดรูปตาด้านบนเพื่อเปิดตู้กลับมา'));
   return h('div',{},
     h('div',{class:'head'},h('h2',{},'ชั้นหนังสือทั้งหมด 📚'),h('span',{class:'sp'}),h('button',{class:'btn',onclick:()=>$('#f').click()},'เพิ่มไฟล์ 📄'),dock,
-      visibleBooks().length?null:h('p',{},'ชั้นยังว่างอยู่ 📭 ลากไฟล์ PDF หรือภาพ (jpg, png) มาวางตรงนี้ หรือกด "เพิ่มไฟล์"')),
+      visibleBooks().length?null:h('p',{},'ชั้นยังว่างอยู่ 📭 ลากไฟล์ PDF, EPUB หรือภาพ (jpg, png) มาวางตรงนี้ หรือกด "เพิ่มไฟล์"')),
     stack);
 }
 
@@ -2450,14 +2696,14 @@ function spPopOpen(b,s,lift,kb){
   const fav=bub('fav'+(b.fav?' on':''),(b.fav?'เอาออกจากที่ชอบ ':'ถูกใจ ')+b.name,'⭐',()=>{spPopClose();setFav(b,!b.fav)});
   fav.setAttribute('aria-pressed',String(!!b.fav));
   const el=h('div',{class:'spop',role:'group','aria-label':'ตัวเลือกของ '+b.name},
-    bub('hid','ซ่อน '+b.name,'ซ่อน',()=>{spPopClose();hideBooks([b])}),fav);
+    bub('hid','ซ่อน '+b.name,'ซ่อน',()=>{spPopClose();hideBooks([b])}),bub('edt','แก้ไข '+b.name,'แก้ไข',()=>{spPopClose();openEditor(b)}),fav);
   document.body.append(el);spp={b,sp:s,el,kb:!!kb};
   const r=s.getBoundingClientRect(),w=el.offsetWidth,hh=el.offsetHeight,vw=document.documentElement.clientWidth,cx=r.left+r.width/2;
   const x=Math.max(8,Math.min(vw-w-8,cx-w/2));let y=r.top-hh-10;
   if(y<8)y=Math.min(innerHeight-hh-8,r.top+8);        // no room above the book: sit on its top end instead
   el.style.left=x+'px';el.style.top=y+'px';
   [...el.children].forEach(c=>c.style.setProperty('--tx',Math.max(14,Math.min(c.offsetWidth-14,cx-x-c.offsetLeft))+'px'));      // each tail points down at the book
-  if(kb){el.addEventListener('focusout',e=>{if(spp&&spp.el===el&&!el.contains(e.relatedTarget))spPopClose(false,true)});fav.previousSibling.focus()}
+  if(kb){el.addEventListener('focusout',e=>{if(spp&&spp.el===el&&!el.contains(e.relatedTarget))spPopClose(false,true)});el.firstChild.focus()}
 }
 addEventListener('pointerdown',e=>{
   if(!spp||spp.el.contains(e.target))return;
@@ -2621,8 +2867,8 @@ function zoomEl(c){
   name.onchange=()=>{const v=name.value.trim();if(v&&c.sec!=='solo'){c.name=v;saveCats();renderNav()}else name.value=c.name};
   const del=h('button',{class:'btn alt',title:regCats().length<2?'ต้องมีอย่างน้อย 1 หมวด':'ลบหมวดนี้ (ว่างอยู่ลบได้เลย มีหนังสือต้องใส่ PIN)',onclick:()=>deleteShelf(c)},'ลบหมวดนี้ 🗑️');
   del.disabled=regCats().length<2||c.sec==='solo';
-  const zNote=(bs.length?'':'หมวดนี้ยังว่างอยู่ 📭 ลากไฟล์ PDF หรือภาพ (jpg, png) มาวางหรือกด "เพิ่มไฟล์"')+(regCats().length<2?' (ลบหมวดนี้ไม่ได้เพราะต้องมีอย่างน้อย 1 หมวด สร้างหมวดใหม่ก่อนได้ 🗂️)':'');
-  const row=h('div',{class:'row'},bs.map(bookEl),h('div',{class:'book'},h('button',{class:'add',onclick:()=>$('#f').click(),'aria-label':'เพิ่มไฟล์ PDF หรือภาพ'},h('span',{},'+'),'เพิ่มไฟล์ 📄')));
+  const zNote=(bs.length?'':'หมวดนี้ยังว่างอยู่ 📭 ลากไฟล์ PDF, EPUB หรือภาพ (jpg, png) มาวางหรือกด "เพิ่มไฟล์"')+(regCats().length<2?' (ลบหมวดนี้ไม่ได้เพราะต้องมีอย่างน้อย 1 หมวด สร้างหมวดใหม่ก่อนได้ 🗂️)':'');
+  const row=h('div',{class:'row'},bs.map(bookEl),h('div',{class:'book'},h('button',{class:'add',onclick:()=>$('#f').click(),'aria-label':'เพิ่มไฟล์ PDF, EPUB หรือภาพ'},h('span',{},'+'),'เพิ่มไฟล์ 📄')));
   return h('div',{},
     h('div',{class:'head'},h('button',{class:'btn alt',onclick:()=>go('all')},'กลับไปชั้นทั้งหมด 🏠'),h('button',{class:'cthumb',id:'cthumb','aria-label':'รูปประจำหมวด',title:'ใส่หรือเปลี่ยนรูปประจำหมวด',onclick:()=>openPicker(c)},h('span',{class:'in'},c.img?h('img',{src:c.img,alt:''}):(c.icon||'🖼️'))),name,h('button',{type:'button',class:'zstar'+(c.fav?' on':''),id:'zStar','aria-pressed':String(!!c.fav),'aria-label':c.fav?'เอาชั้นนี้ออกจากที่ชอบ':'ถูกใจทั้งชั้น','title':c.fav?'เอาชั้นนี้ออกจากที่ชอบ':'ถูกใจทั้งชั้น ⭐',onclick:()=>toggleShelfFav(c)},c.fav?'⭐':'☆'),h('span',{class:'sp'}),h('button',{class:'btn alt',id:'sedBtn',onclick:()=>openSeriesEditor(c)},'แก้ไขทั้งเรื่อง ✏️'),h('button',{class:'btn alt',id:'zHide',disabled:regCats().length<2||c.sec==='solo',title:regCats().length<2?'ต้องเหลือชั้นที่ไม่ซ่อนอย่างน้อย 1 ชั้น':'ซ่อนทั้งชั้น (ต้องใส่ PIN ถึงจะเห็นอีกครั้ง)',onclick:()=>hideShelf(c)},'ซ่อนชั้นนี้ 🔒'),delModeBtn(bs.length),del,h('button',{class:'btn',onclick:()=>$('#f').click()},'เพิ่ม PDF 📄'),
       zNote?h('p',{},zNote):null),
@@ -2750,7 +2996,7 @@ function openEditor(b){
   const prev=h('div',{class:'pv'}),ht=catH(catOf(b.cat));
   const upd=()=>prev.replaceChildren(spineEl(b,ht,false));
   const name=h('input',{type:'text',maxlength:'80','aria-label':'ชื่อหนังสือ'});name.value=title(b);
-  name.oninput=()=>{b.name=(name.value.trim()||'ไม่มีชื่อ')+'.pdf';upd()};
+  name.oninput=()=>{b.name=(name.value.trim()||'ไม่มีชื่อ')+(b.epub?'.epub':'.pdf');upd()};
   const colorIn=h('input',{type:'color','aria-label':'เลือกสีเอง'});colorIn.value=colOf(b);
   colorIn.oninput=()=>{b.color=colorIn.value;upd()};
   const sw=PRESETS.map(c=>h('button',{class:'sw','aria-label':'สี '+c,style:'background:'+c,onclick:()=>{b.color=c;colorIn.value=c;upd()}}));
@@ -2766,7 +3012,7 @@ function openEditor(b){
     const paint=()=>{hidBtn.classList.toggle('on',!!b.hid);hidBtn.setAttribute('aria-pressed',String(!!b.hid));hidBtn.textContent=b.hid?'ซ่อนอยู่ 🔒 (แตะเพื่อแสดง)':'ซ่อนเล่มนี้ 🔒'};
     if(b.hid){delete b.hid;sfx('unlock');paint()}else{const run=()=>{b.hid=true;sfx('lock');paint()};vlock?run():vkSetPin('new',run)}}},b.hid?'ซ่อนอยู่ 🔒 (แตะเพื่อแสดง)':'ซ่อนเล่มนี้ 🔒');
   const reset=()=>{delete b.color;delete b.ink;delete b.style;delete b.sp;delete b.spTx;delete b.sn;delete b.snp;ov.remove();openEditor(b)};
-  const readNow=()=>b.done?'อ่านจบแล้ว ✅':isRd(b)?'อ่านถึงหน้า '+readPg(b)+' จาก '+b.pages+' 📖':'ยังไม่ได้เริ่มอ่าน';
+  const readNow=()=>b.done?'อ่านจบแล้ว ✅':isRd(b)?'อ่านถึง'+unit(b)+' '+(readPg(b)||1)+' จาก '+b.pages+' 📖':'ยังไม่ได้เริ่มอ่าน';
   const spRst=h('button',{type:'button',class:'chip',id:'edSpReset',onclick:()=>{delete b.sp;delete b.spTx;sfx('uncheck');upd();paintSp()}},'ใช้สันสีธรรมดา ↩️');
   const spTx=h('button',{type:'button',class:'chip',id:'edSpTx','aria-pressed':'false',onclick:()=>{if(b.spTx)delete b.spTx;else b.spTx=true;sfx('tick');upd();paintSp()}},'แสดงชื่อทับบนรูปสัน');
   const paintSp=()=>{spRst.hidden=!b.sp;spTx.hidden=!b.sp;spTx.classList.toggle('on',!!b.spTx);spTx.setAttribute('aria-pressed',String(!!b.spTx))};
@@ -2778,7 +3024,7 @@ function openEditor(b){
   const clrBtn=h('button',{type:'button',class:'chip',id:'edClr',onclick:()=>{delete b.pg;delete b.hp;delete b.hrt;delete b.done;delete b.rt;delete b.ot;sfx('uncheck');paintRead()}},'ล้างความคืบหน้า ↺');
   ov.append(h('div',{class:'dlg',role:'dialog','aria-label':'แก้ไขหนังสือ'},
     h('h3',{},'แก้ไขหนังสือ ✏️'),prev,
-    h('div',{class:'fld'},h('span',{},'ความหนาของสันขึ้นกับจำนวนหน้า ('+b.pages+' หน้า) และความสูงเท่ากันทั้งหมวด 📏')),
+    h('div',{class:'fld'},h('span',{},b.epub?'ความหนาของสันขึ้นกับความยาวของเรื่อง ('+b.pages+' บท) และความสูงเท่ากันทั้งหมวด 📏':'ความหนาของสันขึ้นกับจำนวนหน้า ('+b.pages+' หน้า) และความสูงเท่ากันทั้งหมวด 📏')),
     fld('ชื่อหนังสือ ✏️',name),
     fld('รูปสัน 🖼️ (ใช้รูปปกหรือไฟล์ของคุณเอง)',h('div',{class:'chips'},h('button',{type:'button',class:'btn sm',id:'edSpine',onclick:()=>openSpineMaker(b,()=>{upd();paintSp()})},'ออกแบบสันจากรูป 🖼️'),spRst,spTx)),
     fld('เลขเล่มบนสัน 🔢 (พิมพ์ได้ ตัวใหญ่ ขึ้นแนวตั้ง)',h('div',{class:'spcol'},snIn,seg('ตำแหน่งเลข',[['top','บน ⬆️'],['mid','กลาง ⭐'],['bot','ล่าง ⬇️']],'snp','mid'))),
@@ -2793,7 +3039,7 @@ function openEditor(b){
 }
 
 /* ---------- reader ---------- */
-function paintArrows(){const l=R.book?listFor(R.book):[],i=l.indexOf(R.book);$('#rprev').hidden=i<1;$('#rnext').hidden=i<0||i>=l.length-1}
+function paintArrows(){const l=R.book?listFor(R.book):[],i=l.indexOf(R.book);$('#rprev').hidden=i<1;$('#rnext').hidden=i<0||i>=l.length-1;if(R.doc&&typeof dropsPlace==='function')dropsPlace()}
 function stepBook(d){if(!R.book)return;const l=listFor(R.book),n=l[l.indexOf(R.book)+d];if(n)nav('r-'+n.id,'replace')}
 /* the reader's own buttons and the app's top bar go away together: hiding the UI asks for full screen, showing it leaves full screen */
 function showUI(ms){ms=typeof ms==='number'?ms:5000;      // (used as an event listener too: then the first argument is the event, not a time)
@@ -2836,15 +3082,16 @@ function evict(){
 }
 function lockPinW(){      // measure the widest label this book can show ("หน้า 888 / 188"), and never be narrower than that
   const c=$('#rpage'),n=R.doc&&R.doc.numPages;if(!c||!n||R.pinN===n||!c.offsetWidth)return;
-  const t=c.textContent;c.style.minWidth='';c.textContent='หน้า '+'8'.repeat(String(n).length)+' / '+n;
+  const t=c.textContent;c.style.minWidth='';c.textContent=(R.doc.epub?'บท ':'หน้า ')+'8'.repeat(String(n).length)+' / '+n;
   const w=Math.ceil(c.getBoundingClientRect().width);c.textContent=t;c.style.minWidth=w+'px';R.pinN=n;
 }
 function updPage(){
   const box=$('#pages'),k=box.children;if(!k.length||!R.doc)return;
   let i=0;const y=box.scrollTop+box.clientHeight*.3;
   while(i<k.length-1&&k[i].offsetTop+k[i].offsetHeight-box.offsetTop<y)i++;
-  $('#rpage').textContent='หน้า '+(i+1)+' / '+R.doc.numPages;lockPinW();R.cur=i+1;pinChip();gbSync();sheetSync();if(NT.on)ntPageChip();
-  if(R.rest)noteRead(i+1);
+  $('#rpage').textContent=(R.doc.epub?'บท ':'หน้า ')+(i+1)+' / '+R.doc.numPages;lockPinW();R.cur=i+1;pinChip();gbSync();sheetSync();if(NT.on)ntPageChip();
+  if(R.rest){if(R.doc.epub)epNote(i+1,epPos().f);else noteRead(i+1)}
+  if(R.doc.epub){const t=R.doc.titles[i];$('#pgRng').setAttribute('aria-valuetext','บทที่ '+(i+1)+(t?' '+t:''))}
 }
 /* where you stopped: b.pg = page, b.rt = when, b.done = reached the last page (or marked by hand) */
 function noteRead(p){
@@ -2942,18 +3189,143 @@ function bookAnim(b,src,onReveal){
   el.addEventListener('click',reveal);
   return {abort:end};
 }
+/* ---------- EPUB reader: every chapter is one "page" of the normal reader (so the slider, the pins and tap-to-scroll all work), shown as real text ---------- */
+const EPU={fs:20,lh:18,ff:'sarabun',th:'white'};
+try{const v=JSON.parse(localStorage.getItem('shelf-epub-ui')||'null');if(v&&typeof v==='object'){
+  if(+v.fs>=14&&+v.fs<=40)EPU.fs=Math.round(+v.fs);if([15,18,22].includes(+v.lh))EPU.lh=+v.lh;
+  if(v.ff==='system')EPU.ff='system';if(['white','sepia','dark'].includes(v.th))EPU.th=v.th}}catch(e){}
+const epSave=()=>{try{localStorage.setItem('shelf-epub-ui',JSON.stringify(EPU))}catch(e){}};
+const EP_TH={white:['#ffffff','#1c1c1a','#0b5cad'],sepia:['#f4ecd8','#3b2f1e','#8a4b14'],dark:['#1b1d1c','#d8d8d2','#8ab4f8']};
+const EP_FF={sarabun:"'Sarabun','Noto Sans Thai',system-ui,sans-serif",system:"system-ui,'Noto Sans Thai',sans-serif"};
+function epApply(){
+  const b=$('#pages'),t=EP_TH[EPU.th]||EP_TH.white;
+  b.style.setProperty('--efs',EPU.fs+'px');b.style.setProperty('--elh',String(EPU.lh/10));b.style.setProperty('--eff',EP_FF[EPU.ff]||EP_FF.sarabun);
+  b.style.setProperty('--ebg',t[0]);b.style.setProperty('--efg',t[1]);b.style.setProperty('--elk',t[2]);b.dataset.th=EPU.th;
+}
+function epPos(){      // where you are: the chapter, and how far into it (measured at the line 30% down the screen, the same line that decides the chapter number)
+  const box=$('#pages'),i=Math.max(0,(R.cur||1)-1),el=box.children[i];if(!el)return{i:0,f:0};
+  const y=box.scrollTop+box.clientHeight*.3-(el.offsetTop-box.offsetTop);
+  return{i,f:Math.max(0,Math.min(1,y/Math.max(1,el.offsetHeight)))};
+}
+function epSet(i,f){
+  const box=$('#pages'),el=box.children[Math.max(0,Math.min(box.children.length-1,i))];if(!el)return;
+  box.scrollTop=f<.002?pageY(el):Math.max(0,el.offsetTop-box.offsetTop+f*el.offsetHeight-box.clientHeight*.3);
+}
+function epNote(i,f){      // remember the place (chapter + fraction); finished = the last chapter read to its end
+  const b=R.book;if(!b||!R.rest||!R.doc||!R.doc.epub)return;
+  const n=R.doc.numPages,fin=i>=n&&f>=.9,po=Math.round(f*1000)/1000;
+  if(isHid(b)){
+    if(b.hp===i&&Math.abs((b.hpo||0)-po)<.01)return;
+    b.hp=i;b.hpo=po;b.hrt=Date.now();R.moved=true;clearTimeout(R.svT);R.svT=setTimeout(()=>flushRead(b),700);return;
+  }
+  if((b.pg||1)===i&&Math.abs((b.po||0)-po)<.01&&(!fin||b.done))return;
+  if(b.done&&!fin&&(i>=2||po>.05))delete b.done;
+  b.pg=i;b.po=po;b.rt=Date.now();if(fin)b.done=true;R.moved=true;
+  clearTimeout(R.svT);R.svT=setTimeout(()=>flushRead(b),700);
+}
+function epSay(t){const a=$('#alive');if(!a)return;a.textContent='';setTimeout(()=>{a.textContent=t},60)}      // (a screen reader says it)
+function epGo(i,frag,quiet){      // go to a chapter (and to a spot in it)
+  const box=$('#pages'),el=box.children[i];if(!el)return;
+  const f=frag?document.getElementById('e'+i+'-'+frag):null;
+  if(f&&el.contains(f)){const r=f.getBoundingClientRect(),br=box.getBoundingClientRect();box.scrollTop+=r.top-br.top-Math.round($('#reader header').offsetHeight)-4}
+  else box.scrollTop=pageY(el);
+  R.jmp=i+1;updPage();
+  if(!quiet){try{el.focus({preventScroll:true})}catch(e){}const D=R.doc;epSay('บทที่ '+(i+1)+' จาก '+(D?D.numPages:'')+(D&&D.titles[i]?' '+D.titles[i]:''))}
+}
+function openToc(){
+  const D=R.doc;if(!D||!D.epub)return;
+  sfx('card');showUI(30000);
+  const ov=h('div',{class:'ov',onclick:e=>{if(e.target===ov)close()}});
+  const close=()=>{if(!ov.isConnected)return;ov.remove();showUI()};ov._done=close;
+  const items=D.toc.length?D.toc:D.titles.map((t,i)=>({t:t||'บทที่ '+(i+1),path:D.pk.spine[i].path,frag:'',d:0}));
+  const cur=Math.max(0,(R.cur||1)-1);let ck=-1;
+  items.forEach((it,k)=>{const ci=it.path!=null?D.pidx.get(it.path):undefined;if(ci!=null&&ci<=cur)ck=k});
+  const lis=items.map((it,k)=>{
+    const ci=it.path!=null?D.pidx.get(it.path):undefined,on=k===ck;
+    return h('li',{},h('button',{type:'button',class:'tb'+(on?' cur':''),style:'padding-left:'+(12+Math.min(it.d,4)*16)+'px','aria-current':on?'true':false,disabled:ci==null,onclick:()=>{close();epGo(ci,it.frag)}},it.t));
+  });
+  const ul=h('ul',{class:'toc',id:'tocList'},...lis);
+  ov.append(h('div',{class:'dlg tocd',role:'dialog','aria-label':'สารบัญ'},
+    h('h3',{},'สารบัญ 📖'),h('p',{class:'note sm'},items.length+' รายการ · '+D.numPages+' บท'),ul,
+    h('div',{class:'acts'},h('button',{class:'btn',id:'tocDone',onclick:close},'ปิด'))));
+  document.body.append(ov);
+  const c=ul.querySelector('.cur');if(c)c.scrollIntoView({block:'center'});
+}
+function openEpubUi(){
+  sfx('card');showUI(30000);
+  const ov=h('div',{class:'ov ovl',onclick:e=>{if(e.target===ov)close()}});
+  const close=()=>{if(!ov.isConnected)return;ov.remove();epSave();showUI()};ov._done=close;
+  const apply=()=>{const p=epPos();epApply();epSet(p.i,p.f);epSave();paint()};
+  const sz=h('input',{type:'range',min:'14',max:'40',step:'1',id:'efSize','aria-label':'ขนาดตัวอักษร',oninput:()=>{EPU.fs=+sz.value;apply()}});
+  const szv=h('b',{id:'efSizeV'});
+  const step=d=>{EPU.fs=Math.max(14,Math.min(40,EPU.fs+d));sfx('tick');apply()};
+  const chip=(id,lab,on,fn)=>h('button',{type:'button',class:'chip'+(on?' on':''),id,'aria-pressed':String(!!on),onclick:()=>{sfx('tick');fn();apply()}},lab);
+  const rows=h('div',{class:'efrows'});
+  const paint=()=>{
+    sz.value=String(EPU.fs);szv.textContent=EPU.fs;
+    rows.replaceChildren(
+      h('div',{class:'chips'},chip('efLh15','แน่น',EPU.lh===15,()=>{EPU.lh=15}),chip('efLh18','ปกติ',EPU.lh===18,()=>{EPU.lh=18}),chip('efLh22','โปร่ง',EPU.lh===22,()=>{EPU.lh=22})),
+      h('div',{class:'chips'},chip('efFfS','Sarabun',EPU.ff==='sarabun',()=>{EPU.ff='sarabun'}),chip('efFfY','ฟอนต์ของเครื่อง',EPU.ff==='system',()=>{EPU.ff='system'})),
+      h('div',{class:'chips'},chip('efThW','⬜ ขาว',EPU.th==='white',()=>{EPU.th='white'}),chip('efThS','🟫 ซีเปีย',EPU.th==='sepia',()=>{EPU.th='sepia'}),chip('efThD','⬛ มืด',EPU.th==='dark',()=>{EPU.th='dark'})));
+  };
+  ov.append(h('div',{class:'dlg',role:'dialog','aria-label':'ตั้งค่าตัวอักษร'},
+    h('h3',{},'ตัวอักษร Aa'),
+    h('div',{class:'efsz'},h('button',{type:'button',class:'btn alt sm',id:'efMinus','aria-label':'ลดขนาดตัวอักษร',onclick:()=>step(-1)},'A−'),sz,h('button',{type:'button',class:'btn alt sm',id:'efPlus','aria-label':'เพิ่มขนาดตัวอักษร',onclick:()=>step(1)},'A+')),
+    h('p',{class:'note sm'},'ขนาด ',szv,' px'),rows,
+    h('div',{class:'acts'},h('button',{class:'btn alt',id:'efReset',onclick:()=>{EPU.fs=20;EPU.lh=18;EPU.ff='sarabun';EPU.th='white';sfx('tick');apply()}},'คืนค่าเริ่มต้น ↩️'),h('button',{class:'btn',id:'efDone',onclick:close},'เสร็จ ✅'))));
+  document.body.append(ov);paint();
+}
+async function openEpub(b,tok,box){
+  R.rest2=false;
+  const bytes=await getBytes(b.id);if(tok!==R.tok)return;if(!bytes)throw new Error('nofile');
+  const pk=await epubOpen(bytes instanceof Uint8Array?bytes:new Uint8Array(bytes));if(tok!==R.tok)return;
+  const N=pk.spine.length,urls=new Map(),pidx=new Map(pk.spine.map((m,i)=>[m.path,i])),ctx={idx:pidx,urls},secs=[],titles=[];
+  const tx='กำลังเตรียมหนังสือ ';if(N>3)toast(tx+'0/'+N+' ⏳',[],600000);
+  for(let i=0;i<N;i++){
+    if(tok!==R.tok){urls.forEach(u=>{try{URL.revokeObjectURL(u)}catch(e){}});toastEl&&toastEl.remove();return}
+    const r=await epBuild(pk,i,ctx);secs.push(r.sec);titles.push(r.head);
+    if(N>3&&i%5===4){const tm=toastEl&&toastEl.querySelector('.tm');if(tm)tm.textContent=tx+(i+1)+'/'+N+' ⏳';await new Promise(r=>setTimeout(r))}
+  }
+  if(N>3)toastEl&&toastEl.remove();
+  if(tok!==R.tok){urls.forEach(u=>{try{URL.revokeObjectURL(u)}catch(e){}});return}
+  {const named=new Set();      // (a chapter is named by the contents list first (the first entry that points at the whole file), else by its first heading)
+    for(const e of pk.toc){const ci=e.path!=null?pidx.get(e.path):undefined;if(ci!=null&&!e.frag&&!named.has(ci)){named.add(ci);titles[ci]=e.t}}
+    for(const e of pk.toc){const ci=e.path!=null?pidx.get(e.path):undefined;if(ci!=null&&!titles[ci])titles[ci]=e.t}}
+  secs.forEach((s,i)=>s.setAttribute('aria-label',titles[i]||'บทที่ '+(i+1)));
+  R.doc={numPages:N,epub:true,pk,pidx,toc:pk.toc,titles,urls,destroy(){urls.forEach(u=>{try{URL.revokeObjectURL(u)}catch(e){}});urls.clear()}};
+  R.ann=null;epApply();box.replaceChildren(...secs);
+  pinPaint();gbInit();gbWords(true);
+  const hd=isHid(b),at=(hd?(b.hp||b.pg):(b.pg||b.hp))||1,po0=(hd?(b.hpo!=null?b.hpo:b.po):(b.po!=null?b.po:b.hpo))||0;
+  const fresh=hd?(N>=2&&at>=N&&po0>=.9):b.done,want=fresh?1:Math.max(1,Math.min(at,N)),f=fresh?0:po0;
+  if(want>1||f>0){epSet(want-1,f);[250,800].forEach(t=>setTimeout(()=>{if(tok===R.tok&&!R.rest2){epSet(want-1,f)}},t))}
+  updPage();R.rest=true;
+  setTimeout(()=>{R.rest2=true},900);
+  if(want>1||f>.05)toast('อ่านต่อจากบท '+want+' 📖',[['เริ่มต้นเล่ม ⏮️',()=>{R.rest2=true;box.scrollTop=0;updPage()}]],5000);
+}
+function gbWords(ep){      // the go-to-page bar says "chapter" for an EPUB
+  const u=ep?'บท':'หน้า';
+  $('#gobar label[for=pgNum]').textContent='ไป'+u;$('#pgNum').setAttribute('aria-label','พิมพ์เลข'+u+'ที่จะไป');$('#pgRng').setAttribute('aria-label','ลากเพื่อเลื่อนไป'+u+'ต่าง ๆ');$('#gobar').setAttribute('aria-label','ไป'+u);
+}
+$('#rtoc').onclick=openToc;$('#rfs').onclick=openEpubUi;
+$('#pages').addEventListener('click',e=>{      // a link inside a chapter: a link to another chapter / note goes there; a link to another site is never opened from here
+  const a=e.target.closest&&e.target.closest('.ech a');if(!a)return;
+  e.preventDefault();e.stopImmediatePropagation();
+  if(a.dataset.ei!=null)epGo(+a.dataset.ei,a.dataset.ef||'');
+  else if(a.dataset.ext)toast('ลิงก์ไปเว็บอื่น ไม่เปิดจากในหนังสือ เพื่อความปลอดภัย 🔒',[],3000);
+},true);
 async function openReader(b){
   const tok=++R.tok,box=$('#pages'),rd=$('#reader'),was=rd.classList.contains('on');
   openCtl&&openCtl.abort();openCtl=null;
   const pa=pend&&pend.id===b.id&&!was?pend:null;pend=null;
   closeSheet();closePop();toastEl&&toastEl.remove();if(R.book&&R.book!==b)flushRead(R.book);ntLeave();R.ann=null;R.book=b;if(!was)R.saved=false;if(!isHid(b)){b.ot=Date.now();dbSave(b);R.saved=true}R.cur=1;R.rest=false;R.job=false;$('#hdp').hidden=true;$('#rnote').hidden=true;paintArrows();
-  $('#rname').textContent=b.name;$('#rpage').textContent='';paintFav();
+  $('#rname').textContent=b.name;$('#rpage').textContent='';paintFav();rd.classList.toggle('epub',!!b.epub);gbWords(!!b.epub);
   zoomHard();$('#gobar').hidden=true;box.replaceChildren();box.scrollTop=0;
   const ctl=pa?bookAnim(b,pa.src,()=>{openCtl=null;rd.classList.remove('pre');showUI()}):null;
   openCtl=ctl;rd.classList.remove('closing','pre');if(ctl)rd.classList.add('pre');rd.classList.add('on');
   if(!ctl){showUI();sfx(was?'flip':'cover')}
   R.io&&R.io.disconnect();kill(R.doc);R.doc=null;
   try{
+    if(b.epub){await openEpub(b,tok,box);return}
     if(!await ready())throw new Error('lib');
     const bytes=await getBytes(b.id);if(tok!==R.tok)return;if(!bytes)throw new Error('nofile');
     const doc=await pdfjsLib.getDocument({data:bytes.slice()}).promise;
@@ -2971,7 +3343,7 @@ async function openReader(b){
     if(want>1){const el=box.children[want-1];if(el)box.scrollTop=pageY(el)}
     updPage();R.rest=true;
     if(want>1)toast('อ่านต่อจากหน้า '+want+' 📖',[['เริ่มหน้าแรก ⏮️',()=>{box.scrollTop=0;updPage()}]],5000);
-  }catch(e){if(tok===R.tok){toast('เปิดไฟล์นี้ไม่ได้ 😢');closeBook()}}
+  }catch(e){if(tok===R.tok){toastEl&&toastEl.remove();toast(e&&e.message==='drm'?'ไฟล์ EPUB นี้มี DRM (ล็อกลิขสิทธิ์) เปิดไม่ได้ 🔒':e&&e.message==='nodecomp'?'เบราว์เซอร์รุ่นนี้ยังเปิด EPUB ไม่ได้ ลองอัปเดต Chrome':'เปิดไฟล์นี้ไม่ได้ 😢');closeBook()}}
 }
 function closeReader(){
   const rd=$('#reader');if(!rd.classList.contains('on'))return;
@@ -3048,10 +3420,10 @@ const favCount=()=>visibleBooks().filter(b=>b.fav).length,favShelves=()=>visCats
 const isReading=b=>!b.done&&(b.pg||0)>1;
 const readTop=(l,key=b=>b.rt||0)=>{const m=new Map();for(const b of l){const o=m.get(b.cat);if(!o||key(b)>key(o)||(key(b)===key(o)&&(b.ot||0)>(o.ot||0)))m.set(b.cat,b)}return l.filter(b=>m.get(b.cat)===b)};      // books of one shelf = one series: only the one read last
 const readCount=()=>readTop(visibleBooks().filter(isReading)).length;
-const readPg=b=>(isHid(b)?b.hp:b.pg)||0;                  // (a hidden book shows its own page here, inside the hidden shelf; it is still never in the reading list)
-const isRd=b=>!b.done&&readPg(b)>1;
-const readTxt=b=>b.done?'อ่านจบแล้ว ✅ · '+b.pages+' หน้า':isRd(b)?'อ่านถึงหน้า '+readPg(b)+' / '+b.pages+' 📖':b.pages+' หน้า 📄';
-const readBar=b=>b.done?h('span',{class:'prog done','aria-hidden':'true'}):isRd(b)?h('span',{class:'prog','aria-hidden':'true'},h('i',{style:'width:'+Math.min(100,Math.round(readPg(b)/Math.max(1,b.pages)*100))+'%'})):null;
+const readPg=b=>(isHid(b)?b.hp:b.pg)||0,readPo=b=>(isHid(b)?b.hpo:b.po)||0;                  // (a hidden book shows its own page here, inside the hidden shelf; it is still never in the reading list)
+const isRd=b=>!b.done&&(readPg(b)>1||(!!b.epub&&readPo(b)>.02));
+const readTxt=b=>b.done?'อ่านจบแล้ว ✅ · '+b.pages+' '+unit(b):isRd(b)?'อ่านถึง'+unit(b)+' '+(readPg(b)||1)+' / '+b.pages+' 📖':b.pages+' '+unit(b)+(b.epub?' 📗':' 📄');
+const readBar=b=>b.done?h('span',{class:'prog done','aria-hidden':'true'}):isRd(b)?h('span',{class:'prog','aria-hidden':'true'},h('i',{style:'width:'+Math.min(100,Math.round((b.epub?readPg(b)-1+readPo(b):readPg(b))/Math.max(1,b.pages)*100))+'%'})):null;
 const listFor=b=>isHid(b)?S.books.filter(isHid):inCat(b.cat);
 function setFav(b,on){if(on)b.fav=true;else delete b.fav;dbSave(b);sfx(on?'star':'uncheck');render();paintFav()}
 function paintFav(){const b=R.book,on=!!(b&&b.fav),e=$('#rfav');e.classList.toggle('on',on);e.setAttribute('aria-pressed',String(on));e.textContent=on?'⭐':'☆';e.setAttribute('aria-label',on?'เอาออกจากที่ชอบ':'ใส่ดาว เก็บเป็นที่ชอบ');e.title=on?'เอาออกจากที่ชอบ':'ที่ชอบ ⭐'}
@@ -3229,7 +3601,7 @@ function sugItem(s,i,q){
   const b=s.b,t=title(b),i0=t.toLowerCase().indexOf(q.toLowerCase());
   const nm=i0>=0?[t.slice(0,i0),h('mark',{},t.slice(i0,i0+q.length)),t.slice(i0+q.length)]:[t];
   const sub=[catOf(b.cat)?catOf(b.cat).name:'',...tagsOf(b).slice(0,3)].filter(Boolean).join(' · ');
-  return h('div',{class:'it',role:'option',id,'data-i':i},h('span',{class:'sw1',style:'background:'+colOf(b)}),h('span',{class:'tx'},h('b',{},nm),h('small',{},sub||(b.pages+' หน้า'))),
+  return h('div',{class:'it',role:'option',id,'data-i':i},h('span',{class:'sw1',style:'background:'+colOf(b)}),h('span',{class:'tx'},h('b',{},nm),h('small',{},sub||(b.pages+' '+unit(b)))),
     h('button',{type:'button',class:'fill',tabindex:'-1','aria-label':'ใส่ชื่อนี้ลงในช่องค้นหา',onclick:e=>{e.stopPropagation();qIn.value=t;S.flt.q=t;qIn.focus();sugRender();qX.hidden=false}},'↖'));
 }
 function sugRender(){
@@ -3921,6 +4293,8 @@ function bkParse(txt){                     // the file comes from outside: check
     if(typeof r.cover!=='string'||!/^data:image\//.test(r.cover))r.cover=null;
     if(typeof r.sp!=='string'||!/^data:image\//.test(r.sp)){delete r.sp;delete r.spTx}else if(r.spTx!==true)delete r.spTx;
     delete r.spa;delete r.spw;
+    if(r.epub){r.epub=1;r.ep=Math.max(0,Math.min(1e6,+r.ep||0))}else{delete r.epub;delete r.ep}
+    for(const k of ['po','hpo']){if(typeof r[k]!=='number'||!(r[k]>=0))delete r[k];else r[k]=Math.min(1,r[k])}
     if(typeof r.sn!=='string'||!r.sn.trim()){delete r.sn;delete r.snp}else{r.sn=r.sn.trim().slice(0,6);if(!['top','mid','bot'].includes(r.snp))delete r.snp}
     return r;
   });
@@ -3983,7 +4357,7 @@ async function bkApply(p,pl){
 /* a ☁️ book: tap it to give it its PDF; or add the files in the usual way and the ones that fit are put in their place */
 const missBooks=()=>{const out=[];S.cabs.forEach(k=>{if(k.lock&&!S.unl.has(k.id))return;const L=cabL(k.id);if(L)L.books.forEach(b=>{if(b.miss&&(!b.hid||S.vaultOpen))out.push(b)})});return out};      // (a hidden one only counts while the hidden shelf is open)
 function findMiss(f){
-  const ms=missBooks();if(!ms.length)return null;
+  const ep=isEpub(f),ms=missBooks().filter(b=>!!b.epub===ep);if(!ms.length)return null;
   const one=a=>a.length===1?a[0]:null;
   return ms.find(b=>b.name===f.name&&b.size===f.size)||(f.size>=1024?one(ms.filter(b=>b.size===f.size)):null)||one(ms.filter(b=>b.name===f.name))||null;
 }
@@ -4002,8 +4376,8 @@ function paintMiss(){
 /* any number of PDFs at once: each goes to the ☁️ book it fits (same name and size, else a size or a name nobody else has). One file picked from the box of a ☁️ book goes to that book. */
 let missBusy=false;
 async function attachMany(files,pref){
-  const list=[...files].filter(isPdf);
-  if(!list.length){toast('เลือกได้เฉพาะไฟล์ PDF ⚠️');return}
+  const list=[...files].filter(f=>isPdf(f)||isEpub(f));
+  if(!list.length){toast('เลือกได้เฉพาะไฟล์ PDF, EPUB หรือภาพ (jpg, png) ⚠️');return}
   if(missBusy){toast('กำลังใส่ไฟล์อยู่ รอสักครู่ ⏳');return}
   missBusy=true;let ok=0,skip=0,fail=0,run=0;const total=list.length;
   toast('กำลังใส่ไฟล์ 0/'+total+' ⏳',[],600000);
@@ -4024,7 +4398,7 @@ async function attachMany(files,pref){
 }
 function missDialog(b){
   const ov=h('div',{class:'ov',onclick:e=>{if(e.target===ov)ov.remove()}});ov._done=()=>ov.remove();
-  const fi=h('input',{type:'file',id:'msFile',accept:'application/pdf,.pdf',multiple:true,hidden:true});
+  const fi=h('input',{type:'file',id:'msFile',accept:'application/pdf,.pdf,application/epub+zip,.epub',multiple:true,hidden:true});
   fi.onchange=()=>{const fs=[...(fi.files||[])];fi.value='';if(!fs.length)return;ov.remove();attachMany(fs,b)};
   const n=missBooks().length;
   ov.append(h('div',{class:'dlg bkp',role:'dialog','aria-label':'ใส่ไฟล์ PDF'},h('h3',{},'เล่มนี้ยังไม่มีไฟล์ ☁️'),h('p',{},title(b)),
@@ -4978,13 +5352,30 @@ function pinChip(){
   const c=$('#rpage'),x=R.book&&R.cur?pinAt(R.book,R.cur):null;c.classList.toggle('pinned',!!x);if(x)c.style.setProperty('--pc',PINC[x.c][1]);else c.style.removeProperty('--pc');
   [...$('#pdrops').children].forEach(d=>d.classList.toggle('cur',+d.dataset.p===R.cur));
 }
-function dropsPlace(){const hh=Math.round($('#reader header').getBoundingClientRect().height);$('#reader').style.setProperty('--hh',hh+'px');$('#pdrops').style.top=(hh+10)+'px'}
+/* the pin drops sit on the right edge: first the space under the top bar down to the "next book" button, then the space under that button down to the go-to-page bar;
+   when there are more drops than fit, a second (third, fourth) column starts to the left of the first */
+function dropsPlace(){
+  const rd=$('#reader'),hh=Math.round($('#reader header').offsetHeight);rd.style.setProperty('--hh',hh+'px');
+  const box=$('#pdrops'),ds=[...box.children],H=rd.offsetHeight;if(!ds.length||box.hidden||!H)return;
+  const SL=42,top0=hh+10,gb=$('#gobar'),bot=H-(gb.hidden?0:gb.offsetHeight)-10,nx=$('#rnext');
+  let zs=[[top0,bot]];
+  if(nx&&!nx.hidden){const half=Math.round(nx.offsetHeight/2)+8;zs=[[top0,Math.round(H/2)-half],[Math.round(H/2)+half,bot]]}      // (the button is centred on the screen)
+  let caps=zs.map(z=>Math.max(0,Math.floor((z[1]-z[0]+2)/SL)));
+  if(!caps.some(c=>c>0)){zs=[[top0,top0+SL]];caps=[1]}
+  const per=caps.reduce((a,b)=>a+b,0),MAXC=4;
+  ds.forEach((d,i)=>{
+    const col=Math.floor(i/per);let j=i%per,z=0;while(j>=caps[z]){j-=caps[z];z++}
+    d.hidden=col>=MAXC;if(d.hidden)return;
+    d.style.top=Math.round(zs[z][0]+j*SL)+'px';d.style.right=(3+col*38)+'px';
+  });
+}
 function dropsPaint(){
   const box=$('#pdrops'),l=R.doc?pinsOf(R.book):[];
-  box.replaceChildren(...l.filter(x=>PINC[x.c]).map(x=>h('button',{type:'button',class:'pd','data-p':x.p,'data-c':x.c,'aria-label':'ไปหมุดหน้า '+x.p+' (สี'+PINC[x.c][0]+')',style:'--pc:'+PINC[x.c][1],onclick:()=>{jumpTo(x.p);sfx('flip')}},h('i',{class:'dr'}),h('b',{},x.p))));
+  box.replaceChildren(...l.filter(x=>PINC[x.c]).map(x=>h('button',{type:'button',class:'pd','data-p':x.p,'data-c':x.c,'aria-label':'ไปหมุด'+unit(R.book)+' '+x.p+' (สี'+PINC[x.c][0]+')',style:'--pc:'+PINC[x.c][1],onclick:()=>{jumpTo(x.p);sfx('flip')}},h('i',{class:'dr'}),h('b',{},x.p))));
   box.hidden=!l.length||pinHide;dropsPlace();pinChip();
 }
 addEventListener('resize',()=>{if(R.doc)dropsPlace()});
+if(window.ResizeObserver)new ResizeObserver(()=>{if(R.doc)dropsPlace()}).observe($('#reader header'));
 function pinPaint(){
   const box=$('#pages');box.classList.toggle('nopin',pinHide);[...box.children].forEach(d=>delete d.dataset.pin);
   pinsOf(R.book).forEach(x=>{const d=box.children[x.p-1];if(d&&PINC[x.c])d.dataset.pin=x.c});pinChip();dropsPaint();gbTicks();
@@ -5006,7 +5397,7 @@ function jumpTo(p){
 function closeSheet(){if(sheet){sheet.el.remove();sheet=null}}
 function sheetSync(){
   if(!sheet||!R.doc)return;const p=R.cur||1,x=pinAt(R.book,p);
-  sheet.lab.textContent='ปักหมุดหน้านี้ (หน้า '+p+')';
+  sheet.lab.textContent='ปักหมุด'+unit(R.book)+'นี้ ('+unit(R.book)+' '+p+')';
   sheet.cols.forEach((b,i)=>{const on=!!x&&x.c===i;b.classList.toggle('on',on);b.setAttribute('aria-pressed',String(on))});
   sheet.rm.hidden=!x;
 }
@@ -5017,22 +5408,22 @@ function sheetList(){
   sheet.cnt.textContent='หมุดทั้งหมด '+all.length+' จุด';
   sheet.flt.replaceChildren(...(have.length>1?[['ทั้งหมด',-1],...have.map(c=>[PINC[c][0],c])].map(([nm,c])=>h('button',{type:'button',class:'chip'+(pinFlt===c?' on':''),'data-c':c,onclick:()=>{pinFlt=c;sheetList();sfx('tick')}},c>=0?[h('i',{style:'background:'+PINC[c][1]}),nm]:nm)):[]));
   sheet.list.replaceChildren(...(shown.length?shown.map(x=>h('li',{},
-    h('button',{type:'button',class:'pj','data-p':x.p,'aria-label':'ไปหน้า '+x.p+' (หมุดสี'+PINC[x.c][0]+')',onclick:()=>{closeSheet();jumpTo(x.p);sfx('flip')}},h('i',{style:'background:'+PINC[x.c][1]}),'หน้า '+x.p,h('em',{},PINC[x.c][0])),
-    h('button',{type:'button',class:'px','aria-label':'เอาหมุดหน้า '+x.p+' ออก',onclick:()=>setPin(x.p,-1)},'✕'))):[h('li',{class:'none'},all.length?'ไม่มีหมุดสีนี้':'ยังไม่มีหมุด กดสีด้านบนเพื่อปักหมุดหน้าที่กำลังอ่าน 📌')]));
+    h('button',{type:'button',class:'pj','data-p':x.p,'aria-label':'ไป'+unit(R.book)+' '+x.p+' (หมุดสี'+PINC[x.c][0]+')',onclick:()=>{closeSheet();jumpTo(x.p);sfx('flip')}},h('i',{style:'background:'+PINC[x.c][1]}),unit(R.book)+' '+x.p,h('em',{},PINC[x.c][0])),
+    h('button',{type:'button',class:'px','aria-label':'เอาหมุด'+unit(R.book)+' '+x.p+' ออก',onclick:()=>setPin(x.p,-1)},'✕'))):[h('li',{class:'none'},all.length?'ไม่มีหมุดสีนี้':'ยังไม่มีหมุด กดสีด้านบนเพื่อปักหมุด'+unit(R.book)+'ที่กำลังอ่าน 📌')]));
 }
 function openSheet(){
   if(!R.doc)return;if(sheet){closeSheet();return}
   const lab=h('div',{class:'lab'}),cnt=h('div',{class:'ssub'}),flt=h('div',{class:'flt'}),list=h('ul',{class:'pl'}),
-    rm=h('button',{type:'button',class:'btn alt sm',id:'pinRm',onclick:()=>setPin(R.cur||1,-1)},'เอาหมุดหน้านี้ออก'),
+    rm=h('button',{type:'button',class:'btn alt sm',id:'pinRm',onclick:()=>setPin(R.cur||1,-1)},'เอาหมุด'+unit(R.book)+'นี้ออก'),
     cols=PINC.map(([nm,col],i)=>h('button',{type:'button',class:'pc','data-c':i,'aria-label':'ปักหมุดสี'+nm,onclick:()=>setPin(R.cur||1,i)},h('i',{style:'background:'+col}),nm)),
-    hideCb=h('input',{type:'checkbox',id:'pinShow','aria-label':'แสดงหมุดบนหน้า'});
+    hideCb=h('input',{type:'checkbox',id:'pinShow','aria-label':'แสดงหมุดบน'+unit(R.book)});
   hideCb.checked=!pinHide;
   hideCb.onchange=()=>{pinHide=!hideCb.checked;idbReq('kv','readwrite',s=>s.put({hide:pinHide},'pinui'));pinPaint();sfx(pinHide?'uncheck':'check')};
-  const el=h('div',{id:'pinsheet',role:'dialog','aria-label':'หมุดหน้า'},
-    h('h3',{},h('span',{},'หมุดหน้า 📌'),h('button',{type:'button',class:'sx',id:'pinClose','aria-label':'ปิด',onclick:closeSheet},'✕')),
+  const el=h('div',{id:'pinsheet',role:'dialog','aria-label':'หมุด'+unit(R.book)},
+    h('h3',{},h('span',{},'หมุด'+unit(R.book)+' 📌'),h('button',{type:'button',class:'sx',id:'pinClose','aria-label':'ปิด',onclick:closeSheet},'✕')),
     lab,h('div',{class:'cols'},cols),h('div',{style:'margin-top:8px'},rm),
     cnt,flt,list,
-    h('label',{class:'swt'},hideCb,h('span',{},'แสดงหมุดบนหน้า (ปิดเพื่อซ่อน ไม่ได้ลบหมุด)')));
+    h('label',{class:'swt'},hideCb,h('span',{},'แสดงหมุดบน'+unit(R.book)+' (ปิดเพื่อซ่อน ไม่ได้ลบหมุด)')));
   el.addEventListener('keydown',e=>{if(e.key!=='Escape')e.stopPropagation()});
   sheet={el,lab,cnt,flt,list,rm,cols};
   $('#reader').append(el);sfx('card');sheetList();sheetSync();
@@ -5048,12 +5439,36 @@ function gbTicks(){      // a coloured mark on the slider at every pinned page
   if(!R.doc||!R.book)return;const n=Math.max(1,R.doc.numPages-1);
   $('#pgTicks').replaceChildren(...pinsOf(R.book).map(x=>h('i',{style:'left:'+((x.p-1)/n*100)+'%;background:'+PINC[x.c][1]})));
 }
-function gbPlace(){document.documentElement.style.setProperty('--gbh',($('#gobar').hidden?0:$('#gobar').offsetHeight)+'px')}      // (the progress pill, toasts and the end of the pages keep clear of the bar)
+function gbPlace(){document.documentElement.style.setProperty('--gbh',($('#gobar').hidden?0:$('#gobar').offsetHeight)+'px');if(R.doc)dropsPlace()}      // (the progress pill, toasts and the end of the pages keep clear of the bar)
 {
   /* there is no "go" button: the slider jumps as it moves, and a typed page number jumps by itself a moment after the last digit (or at once on Enter / when the box is left) */
   const bar=$('#gobar'),num=$('#pgNum'),rng=$('#pgRng');let nt=0;
   const go=quiet=>{clearTimeout(nt);if(!R.doc)return;const v=Math.round(+num.value),n=R.doc.numPages;if(!(v>=1))return;const p=Math.min(n,v);if(p!==(R.cur||1)){jumpTo(p);if(!quiet)sfx('flip')}if(p!==v)num.value=p};
-  rng.addEventListener('input',()=>{jumpTo(rng.value);num.value=rng.value;showUI()});      // (dragging keeps the bars on screen)
+  /* the magnet: while it is on, the slider only stops on pinned pages (the coloured marks under it): it jumps to the nearest pin, and the arrow keys go to the next / previous pin */
+  const MG={on:false,last:0};try{MG.on=localStorage.getItem('shelf-magnet')==='1'}catch(e){}
+  const pinPages=()=>pinsOf(R.book).filter(x=>PINC[x.c]).map(x=>x.p).sort((a,b)=>a-b);
+  const magNear=(v,dir)=>{
+    const l=pinPages();if(!l.length)return null;
+    if(dir>0){const x=l.find(q=>q>v);return x==null?l[l.length-1]:x}
+    if(dir<0){let x=null;for(const q of l)if(q<v)x=q;return x==null?l[0]:x}
+    let b=l[0];for(const q of l)if(Math.abs(q-v)<Math.abs(b-v))b=q;return b;
+  };
+  const magPaint=()=>{$('#pgMag').setAttribute('aria-pressed',MG.on?'true':'false');$('#gobar .rwrap').classList.toggle('mag-on',MG.on)};
+  magPaint();
+  $('#pgMag').onclick=()=>{
+    MG.on=!MG.on;MG.last=0;try{localStorage.setItem('shelf-magnet',MG.on?'1':'0')}catch(e){}magPaint();sfx(MG.on?'check':'uncheck');
+    toast(!MG.on?'ปิดแม่เหล็กแล้ว: ลากแถบเลื่อนได้ทุกหน้า':pinPages().length?'เปิดแม่เหล็ก 🧲 แถบเลื่อนจะเด้งไปหาหมุดทีละตัว':'เปิดแม่เหล็กแล้ว แต่เล่มนี้ยังไม่มีหมุด ปักหมุดก่อน แล้วแถบจะเด้งไปหาหมุดให้',[],3600);
+  };
+  rng.addEventListener('input',()=>{
+    let v=+rng.value;
+    if(MG.on){const q=magNear(v,0);if(q!=null){if(q!==v){v=q;rng.value=String(q)}if(q!==MG.last){MG.last=q;try{navigator.vibrate&&navigator.vibrate(12)}catch(e){}sfx('tick')}}if(v===(R.cur||1)){num.value=v;showUI();return}}
+    jumpTo(v);num.value=v;showUI();      // (dragging keeps the bars on screen)
+  });
+  rng.addEventListener('change',()=>{MG.last=0});
+  rng.addEventListener('keydown',e=>{
+    if(!MG.on)return;const d=e.key==='ArrowRight'||e.key==='ArrowUp'?1:e.key==='ArrowLeft'||e.key==='ArrowDown'?-1:0;if(!d)return;
+    const q=magNear(+rng.value,d);if(q==null)return;e.preventDefault();rng.value=String(q);rng.dispatchEvent(new Event('input',{bubbles:true}));
+  });
   num.addEventListener('input',()=>{showUI();clearTimeout(nt);nt=setTimeout(()=>go(true),650)});
   num.addEventListener('change',()=>go(false));
   bar.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target===num){e.preventDefault();go(false);num.blur()}if(e.key!=='Escape')e.stopPropagation()});
@@ -5065,8 +5480,8 @@ let pop=null;
 function closePop(){if(pop){pop.remove();pop=null}}
 function openPop(p,ribbon){
   closePop();const x=pinAt(R.book,p);if(!x)return;
-  const el=h('div',{id:'pinpop',role:'dialog','aria-label':'หมุดหน้า '+p},
-    h('div',{class:'pt'},'หมุดหน้า '+p+' · สี'+PINC[x.c][0]),
+  const el=h('div',{id:'pinpop',role:'dialog','aria-label':'หมุด'+unit(R.book)+' '+p},
+    h('div',{class:'pt'},'หมุด'+unit(R.book)+' '+p+' · สี'+PINC[x.c][0]),
     h('div',{class:'pcs'},PINC.map(([nm,col],i)=>h('button',{type:'button',class:'pcd'+(x.c===i?' on':''),'data-c':i,'aria-label':'เปลี่ยนเป็นสี'+nm,onclick:()=>{closePop();if(i!==x.c)setPin(p,i)}},h('i',{style:'background:'+col})))),
     h('button',{type:'button',class:'btn alt sm pdel',id:'popDel',onclick:()=>{closePop();setPin(p,-1)}},'ลบหมุดนี้ 🗑️'));
   const rr=$('#reader').getBoundingClientRect(),hb=$('#reader header').getBoundingClientRect().bottom;
@@ -5172,7 +5587,7 @@ function pzEnd(){
 {
   const box=$('#pages');
   box.addEventListener('touchstart',e=>{
-    if(e.touches.length!==2||!R.doc)return;
+    if(e.touches.length!==2||!R.doc||R.doc.epub)return;
     const a=e.touches[0],b=e.touches[1];
     pz.on=true;pz.pan=null;pz.cx=(a.clientX+b.clientX)/2;pz.cy=(a.clientY+b.clientY)/2;pz.d0=pz.d=Math.max(30,Math.hypot(a.clientX-b.clientX,a.clientY-b.clientY));pz.z0=R.Z;pz.a=anchorAt(pz.cx,pz.cy);
     box.style.overflow='hidden';        // no scrolling of its own while the fingers are zooming
