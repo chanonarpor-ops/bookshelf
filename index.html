@@ -123,6 +123,14 @@ nav input{width:100%;padding:8px 10px;border-radius:8px;border:2px solid var(--g
 .spine::before,.spine::after{content:"";position:absolute;left:0;right:0;height:3px;background:currentColor;opacity:.35}
 .spine::before{top:12px}.spine::after{bottom:12px}
 .sp-plain::before,.sp-plain::after,.sp-tag::after{display:none}
+.sp-img::before,.sp-img::after{display:none}
+.sp-img.notx span{display:none}
+.sp-img span{color:#fff!important;text-shadow:0 0 3px #000,0 0 7px rgba(0,0,0,.85)}
+.spine .sn{position:absolute;left:50%;writing-mode:vertical-rl;text-orientation:upright;font-weight:800;line-height:1;letter-spacing:0;white-space:nowrap;pointer-events:none}
+.spine .sn-t{top:14px;transform:translateX(-50%)}
+.spine .sn-b{bottom:14px;transform:translateX(-50%)}
+.spine .sn-m{top:50%;transform:translate(-50%,-50%)}
+.spine.snm span{max-height:calc(100% - 14px)}
 .sp-gold::before,.sp-gold::after{background:#e0ad40;opacity:1;height:5px}
 .sp-tag::before{top:10px;left:50%;right:auto;width:10px;height:10px;border-radius:50%;transform:translateX(-50%);opacity:.6}
 .spine span{writing-mode:vertical-rl;max-height:calc(100% - 44px);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:600}
@@ -242,6 +250,17 @@ body:has(#reader.on:not(.hide-ui):not(.noting)) .toast{bottom:calc(var(--gbh,0px
 .addrow:hover{background:var(--back)}.addrow[disabled]{opacity:.4}
 .tip{background:var(--back);border-radius:10px;padding:8px 11px;font-size:13.5px;line-height:1.45;color:var(--ink)}
 .pk{width:min(440px,100%)}
+.spwrap{display:flex;gap:12px;align-items:flex-start;justify-content:center}
+.spcv{position:relative;flex:none;border-radius:8px;overflow:hidden;background:#1b1813;touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none;box-shadow:0 0 0 3px var(--gold)}
+.spcv:active{cursor:grabbing}
+.spcv canvas{display:block}
+.spmsg{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;text-align:center;padding:12px;color:#f3e8c9;font-size:14px;pointer-events:none}
+.spmsg[hidden],.sprow[hidden],#edSpReset[hidden],#edSpTx[hidden],#spFromCov[hidden]{display:none!important}
+.spvc{flex:none;display:flex;flex-direction:column;align-items:center;gap:6px;min-width:72px}
+.spvb{display:flex;align-items:flex-end;justify-content:center;min-height:50px;padding:8px 14px;border-radius:8px;background:var(--back)}
+.sprow{display:flex;align-items:center;justify-content:center;gap:8px;font-size:15px}
+.sprow input[type=range]{flex:1;min-width:0;accent-color:var(--gold)}
+.spcol{display:flex;flex-direction:column;gap:8px;align-items:flex-start}
 .pk .big{width:132px;margin:0 auto}
 .crop{position:relative;overflow:hidden;margin:0 auto;border-radius:8px;background:#222;touch-action:none;cursor:grab;box-shadow:0 0 0 3px var(--gold)}
 .crop img{position:absolute;left:0;top:0;max-width:none;user-select:none;-webkit-user-drag:none;pointer-events:none;transform-origin:0 0}
@@ -277,7 +296,8 @@ body:has(#reader.on:not(.hide-ui):not(.noting)) .toast{bottom:calc(var(--gbh,0px
 @keyframes rclose{to{opacity:0;transform:scale(.96)}}
 #reader header{position:absolute;top:0;left:0;right:0;z-index:3;display:flex;flex-wrap:wrap;gap:8px 10px;align-items:center;padding:calc(10px + env(safe-area-inset-top,0px)) 14px 10px;background:rgba(26,30,29,.94);transition:transform .25s,opacity .25s}
 #reader .sp{flex:1}
-#reader .meta{order:5;flex-basis:100%;display:flex;gap:10px;justify-content:space-between;align-items:baseline}
+#reader .meta{order:5;flex-basis:100%;min-width:0;max-width:100%;display:flex;gap:10px;justify-content:space-between;align-items:baseline}
+#reader .meta #rnote,#reader .meta #rpage{flex:none}
 #rname{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:600}
 #reader .meta #rpage{color:#dfe6e3;font-size:14px;white-space:nowrap;background:rgba(255,255,255,.09);border:0;border-radius:999px;padding:4px 12px;box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.22);cursor:pointer;font-family:inherit}
 #reader .meta #rpage:empty{display:none}
@@ -733,6 +753,26 @@ nav.sorting .tab:not(.lift){transition:transform .15s}
 #rnote:active{background:rgba(255,255,255,.14)}
 #rnote:focus-visible{outline:2px solid var(--gold);outline-offset:1px}
 #rnote.has::after{content:"";position:absolute;top:3px;right:3px;width:8px;height:8px;border-radius:50%;background:#e5484d;border:1.5px solid #1a1e1d}
+/* the title row: the ✏️ and the 📌 never move. The name takes whatever room is left and, if it is too long, fades out behind the pen (its box reaches a little under it) instead of pushing the buttons */
+#reader .meta #rname{flex:1 1 0;min-width:0;margin-right:-26px;text-overflow:clip;-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 52px),transparent);mask-image:linear-gradient(90deg,#000 calc(100% - 52px),transparent)}
+#reader .meta #rnote{background:#1a1e1d}
+#reader .meta #rnote:active{background:#343a38}
+#reader .meta #rpage{font-variant-numeric:tabular-nums;text-align:center}
+#rts{padding-left:11px;padding-right:11px;font-size:18px}
+@media (max-width:440px){#reader header{gap:8px 6px;padding-left:10px;padding-right:10px}#reader header .btn{padding-left:10px;padding-right:10px}#reader header #reye{padding-left:9px;padding-right:9px}#reader header #rfav{padding-left:11px;padding-right:11px}#reader header #rts{padding-left:9px;padding-right:9px}}
+/* tap to scroll: the settings dialog */
+.tswrap{display:flex;gap:16px;align-items:center}
+.tspv{position:relative;flex:none;width:96px;height:150px}
+.tsph{position:absolute;left:0;top:0;width:70px;height:150px;border:3px solid var(--ink);border-radius:12px;background:#d9d1bd;overflow:hidden}
+.tsband{position:absolute;left:0;right:0;bottom:0;background:rgba(224,169,58,.6);border-top:2px dashed var(--ink);display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:600}
+.tsbar{position:absolute;left:80px;top:0;width:3px;background:var(--ink)}
+.tsbar::after{content:'';position:absolute;left:-5px;bottom:-1px;border:6.5px solid transparent;border-top:9px solid var(--ink);border-bottom:0}
+.tsctl{flex:1;min-width:0;display:flex;flex-direction:column;gap:12px}
+.tsctl label{font-size:14px;display:flex;flex-direction:column;gap:4px}
+.tsctl input[type=range]{width:100%;accent-color:var(--gold)}
+.tsctl.off{opacity:.45}
+.tsonrow{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.tsonrow .chip{padding:7px 16px;font-size:15px}
 .pg .an{position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:none}
 .pg .an.hl{mix-blend-mode:multiply}
 .pg .an.live{z-index:2}
@@ -1037,6 +1077,13 @@ body.nb-open{overflow:hidden}
 .nbpen.col .nbpb,.nbpen.col .nbpc{display:none}
 .nbpen .pt.sm{min-width:44px;height:42px}
 </style>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#f4e7c9">
+<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="ตู้หนังสือ">
 </head>
 <body>
 <div class="room">
@@ -1096,7 +1143,7 @@ body.nb-open{overflow:hidden}
 </div>
 <div id="reader" role="dialog" aria-label="อ่าน PDF">
   <header>
-    <button class="btn alt" id="rclose">ปิด ❌</button><span class="sp"></span>
+    <button class="btn alt" id="rclose">ปิด ❌</button><button class="btn alt" id="rts" aria-label="ตั้งค่าแตะเพื่อเลื่อน" title="ตั้งค่า: แตะเพื่อเลื่อน">⚙️</button><span class="sp"></span>
     <button class="btn alt" id="rhd" aria-pressed="false" aria-label="ปรับภาพให้ชัด: ปิดอยู่ (กดเพื่อเปลี่ยนระดับ)" title="ปรับภาพให้ชัด: กดเพื่อเปลี่ยนระดับ ปกติ → HD → UHD → ปิด">HD 🔍</button>
     <button class="btn alt" id="reye" aria-pressed="false" aria-label="โหมดถนอมสายตา (กดเพื่อเปลี่ยนระดับ)" title="โหมดถนอมสายตา: กดเพื่อเปลี่ยนระดับ 1 → 2 → 3 → 4 → ปิด">🌙 ถนอมตา</button>
     <button class="btn alt" id="rfav" aria-pressed="false" aria-label="ใส่ดาว เก็บเป็นที่ชอบ" title="ที่ชอบ ⭐">☆</button>
@@ -2054,9 +2101,15 @@ function addCat(nav){
   last.replaceWith(inp);inp.focus();
 }
 function spineEl(b,ht,selected){
-  const c=colOf(b),dark=b.ink==='dark'||(b.ink!=='light'&&lum(c)>150),w=widthOf(b);
-  const s=h('div',{class:'spine sp-'+(b.style||'bands')+(selected?' sel':'')+(b.miss?' miss':''),title:b.name},h('span',{},title(b)),b.fav?h('i',{class:'fs','aria-hidden':'true'},'★'):null,b.miss?h('i',{class:'mc','aria-hidden':'true'},'☁️'):null);
-  s.style.cssText='width:'+w+'px;height:'+ht+'px;background:linear-gradient(90deg,'+shade(c,-.22)+','+c+' 45%,'+shade(c,-.32)+');color:'+(dark?'#1b1b1b':'#fff')+';font-size:'+(w<22?10:12)+'px';
+  const c=colOf(b),dark=b.ink==='dark'||(b.ink!=='light'&&lum(c)>150),pic=!!b.sp,w=widthOf(b);      // the spine is always as wide as the real book (by its pages): a picture is fitted to it, never the other way round
+  const sn=String(b.sn||'').trim().slice(0,6),pos=b.snp==='top'||b.snp==='bot'?b.snp:'mid',n=[...sn].length;
+  // a typed number (the volume, say): upright, one letter under another, as big as the spine is wide (the middle is the biggest); the letters must also fit the height
+  const snF=sn?Math.round(Math.max(11,Math.min(pos==='mid'?w*.95:w*.78,ht*(pos==='mid'?.62:.4)/n))):0,snH=sn?n*snF+4:0;
+  const nc=pic||!dark?'#fff':'#1b1b1b',oc=nc==='#fff'?'#000':'#fff',r=Math.max(1.5,snF/16);
+  const s=h('div',{class:'spine sp-'+(pic?'img':(b.style||'bands'))+(pic&&!b.spTx?' notx':'')+(sn&&pos==='mid'?' snm':'')+(selected?' sel':'')+(b.miss?' miss':''),title:b.name},h('span',{},title(b)),
+    sn?h('b',{class:'sn sn-'+(pos==='top'?'t':pos==='bot'?'b':'m'),style:'font-size:'+snF+'px;color:'+nc+';text-shadow:'+[[r,0],[-r,0],[0,r],[0,-r],[r,r],[-r,-r],[r,-r],[-r,r]].map(([x,y])=>x+'px '+y+'px 0 '+oc).join(',')+',0 0 '+r*3+'px '+oc},sn):null,
+    b.fav?h('i',{class:'fs','aria-hidden':'true'},'★'):null,b.miss?h('i',{class:'mc','aria-hidden':'true'},'☁️'):null);
+  s.style.cssText='width:'+w+'px;height:'+ht+'px;background:'+(pic?'url("'+b.sp+'") center/100% 100% no-repeat,'+c:'linear-gradient(90deg,'+shade(c,-.22)+','+c+' 45%,'+shade(c,-.32)+')')+';color:'+(dark?'#1b1b1b':'#fff')+';font-size:'+(w<22?10:12)+'px'+(!sn?'':pos==='top'?';padding-top:'+(snH+18)+'px':pos==='bot'?';padding-bottom:'+(snH+18)+'px':';padding-bottom:'+Math.round(ht/2+snH/2+8)+'px');
   return s;
 }
 /* the book you read last on a shelf (only shelves with 2+ books on show; hidden books leave no trace): one pass over the books, rebuilt on every stage render */
@@ -2595,6 +2648,102 @@ function renderBar(){
 }
 function render(dir){spPopClose();renderCabs();renderNav();renderStage(dir);renderBar();paintMiss()}
 
+/* ---------- spine maker: the picture comes from the book's own cover or from a file you bring in. A window the shape of THIS book's real spine
+   (its width follows its pages, its height the shelf's) stays in the middle; drag the picture under it and zoom until the part you want is inside. ---------- */
+const SPH=640;
+function openSpineMaker(b,after){
+  sfx('card');
+  const cat=catOf(b.cat),ht=cat?catH(cat):190,A=widthOf(b)/ht,dpr=Math.min(2,window.devicePixelRatio||1);
+  const SW=Math.max(170,Math.min(250,innerWidth-170)),SH=300,WH=SH-28,WW=WH*A,wx=(SW-WW)/2,wy=(SH-WH)/2;
+  const G={src:null,w:0,h:0,s:1,sMin:1,ox:0,oy:0,from:b.cover?'cover':'img',img:null,tok:0,dirty:true};
+  const vc=h('canvas',{id:'spView',width:String(Math.round(SW*dpr)),height:String(Math.round(SH*dpr)),style:'width:'+SW+'px;height:'+SH+'px'}),vctx=vc.getContext('2d');
+  const msg=h('div',{class:'spmsg',id:'spMsg'});
+  const stage=h('div',{class:'spcv',id:'spStage',tabindex:'0',role:'group','aria-label':'ลากรูปให้ส่วนที่ต้องการอยู่ในกรอบ ใช้สองนิ้วหรือแถบเพื่อซูม ปุ่มลูกศรเลื่อนรูป บวกลบซูม',style:'width:'+SW+'px;height:'+SH+'px'},vc,msg);
+  const zoom=h('input',{type:'range',min:'0',max:'1000',step:'1',value:'0',id:'spZoom','aria-label':'ซูมรูป'});
+  const sMax=()=>Math.max(G.sMin*8,1.5);
+  const clampV=()=>{G.ox=Math.min(wx,Math.max(wx+WW-G.w*G.s,G.ox));G.oy=Math.min(wy,Math.max(wy+WH-G.h*G.s,G.oy))};
+  const outCanvas=px=>{const c=document.createElement('canvas'),oh=px||SPH;c.width=Math.max(8,Math.round(oh*A));c.height=oh;const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.imageSmoothingQuality='high';x.drawImage(G.src,(wx-G.ox)/G.s,(wy-G.oy)/G.s,WW/G.s,WH/G.s,0,0,c.width,c.height);return c};
+  const prevBox=h('div',{class:'spvb',id:'spPrev'});let prT=0;
+  const drawPrev=()=>{prT=0;G.dirty=false;if(!ov.isConnected)return;if(!G.src){prevBox.replaceChildren(h('span',{class:'note'},'—'));return}prevBox.replaceChildren(spineEl({...b,sp:outCanvas(Math.round(ht*2)).toDataURL('image/jpeg',.75)},ht,false))};
+  const paint=()=>{
+    vctx.setTransform(dpr,0,0,dpr,0,0);vctx.fillStyle='#1b1813';vctx.fillRect(0,0,SW,SH);
+    if(!G.src){msg.hidden=!msg.textContent;if(G.dirty&&!prT)prT=requestAnimationFrame(drawPrev);return}
+    msg.hidden=true;clampV();vctx.imageSmoothingQuality='high';vctx.drawImage(G.src,G.ox,G.oy,G.w*G.s,G.h*G.s);
+    vctx.fillStyle='rgba(0,0,0,.62)';vctx.beginPath();vctx.rect(0,0,SW,SH);vctx.rect(wx,wy,WW,WH);vctx.fill('evenodd');
+    vctx.strokeStyle='#e0a93a';vctx.lineWidth=2;vctx.strokeRect(wx-1,wy-1,WW+2,WH+2);
+    zoom.value=String(Math.round(Math.log(G.s/G.sMin)/Math.log(sMax()/G.sMin)*1000));
+    if(G.dirty&&!prT)prT=requestAnimationFrame(drawPrev);
+  };
+  const zoomTo=(s,cx,cy)=>{if(!G.src)return;const o=G.s;G.s=Math.min(sMax(),Math.max(G.sMin,s));const k=G.s/o;G.ox=cx-(cx-G.ox)*k;G.oy=cy-(cy-G.oy)*k;G.dirty=true;paint()};
+  const fitH=()=>{if(!G.src)return;G.s=Math.min(sMax(),Math.max(G.sMin,WH/G.h));G.ox=wx+WW/2-G.w*G.s/2;G.oy=wy;G.dirty=true;paint()};     // the picture's whole height inside the window
+  const mid=()=>{if(!G.src)return;G.ox=wx+WW/2-G.w*G.s/2;G.oy=wy+WH/2-G.h*G.s/2;G.dirty=true;paint()};
+  const setSrc=c=>{G.src=c;G.w=c.width;G.h=c.height;G.sMin=Math.max(WW/G.w,WH/G.h);msg.textContent='';saveBtn.disabled=false;fitH()};
+  const clearSrc=t=>{G.src=null;msg.textContent=t||'';saveBtn.disabled=true;G.dirty=true;paint()};
+  // ---- fingers ----
+  const Pt=new Map();let drag=null,pin=null;
+  const rel=e=>{const r=stage.getBoundingClientRect();return{x:e.clientX-r.left,y:e.clientY-r.top}};
+  stage.addEventListener('pointerdown',e=>{
+    if(!G.src||(e.pointerType==='mouse'&&e.button>0))return;
+    Pt.set(e.pointerId,rel(e));try{stage.setPointerCapture(e.pointerId)}catch(_){}
+    if(Pt.size===2){drag=null;const [a,c]=[...Pt.values()];pin={d:Math.hypot(a.x-c.x,a.y-c.y)||1,s:G.s};return}
+    if(Pt.size>2)return;
+    const p=Pt.get(e.pointerId);drag={id:e.pointerId,x:p.x,y:p.y,ox:G.ox,oy:G.oy};
+  });
+  stage.addEventListener('pointermove',e=>{
+    const q=Pt.get(e.pointerId);if(!q)return;const p=rel(e);q.x=p.x;q.y=p.y;
+    if(pin&&Pt.size===2){const [a,c]=[...Pt.values()];zoomTo(pin.s*(Math.hypot(a.x-c.x,a.y-c.y)||1)/pin.d,wx+WW/2,wy+WH/2);return}
+    if(!drag||e.pointerId!==drag.id)return;
+    G.ox=drag.ox+p.x-drag.x;G.oy=drag.oy+p.y-drag.y;G.dirty=true;paint();
+  });
+  const endP=e=>{Pt.delete(e.pointerId);if(Pt.size<2)pin=null;if(drag&&drag.id===e.pointerId)drag=null};
+  stage.addEventListener('pointerup',endP);stage.addEventListener('pointercancel',endP);
+  stage.addEventListener('wheel',e=>{if(!G.src)return;e.preventDefault();zoomTo(G.s*(e.deltaY>0?1/1.15:1.15),wx+WW/2,wy+WH/2)},{passive:false});
+  stage.addEventListener('keydown',e=>{
+    if(!G.src)return;const k={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]}[e.key];
+    if(k){e.preventDefault();G.ox-=k[0]*6;G.oy-=k[1]*6;G.dirty=true;paint()}
+    else if(e.key==='+'||e.key==='='){e.preventDefault();zoomTo(G.s*1.2,wx+WW/2,wy+WH/2)}else if(e.key==='-'||e.key==='_'){e.preventDefault();zoomTo(G.s/1.2,wx+WW/2,wy+WH/2)}
+  });
+  zoom.oninput=()=>zoomTo(G.sMin*Math.pow(sMax()/G.sMin,+zoom.value/1000),wx+WW/2,wy+WH/2);
+  // ---- where the picture comes from ----
+  const toCanvas=(im,max)=>{const k=Math.min(1,max/Math.max(im.naturalWidth,im.naturalHeight)),c=document.createElement('canvas');c.width=Math.max(1,Math.round(im.naturalWidth*k));c.height=Math.max(1,Math.round(im.naturalHeight*k));const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(im,0,0,c.width,c.height);return c};
+  const useCover=async()=>{
+    const t=++G.tok;clearSrc('กำลังเปิดรูปปก… ⏳');
+    try{const im=new Image();im.src=b.cover;await im.decode();if(t!==G.tok||G.from!=='cover')return;setSrc(toCanvas(im,3000))}
+    catch(e){if(t===G.tok)clearSrc('เปิดรูปปกไม่ได้ 😢 ลองเลือกไฟล์จากเครื่องแทน')}
+  };
+  const loadImg=async f=>{
+    try{
+      const u=URL.createObjectURL(f),im=new Image();im.src=u;
+      try{await im.decode()}catch(e){URL.revokeObjectURL(u);throw e}
+      const c=toCanvas(im,3000);URL.revokeObjectURL(u);
+      G.tok++;G.from='img';mode();G.img=c;setSrc(c);sfx('tick');
+    }catch(e){toast('เปิดรูปนี้ไม่ได้ ลองรูปอื่น (JPG หรือ PNG) 😢')}
+  };
+  const imgRow=h('div',{class:'sprow',id:'spImgRow',hidden:true},h('button',{type:'button',class:'btn sm',id:'spPick',onclick:()=>{pickCb=loadImg;$('#fi').click()}},'เลือกรูปจากเครื่อง 🖼️'));
+  const covBtn=h('button',{type:'button',id:'spFromCov',onclick:()=>{if(G.from==='cover')return;G.tok++;G.from='cover';mode();useCover()}},'📕 รูปปกของเล่มนี้'),
+    imgBtn=h('button',{type:'button',id:'spFromImg',onclick:()=>{if(G.from==='img')return;G.tok++;G.from='img';mode();G.img?setSrc(G.img):clearSrc('เลือกไฟล์รูปจากเครื่อง แล้วลากให้ส่วนที่ต้องการอยู่ในกรอบ')}},'📁 ไฟล์นำเข้า');
+  const mode=()=>{covBtn.classList.toggle('on',G.from==='cover');imgBtn.classList.toggle('on',G.from==='img');imgRow.hidden=G.from!=='img';if(G.from==='img')pickCb=loadImg};
+  covBtn.hidden=!b.cover;
+  const ov=h('div',{class:'ov',onclick:e=>{if(e.target===ov)close()}});
+  const close=()=>{if(!ov.isConnected)return;G.tok++;cancelAnimationFrame(prT);ov.remove();G.src=G.img=null;if(pickCb===loadImg)pickCb=null};ov._done=close;
+  const save=()=>{if(!G.src)return;b.sp=outCanvas().toDataURL('image/jpeg',.9);dbSave(b);close();sfx('save');after&&after()};
+  const saveBtn=h('button',{class:'btn',id:'spSave',disabled:true,onclick:save},'ใช้เป็นสัน ✅');
+  const zb=(id,l,f,lab)=>h('button',{type:'button',class:'btn alt sm',id,'aria-label':lab,onclick:()=>zoomTo(G.s*f,wx+WW/2,wy+WH/2)},l);
+  ov.append(h('div',{class:'dlg pk',role:'dialog','aria-label':'ออกแบบสันหนังสือ'},
+    h('h3',{},'ออกแบบสันหนังสือ 📚'),
+    h('p',{class:'note sm'},'สันกว้างเท่าหนังสือจริงเสมอ ลากรูปให้ส่วนที่ต้องการอยู่ในกรอบสีทอง ซูมด้วยแถบหรือสองนิ้ว'),
+    h('div',{class:'seg',role:'group','aria-label':'ที่มาของภาพ'},covBtn,imgBtn),
+    imgRow,
+    h('div',{class:'spwrap'},stage,h('div',{class:'spvc'},h('span',{class:'note sm'},'ตัวอย่าง'),prevBox)),
+    h('div',{class:'sprow'},zb('spZm','−',1/1.25,'ซูมออก'),h('span',{},'🔍'),zoom,zb('spZp','+',1.25,'ซูมเข้า')),
+    h('div',{class:'sprow'},
+      h('button',{type:'button',class:'btn alt sm',id:'spFull',onclick:()=>{fitH();sfx('tick')}},'↕ เต็มความสูงรูป'),
+      h('button',{type:'button',class:'btn alt sm',id:'spMid',onclick:()=>{mid();sfx('tick')}},'⊙ กึ่งกลาง')),
+    h('div',{class:'acts'},h('button',{class:'btn alt',onclick:close},'ยกเลิก'),saveBtn)));
+  document.body.append(ov);mode();paint();
+  if(G.from==='cover')useCover();else clearSrc('เลือกไฟล์รูปจากเครื่อง แล้วลากให้ส่วนที่ต้องการอยู่ในกรอบ');
+}
+
 /* ---------- book editor ---------- */
 function openEditor(b){
   sfx('card');
@@ -2616,8 +2765,13 @@ function openEditor(b){
   const hidBtn=h('button',{type:'button',class:'chip'+(b.hid?' on':''),id:'edHide','aria-pressed':String(!!b.hid),onclick:()=>{
     const paint=()=>{hidBtn.classList.toggle('on',!!b.hid);hidBtn.setAttribute('aria-pressed',String(!!b.hid));hidBtn.textContent=b.hid?'ซ่อนอยู่ 🔒 (แตะเพื่อแสดง)':'ซ่อนเล่มนี้ 🔒'};
     if(b.hid){delete b.hid;sfx('unlock');paint()}else{const run=()=>{b.hid=true;sfx('lock');paint()};vlock?run():vkSetPin('new',run)}}},b.hid?'ซ่อนอยู่ 🔒 (แตะเพื่อแสดง)':'ซ่อนเล่มนี้ 🔒');
-  const reset=()=>{delete b.color;delete b.ink;delete b.style;ov.remove();openEditor(b)};
+  const reset=()=>{delete b.color;delete b.ink;delete b.style;delete b.sp;delete b.spTx;delete b.sn;delete b.snp;ov.remove();openEditor(b)};
   const readNow=()=>b.done?'อ่านจบแล้ว ✅':isRd(b)?'อ่านถึงหน้า '+readPg(b)+' จาก '+b.pages+' 📖':'ยังไม่ได้เริ่มอ่าน';
+  const spRst=h('button',{type:'button',class:'chip',id:'edSpReset',onclick:()=>{delete b.sp;delete b.spTx;sfx('uncheck');upd();paintSp()}},'ใช้สันสีธรรมดา ↩️');
+  const spTx=h('button',{type:'button',class:'chip',id:'edSpTx','aria-pressed':'false',onclick:()=>{if(b.spTx)delete b.spTx;else b.spTx=true;sfx('tick');upd();paintSp()}},'แสดงชื่อทับบนรูปสัน');
+  const paintSp=()=>{spRst.hidden=!b.sp;spTx.hidden=!b.sp;spTx.classList.toggle('on',!!b.spTx);spTx.setAttribute('aria-pressed',String(!!b.spTx))};
+  const snIn=h('input',{type:'text',id:'edSn',maxlength:'6',placeholder:'เช่น 4','aria-label':'เลขเล่มหรือตัวเลขบนสัน',autocomplete:'off'});snIn.value=b.sn||'';
+  snIn.oninput=()=>{const v=snIn.value.trim().slice(0,6);if(v)b.sn=v;else{delete b.sn;delete b.snp}upd()};
   const rdNote=h('div',{class:'note',id:'edRead'},readNow());
   const paintRead=()=>{rdNote.textContent=readNow();doneBtn.classList.toggle('on',!!b.done);doneBtn.setAttribute('aria-pressed',String(!!b.done))};
   const doneBtn=h('button',{type:'button',class:'chip'+(b.done?' on':''),id:'edDone','aria-pressed':String(!!b.done),onclick:()=>{if(b.done)delete b.done;else{b.done=true;b.rt=Date.now()}sfx('tick');paintRead()}},'อ่านจบแล้ว ✅');
@@ -2626,6 +2780,8 @@ function openEditor(b){
     h('h3',{},'แก้ไขหนังสือ ✏️'),prev,
     h('div',{class:'fld'},h('span',{},'ความหนาของสันขึ้นกับจำนวนหน้า ('+b.pages+' หน้า) และความสูงเท่ากันทั้งหมวด 📏')),
     fld('ชื่อหนังสือ ✏️',name),
+    fld('รูปสัน 🖼️ (ใช้รูปปกหรือไฟล์ของคุณเอง)',h('div',{class:'chips'},h('button',{type:'button',class:'btn sm',id:'edSpine',onclick:()=>openSpineMaker(b,()=>{upd();paintSp()})},'ออกแบบสันจากรูป 🖼️'),spRst,spTx)),
+    fld('เลขเล่มบนสัน 🔢 (พิมพ์ได้ ตัวใหญ่ ขึ้นแนวตั้ง)',h('div',{class:'spcol'},snIn,seg('ตำแหน่งเลข',[['top','บน ⬆️'],['mid','กลาง ⭐'],['bot','ล่าง ⬇️']],'snp','mid'))),
     fld('สีสัน 🎨',h('div',{class:'sws'},sw,colorIn)),
     fld('สีตัวอักษร 🔤',seg('สีตัวอักษร',[['auto','อัตโนมัติ ✨'],['light','ขาว ⚪'],['dark','ดำ ⚫']],'ink','auto')),
     fld('ลายสัน 🎀',seg('ลายสัน',[['plain','เรียบ ⬜'],['bands','แถบคาด ➖'],['gold','แถบทอง 🌟'],['tag','ป้ายหัว 🏷️']],'style','bands')),
@@ -2633,7 +2789,7 @@ function openEditor(b){
     fld('ซ่อนหนังสือ 🔒',h('div',{class:'chips'},hidBtn)),
     h('div',{class:'fld'},h('span',{},'ย้ายชั้นหรือใส่แนว ทำทีเดียวทั้งเรื่องได้ที่ปุ่ม "✏️ แก้ไข" ใต้ป้ายชื่อชั้นหนังสือ 🗂️')),
     h('div',{class:'acts'},h('button',{class:'btn alt',onclick:reset},'คืนค่าเดิม ↩️'),h('button',{class:'btn',onclick:done},'เสร็จ ✅'))));
-  document.body.append(ov);upd();name.focus();
+  document.body.append(ov);upd();paintSp();name.focus();
 }
 
 /* ---------- reader ---------- */
@@ -2645,7 +2801,9 @@ function showUI(ms){ms=typeof ms==='number'?ms:5000;      // (used as an event l
 function hideUI(){if(NT.on)return;clearTimeout(R.uiT);$('#reader').classList.add('hide-ui');$('#brt').classList.remove('on')}
 function uiHint(){      // the first time the buttons are hidden: say how to get them back
   let seen=false;try{seen=localStorage.getItem('shelf-fs-hint')==='1';localStorage.setItem('shelf-fs-hint','1')}catch(e){}
+  let seenTs=false;try{seenTs=localStorage.getItem('shelf-ts-hint')==='1';if(seen)localStorage.setItem('shelf-ts-hint','1')}catch(e){}
   if(!seen)toast('แตะที่หน้าหนังสือเพื่อเรียกปุ่มกลับมา 👆',[],3200);
+  else if(TS.on&&!seenTs)toast('ใหม่: แตะช่วงล่างของจอเพื่อเลื่อนลง · แตะช่วงบนเพื่อเรียกปุ่ม (ตั้งค่าที่ ⚙️ มุมบน)',[],4500);
 }
 document.addEventListener('fullscreenchange',()=>{const e=document.fullscreenElement;if(e&&e.id==='reader'&&!e.classList.contains('on'))fs(false)});   // safety net: never stay full-screen on a closed book
 let fsTold=false;
@@ -2676,11 +2834,16 @@ function evict(){
   if(!R.io)return;const box=$('#pages'),t=box.scrollTop,vh=box.clientHeight;
   [...box.children].forEach(d=>{const y=d.offsetTop-box.offsetTop;if(d.firstChild&&d.firstChild.tagName==='CANVAS'&&(y+d.offsetHeight<t-2500||y>t+vh+2500)){d.replaceChildren();delete d.dataset.q;R.io.observe(d)}});
 }
+function lockPinW(){      // measure the widest label this book can show ("หน้า 888 / 188"), and never be narrower than that
+  const c=$('#rpage'),n=R.doc&&R.doc.numPages;if(!c||!n||R.pinN===n||!c.offsetWidth)return;
+  const t=c.textContent;c.style.minWidth='';c.textContent='หน้า '+'8'.repeat(String(n).length)+' / '+n;
+  const w=Math.ceil(c.getBoundingClientRect().width);c.textContent=t;c.style.minWidth=w+'px';R.pinN=n;
+}
 function updPage(){
   const box=$('#pages'),k=box.children;if(!k.length||!R.doc)return;
   let i=0;const y=box.scrollTop+box.clientHeight*.3;
   while(i<k.length-1&&k[i].offsetTop+k[i].offsetHeight-box.offsetTop<y)i++;
-  $('#rpage').textContent='หน้า '+(i+1)+' / '+R.doc.numPages;R.cur=i+1;pinChip();gbSync();sheetSync();if(NT.on)ntPageChip();
+  $('#rpage').textContent='หน้า '+(i+1)+' / '+R.doc.numPages;lockPinW();R.cur=i+1;pinChip();gbSync();sheetSync();if(NT.on)ntPageChip();
   if(R.rest)noteRead(i+1);
 }
 /* where you stopped: b.pg = page, b.rt = when, b.done = reached the last page (or marked by hand) */
@@ -3756,6 +3919,9 @@ function bkParse(txt){                     // the file comes from outside: check
   const seen=new Set(),books=d.books.filter(b=>b&&BK_ID.test(b.id)&&typeof b.name==='string'&&cm.has(b.cat)&&(full||!b.hid)&&!b.tr&&!seen.has(b.id)&&seen.add(b.id)).slice(0,20000).map(b=>{
     const r={...b,name:str(b.name,300),cab:cm.get(b.cat).cab,size:Math.max(0,+b.size||0)};
     if(typeof r.cover!=='string'||!/^data:image\//.test(r.cover))r.cover=null;
+    if(typeof r.sp!=='string'||!/^data:image\//.test(r.sp)){delete r.sp;delete r.spTx}else if(r.spTx!==true)delete r.spTx;
+    delete r.spa;delete r.spw;
+    if(typeof r.sn!=='string'||!r.sn.trim()){delete r.sn;delete r.snp}else{r.sn=r.sn.trim().slice(0,6);if(!['top','mid','bot'].includes(r.snp))delete r.snp}
     return r;
   });
   return {full,vlock:full?lk(d.vlock):null,pw:full&&typeof d.pw==='string'&&d.pw?d.pw.slice(0,200):null,cabs,cats,books,ann:d.ann&&typeof d.ann==='object'?d.ann:{},ui:d.ui&&typeof d.ui==='object'?d.ui:{},decor:d.decor,room:d.room,music:d.music,eye:d.eye,pinui:d.pinui,nb:nbCleanData(d.nb),at:+d.at||0};
@@ -4932,7 +5098,45 @@ $('#reye').onclick=()=>{
   toast(eyeLv?'ถนอมสายตา ระดับ '+eyeLv+' จาก 4 ('+EYE_NAMES[eyeLv]+') 🌙':'ปิดโหมดถนอมสายตา',[],1800);
 };
 $('#rfav').onclick=()=>{if(R.book)setFav(R.book,!R.book.fav)};
-$('#pages').addEventListener('click',()=>{if(BR.hit){BR.hit=false;return}if(Date.now()-(R.pzT||0)<450)return;if($('#reader').classList.contains('hide-ui'))showUI();else{hideUI();uiHint()}});   // (a pinch, or the click a brightness swipe may leave behind, must not count as a tap; a real tap right after a swipe works at once)
+$('#pages').addEventListener('click',e=>{if(BR.hit){BR.hit=false;return}if(Date.now()-(R.pzT||0)<450)return;if($('#reader').classList.contains('hide-ui')){if(tapScroll(e))return;showUI()}else{hideUI();uiHint()}});   // (a pinch, or the click a brightness swipe may leave behind, must not count as a tap; a real tap right after a swipe works at once)
+/* ---- tap to scroll: with the buttons hidden, a tap in the lower part of the screen scrolls the book down; a tap above it brings the buttons back.
+   Defaults: the lower 30% of the screen (the part a thumb reaches without stretching) and 80% of a screen per tap (browsers' page-down moves about 87.5%; the rest stays in view so you keep your place). ---- */
+const TS={on:true,zone:70,dist:80};
+try{const v=JSON.parse(localStorage.getItem('shelf-tapscroll')||'null');if(v&&typeof v==='object'){if(typeof v.on==='boolean')TS.on=v.on;if(v.zone>=40&&v.zone<=90)TS.zone=Math.round(v.zone);if(v.dist>=20&&v.dist<=100)TS.dist=Math.round(v.dist)}}catch(e){}
+const tsSave=()=>{try{localStorage.setItem('shelf-tapscroll',JSON.stringify({on:TS.on,zone:TS.zone,dist:TS.dist}))}catch(e){}};
+function tapScroll(e){
+  if(!TS.on||NT.on)return false;
+  const box=$('#pages'),r=box.getBoundingClientRect();if(!r.height||(e.clientY-r.top)/r.height<TS.zone/100)return false;
+  const max=box.scrollHeight-box.clientHeight,now=Date.now(),base=now-(TS.t||0)<600&&TS.to!=null?TS.to:box.scrollTop;      // quick taps in a row add up, even while the page is still gliding
+  const to=Math.max(0,Math.min(max,base+box.clientHeight*TS.dist/100));TS.to=to;TS.t=now;
+  box.scrollTo({top:to,behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'});
+  return true;
+}
+function openTapScroll(){
+  sfx('card');showUI(30000);
+  const ov=h('div',{class:'ov',onclick:e=>{if(e.target===ov)close()}});
+  const close=()=>{if(!ov.isConnected)return;ov.remove();tsSave();showUI()};ov._done=close;
+  const onB=h('button',{type:'button',class:'chip',id:'tsOn',onclick:()=>{TS.on=!TS.on;sfx(TS.on?'toggle':'uncheck');tsSave();paint()}});
+  const zone=h('input',{type:'range',min:'40',max:'90',step:'5',id:'tsZone','aria-label':'ความสูงที่เริ่มโซนแตะ (เปอร์เซ็นต์ของความสูงจอ นับจากขอบบน)',oninput:()=>{TS.zone=+zone.value;tsSave();paint(true)}});
+  const dist=h('input',{type:'range',min:'20',max:'100',step:'5',id:'tsDist','aria-label':'ระยะที่เลื่อนต่อการแตะหนึ่งครั้ง (เปอร์เซ็นต์ของความสูงจอ)',oninput:()=>{TS.dist=+dist.value;tsSave();paint(true)}});
+  const zv=h('b',{id:'tsZv'}),dv=h('b',{id:'tsDv'}),band=h('div',{class:'tsband',id:'tsBand'},h('span',{},'แตะ')),bar=h('div',{class:'tsbar',id:'tsBar'});
+  const ctl=h('div',{class:'tsctl',id:'tsCtl'},
+    h('label',{},h('span',{},'โซนแตะเริ่มที่ความสูง ',zv,' ของจอ (นับจากขอบบน)'),zone),
+    h('label',{},h('span',{},'เลื่อนครั้งละ ',dv,' ของความสูงจอ'),dist));
+  const paint=quiet=>{
+    onB.classList.toggle('on',TS.on);onB.setAttribute('aria-pressed',String(TS.on));onB.textContent=TS.on?'เปิดอยู่ ✅':'ปิดอยู่';
+    zone.value=String(TS.zone);dist.value=String(TS.dist);zv.textContent=TS.zone+'%';dv.textContent=TS.dist+'%';
+    band.style.top=TS.zone+'%';bar.style.height=TS.dist+'%';ctl.classList.toggle('off',!TS.on);zone.disabled=dist.disabled=!TS.on;
+  };
+  ov.append(h('div',{class:'dlg',role:'dialog','aria-label':'ตั้งค่าแตะเพื่อเลื่อน'},
+    h('h3',{},'แตะเพื่อเลื่อน 👆'),
+    h('p',{class:'note sm'},'ตอนซ่อนปุ่มอยู่ แตะช่วงล่างของจอเพื่อเลื่อนหน้าลง แตะช่วงบนเพื่อเรียกปุ่มกลับมา'),
+    h('div',{class:'tsonrow'},h('span',{},'แตะเพื่อเลื่อน'),onB),
+    h('div',{class:'tswrap'},h('div',{class:'tspv',id:'tsPv','aria-hidden':'true'},h('div',{class:'tsph'},band),bar),ctl),
+    h('div',{class:'acts'},h('button',{class:'btn alt',id:'tsReset',onclick:()=>{TS.on=true;TS.zone=70;TS.dist=80;tsSave();paint();sfx('tick')}},'คืนค่าเริ่มต้น ↩️'),h('button',{class:'btn',id:'tsDone',onclick:close},'เสร็จ ✅'))));
+  document.body.append(ov);paint();
+}
+$('#rts').onclick=openTapScroll;
 /* ---- pinch zoom: only the pages grow; the header, buttons, arrows and drops stay exactly where they are ---- */
 const ZMAX=4,pz={on:false,pan:null,raf:0};
 const pgSize=d=>{const w=R.W*R.Z;d.style.width=w+'px';d.style.height=w*(d._hr||1.4142)+'px'};
@@ -7540,6 +7744,10 @@ ntBuild();$('#rnote').onclick=ntEnter;
 paintSnd();paintMus();paintRoom();render();decInit();
 load().then(()=>{render();apply()});
 })();
+</script>
+<script>
+/* installable app: the service worker keeps the page (and the PDF libraries) so it opens like an app */
+if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol)){addEventListener('load',()=>{navigator.serviceWorker.register('sw.js').catch(()=>{})})}
 </script>
 </body>
 </html>
