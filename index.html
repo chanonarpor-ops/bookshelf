@@ -1247,7 +1247,7 @@ const $=(s,r=document)=>r.querySelector(s);
 const h=(t,a={},...c)=>{const e=document.createElement(t);for(const k in a){const v=a[k];if(v===false||v==null)continue;if(k==='class')e.className=v;else if(k.startsWith('on'))e.addEventListener(k.slice(2),v);else e.setAttribute(k,v===true?'':v)}c.flat().forEach(x=>{if(x!=null&&x!==false)e.append(x)});return e};
 
 /* ---------- state & small helpers ---------- */
-const APP_VER='v56';
+const APP_VER='v59';
 const S={cats:[],books:[],trash:[],cabs:[{id:'main',name:'ตู้หลัก',ic:'📚',tone:'oak',lock:null}],cab:'main',locked:false,cd:{},unl:new Set(),nav:null,rdN:null,del:false,dsel:[],sel:[],view:'all',reading:null,hd:0,muted:false,music:false,vaultOpen:false,flt:{q:'',tags:[],fav:false,rd:false,sort:'new'}};
 const R={tok:0,doc:null,book:null,io:null,uiT:0,job:false,W:0,Z:1,zv:0};
 let pend=null,openCtl=null;   // pend = the element a book is opening from; openCtl = the running opening animation
@@ -4441,27 +4441,42 @@ const rmFolderId=t=>{t=String(t||'').trim();const m=/\/folders\/([A-Za-z0-9_-]{1
 const rmCleanSh=a=>{      // the shelves of the host: [{n: shelf name, h: the 8-letter hashes of its books, one after another}]
   if(!Array.isArray(a))return null;const out=[];let tot=0;
   for(const s of a){
-    const n=Array.isArray(s)?s[0]:s&&s.n,hs=Array.isArray(s)?s[1]:s&&s.h;
+    const ar=Array.isArray(s),n=ar?s[0]:s&&s.n,hs=ar?s[1]:s&&s.h,kd=ar?s[2]:s&&s.s,ic=ar?s[3]:s&&s.i,fv=ar?s[4]:s&&s.f;
     if(typeof n!=='string'||typeof hs!=='string'||!n.trim()||!/^[0-9a-f]{8,}$/.test(hs)||hs.length%8)continue;
     if(out.length>=150||tot>=2000)break;
-    const h8=hs.slice(0,(2000-tot)*8);tot+=h8.length/8;out.push({n:n.trim().slice(0,40),h:h8});
+    const h8=hs.slice(0,(2000-tot)*8);tot+=h8.length/8;const o={n:n.trim().slice(0,40),h:h8};
+    if(kd==='on'||kd==='solo')o.s=kd;      // (which stacked cabinet the shelf stands in: unfinished / single volumes; no mark = the main one)
+    if(typeof ic==='string'&&ic&&ic.length<=8&&!/[<>"'`\\\u0000-\u001f]/.test(ic))o.i=ic;      // (its sticker)
+    if(fv===1||fv===true)o.f=1;      // (its star)
+    out.push(o);
   }
   return out.length?out:null;
 };
+const rmCleanSt=o=>{      // the stacked-cabinet settings of the host (order, hidden stacks, wood, colours): only the valid parts
+  if(!o||typeof o!=='object')return null;const SE=['done','solo','on'],out={},uq=(x,i,a)=>SE.includes(x)&&a.indexOf(x)===i;
+  if(Array.isArray(o.o)){const a=o.o.filter(uq);if(a.length)out.o=a}
+  if(Array.isArray(o.x)){const a=o.x.filter(uq);if(a.length)out.x=a}
+  for(const f of['t','c']){if(!o[f]||typeof o[f]!=='object')continue;const m={};
+    for(const x of SE){const v=o[f][x];if(f==='t'?(typeof v==='string'&&Object.prototype.hasOwnProperty.call(TONES,v)):(typeof v==='string'&&/^#[0-9a-f]{6}$/i.test(v)))m[x]=v}
+    if(Object.keys(m).length)out[f]=m}
+  return Object.keys(out).length?out:null;
+};
+const rmStOf=k=>{const g=stkGet(k),o={};if(g.o.join()!==SEC_ORD.join())o.o=g.o.slice();if(g.x.length)o.x=g.x.slice();if(Object.keys(g.t).length)o.t={...g.t};if(Object.keys(g.c).length)o.c={...g.c};return rmCleanSt(o)};
 const rmClean=o=>{      // from outside (a share code, a backup file): only what is valid is kept
   if(!o||typeof o!=='object'||!RM_ID.test(o.f||'')||!RM_KEY.test(o.key||''))return null;
   const r={f:o.f,key:o.key,n:typeof o.n==='string'?o.n.trim().slice(0,60):''};
   if(typeof o.eh==='string'&&/^[A-Za-z0-9]{8,80}$/.test(o.eh)&&typeof o.es==='string'&&/^[A-Za-z0-9]{4,24}$/.test(o.es)){r.eh=o.eh;r.es=o.es;if(o.un===1)r.un=1}
   if(Array.isArray(o.x)){const x=[...new Set(o.x.filter(v=>typeof v==='string'&&/^[0-9a-f]{12}$/.test(v)))].slice(0,400);if(x.length)r.x=x}
   const sh=rmCleanSh(o.sh);if(sh)r.sh=sh;
+  const st=rmCleanSt(o.st);if(st)r.st=st;
   if(typeof o.c==='string'&&RM_ID.test(o.c)&&o.c!==o.f)r.c=o.c;      // (a second folder: the CBZ copies of the books)
   if(+o.t>0)r.t=+o.t;
   return r;
 };
-const rmEnc=o=>{const j={f:o.f,k:o.key,n:o.n||''};if(o.eh){j.eh=o.eh;j.es=o.es}if(o.x&&o.x.length)j.x=o.x;if(o.sh&&o.sh.length)j.sh=o.sh.map(s=>[s.n,s.h]);if(o.c)j.c=o.c;return RM_PFX+btoa(unescape(encodeURIComponent(JSON.stringify(j)))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')};
+const rmEnc=o=>{const j={f:o.f,k:o.key,n:o.n||''};if(o.eh){j.eh=o.eh;j.es=o.es}if(o.x&&o.x.length)j.x=o.x;if(o.sh&&o.sh.length)j.sh=o.sh.map(s=>{const a=[s.n,s.h];if(s.s||s.i||s.f)a.push(s.s||'',s.i||'',s.f?1:0);return a});if(o.st)j.st=o.st;if(o.c)j.c=o.c;return RM_PFX+btoa(unescape(encodeURIComponent(JSON.stringify(j)))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')};
 const rmDec=t=>{
   const m=/^\s*BKSH1\.([A-Za-z0-9_-]{20,60000})\s*$/.exec(String(t||''));if(!m)return null;
-  try{const s=m[1].replace(/-/g,'+').replace(/_/g,'/'),j=JSON.parse(decodeURIComponent(escape(atob(s+'='.repeat((4-s.length%4)%4)))));return rmClean({f:j.f,key:j.k,n:j.n,eh:j.eh,es:j.es,x:j.x,sh:j.sh,c:j.c})}catch(e){return null}
+  try{const s=m[1].replace(/-/g,'+').replace(/_/g,'/'),j=JSON.parse(decodeURIComponent(escape(atob(s+'='.repeat((4-s.length%4)%4)))));return rmClean({f:j.f,key:j.k,n:j.n,eh:j.eh,es:j.es,x:j.x,sh:j.sh,st:j.st,c:j.c})}catch(e){return null}
 };
 const rmUrl=(r,id,q)=>GD_URL+(id?'/'+encodeURIComponent(id):'')+'?'+new URLSearchParams({...(q||{}),key:r.key}).toString();
 async function rmJson(r,id,q){
@@ -4539,7 +4554,7 @@ async function rmList(r){
   return{files,partial};
 }
 /* bring the cabinet in line with the folder: new files become books, renamed / moved ones follow, vanished ones are marked (never deleted: your marks stay) */
-function rmApply(k,res){
+function rmApply(k,res,lay){      // lay: the layout of the host (order, kind, sticker, star of the shelves) is put on the shelves that are already here (a new cabinet, or a new code)
   const L=cabL(k.id);if(!L)return{add:0,upd:0,gone:0,recs:[]};
   const r=k.rm,cats=L.cats,books=L.books,recs=[];
   const catBy=new Map(cats.filter(c=>c.gid).map(c=>[c.gid,c]));
@@ -4549,7 +4564,22 @@ function rmApply(k,res){
     res.files.forEach(f=>{if(f.top)return;const sn=f.h8&&shMap.get(f.h8),se=rmSeries(f.name);if(sn&&se&&!serMap.has(se))serMap.set(se,sn)});
     books.forEach(b=>{if(!b.gid)return;const c0=cats.find(x=>x.id===b.cat),se=rmSeries(b.name);if(c0&&c0.gid&&c0.gid.startsWith('sh:')&&se&&!serMap.has(se))serMap.set(se,c0.gid.slice(3))});
     const used=new Set();res.files.forEach(f=>{if(f.top)return;const sn=(f.h8&&shMap.get(f.h8))||serMap.get(rmSeries(f.name));if(sn)used.add(sn)});
-    r.sh.forEach(s=>{if(used.has(s.n)&&!catBy.has('sh:'+s.n)){const c={id:rid(),name:s.n,cab:k.id,gid:'sh:'+s.n};cats.push(c);catBy.set(c.gid,c)}});      // (the shelves come in the host's order)
+    r.sh.forEach(s=>{      // (the shelves come in the host's order)
+      if(!used.has(s.n))return;
+      let c=catBy.get('sh:'+s.n),fresh=false;
+      if(!c){c={id:rid(),name:s.n,cab:k.id,gid:'sh:'+s.n};cats.push(c);catBy.set(c.gid,c);fresh=true}
+      if(fresh||lay){
+        if(s.s==='solo'){      // the host's shelf of single volumes is the shelf of single volumes here too (a cabinet has only one: the empty one made on its own goes)
+          for(let q=cats.length-1;q>=0;q--){const x=cats[q];if(x!==c&&x.sec==='solo'&&!x.gid&&!books.some(b=>b.cat===x.id))cats.splice(q,1)}
+          cats.forEach(x=>{if(x!==c&&x.sec==='solo')delete x.sec});c.sec='solo';
+        }else if(s.s==='on')c.sec='on';else if(c.sec!=='solo')delete c.sec;
+        if(s.i&&!c.img)c.icon=s.i;if(s.f)c.fav=1;
+      }
+    });
+    if(lay){      // the order of the host: the shelves that came from the host take their places in his order, the others stay where they are
+      const ix=new Map(r.sh.map((s,i)=>['sh:'+s.n,i])),pos=[];cats.forEach((c,i)=>{if(c.gid&&ix.has(c.gid))pos.push(i)});
+      const so=pos.map(i=>cats[i]).sort((a,b)=>ix.get(a.gid)-ix.get(b.gid));pos.forEach((q,j)=>{cats[q]=so[j]});
+    }
   }
   const shelfFor=f=>{
     let gid=r.f,name='ทั่วไป';
@@ -4584,7 +4614,7 @@ function rmApply(k,res){
     }
   });
   if(!res.partial)books.forEach(b=>{if(b.gid&&!seen.has(b.gid)&&!b.gone){b.gone=1;gone++;recs.push(b)}});
-  if(r.sh){for(let i=cats.length-1;i>=0;i--){const c=cats[i];if(c.gid&&!books.some(b=>b.cat===c.id))cats.splice(i,1)}}      // (shelves that came from the folder and are empty now)
+  if(r.sh){for(let i=cats.length-1;i>=0;i--){const c=cats[i];if(c.gid&&c.sec!=='solo'&&!books.some(b=>b.cat===c.id))cats.splice(i,1)}}      // (shelves that came from the folder and are empty now)
   if(!cats.length)cats.push({id:rid(),name:'ทั่วไป',cab:k.id,gid:r.f});
   books.sort((a,b)=>(a.added||0)-(b.added||0));
   return{add,upd,gone,recs};
@@ -4597,7 +4627,7 @@ const rmBusy=new Set();
 async function rmSync(k,quiet){
   const r=rmOf(k);if(!r||rmBusy.has(k.id))return null;rmBusy.add(k.id);
   try{
-    const res=await rmList(r),ap=rmApply(k,res);r.t=Date.now();
+    const res=await rmList(r),ap=rmApply(k,res,!!r.lay);delete r.lay;r.t=Date.now();
     await rmSaveBooks(ap.recs);saveCabs();saveCats();
     if(k.id===S.cab&&!S.locked)render();
     rmProbeAll();
@@ -4824,8 +4854,9 @@ async function rmPull(rm,editCode){
   const have=S.cabs.find(k=>k.rm&&k.rm.f===rm.f);
   if(have){
     const r0=have.rm,J=v=>JSON.stringify(v||null);
-    if(J(r0.sh)!==J(rm.sh)||J(r0.x)!==J(rm.x)||(r0.c||'')!==(rm.c||'')||(r0.eh||'')!==(rm.eh||'')||(r0.es||'')!==(rm.es||'')){      // a new code for a cabinet you already have: the shelves, the left-out books and the edit code follow it
-      if(rm.sh)r0.sh=rm.sh;else delete r0.sh;
+    if(J(r0.sh)!==J(rm.sh)||J(r0.st)!==J(rm.st)||J(r0.x)!==J(rm.x)||(r0.c||'')!==(rm.c||'')||(r0.eh||'')!==(rm.eh||'')||(r0.es||'')!==(rm.es||'')){      // a new code for a cabinet you already have: the shelves, the left-out books and the edit code follow it
+      if(rm.sh){r0.sh=rm.sh;r0.lay=1}else delete r0.sh;
+      if(rm.st){r0.st=rm.st;have.stk=JSON.parse(JSON.stringify(rm.st))}else delete r0.st;      // (the stacked cabinets: order, hidden ones, wood and colours of the host)
       if(rm.x)r0.x=rm.x;else delete r0.x;
       if(rm.c)r0.c=rm.c;else delete r0.c;
       if((r0.eh||'')!==(rm.eh||'')||(r0.es||'')!==(rm.es||'')){
@@ -4850,7 +4881,8 @@ async function rmPull(rm,editCode){
   if(r2.eh){if(editCode){if((await sha((r2.es||'')+'|'+editCode))===r2.eh)r2.un=1;else note='โค้ดแก้ไขไม่ถูกต้อง ตู้นี้ดึงมาแล้วแต่ยังแก้ไขไม่ได้ 🔒 '}}
   const nk={id:'k'+rid(),name,ic:'🌐',tone:Object.keys(TONES).find(t=>!S.cabs.some(x=>x.tone===t))||'oak',lock:null,rm:r2};
   S.cabs.push(nk);S.cd[nk.id]={cats:[],books:[],trash:[]};
-  const ap=rmApply(nk,res);
+  if(r2.st)nk.stk=JSON.parse(JSON.stringify(r2.st));
+  const ap=rmApply(nk,res,true);
   await rmSaveBooks(ap.recs);saveCabs();saveCats();rmSaveKey(rm.key);
   switchCab(nk.id);
   toast(note+'ดึงตู้ "'+name+'" แล้ว 🌐 '+ap.add+' เล่ม · อ่านได้เลย ปกกับจำนวนหน้าจะขึ้นเมื่อเปิดอ่านครั้งแรก',[],6000);
@@ -4999,6 +5031,8 @@ function cbzDlg(){
   let busy=false,stop=false,touched=false,onDrive=null,dm={},wl=null;const mb=n=>(n/1048576).toFixed(1)+' MB';
   const ov=h('div',{class:'ov','data-cbz':'1',onclick:e=>{if(e.target===ov&&!busy)ov.remove()}});ov._done=()=>{if(!busy)ov.remove()};
   const fi=h('input',{type:'file',id:'cbzFiles',accept:'.pdf,application/pdf',multiple:true,'aria-label':'เลือกไฟล์ PDF ที่จะแปลง'});
+  const outI=h('p',{class:'note sm',id:'cbzOut'},'');
+  const paintOut=()=>{outI.textContent=dl?'ที่เก็บไฟล์: พอแปลงเสร็จแต่ละเล่ม แอปจะเรียกหน้าต่างเซฟของ Claude ให้คุณเลือกที่เก็บเอง':'ที่เก็บไฟล์: ไฟล์ลงโฟลเดอร์ดาวน์โหลดของเบราว์เซอร์ (อยากเลือกที่เก็บเอง ให้เปิดตัวเลือก "ถามที่เก็บก่อนดาวน์โหลด" ในการตั้งค่าดาวน์โหลดของเบราว์เซอร์)'};
   const lv=h('select',{id:'cbzLv','aria-label':'คุณภาพของรูป'},...Object.entries(CBZ_LV).map(([k,v])=>h('option',{value:k},v.n)));lv.value='bal';
   const list=h('div',{class:'rmlist',id:'cbzList',style:'max-height:300px;min-height:150px;flex:none'}),msg=h('div',{class:'err',role:'status',id:'cbzMsg'}),sum=h('p',{class:'note sm',id:'cbzSum'});
   const keepBig=h('input',{type:'checkbox',id:'cbzKeepBig','aria-label':'เซฟแม้ใหญ่กว่าต้นฉบับ'});
@@ -5034,7 +5068,7 @@ function cbzDlg(){
     repaintStatus();selTodo();
   };
   const cl=h('button',{class:'btn alt',id:'cbzClose',onclick:()=>{if(busy){stop=true;cl.textContent='กำลังหยุด…'}else ov.remove()}},'ปิด');
-  const lock=on=>{go.disabled=fi.disabled=lv.disabled=chk.disabled=drv.disabled=keepBig.disabled=on;rows.forEach(r=>r.cb.disabled=on);bTodo.disabled=bAll.disabled=bNone.disabled=on};
+  const lock=on=>{go.disabled=fi.disabled=lv.disabled=chk.disabled=drv.disabled=keepBig.disabled=on;rows.forEach(r=>r.cb.disabled=on);bTodo.disabled=bAll.disabled=bNone.disabled=bClr.disabled=on};
   const chk=h('button',{class:'btn alt sm',id:'cbzChk',onclick:async()=>{
     drvMsg.textContent='';const f=rmFolderId(drv.value);
     if(!f){drvMsg.textContent='ลิงก์โฟลเดอร์ไม่ถูกต้อง 🔎 ใช้ลิงก์ที่ได้จาก "แชร์" ของโฟลเดอร์';return}
@@ -5051,13 +5085,17 @@ function cbzDlg(){
   }},'เช็กว่าอัปแล้วหรือยัง 🔄');
   const bTodo=h('button',{class:'btn alt sm',id:'cbzSelTodo',onclick:()=>{touched=true;selTodo()}},'เลือกที่ยังไม่ได้ทำ'),
     bAll=h('button',{class:'btn alt sm',id:'cbzSelAll',onclick:()=>{touched=true;rows.forEach(r=>r.cb.checked=true);upd()}},'เลือกทั้งหมด'),
-    bNone=h('button',{class:'btn alt sm',id:'cbzSelNone',onclick:()=>{touched=true;rows.forEach(r=>r.cb.checked=false);upd()}},'ไม่เลือก');
+    bNone=h('button',{class:'btn alt sm',id:'cbzSelNone',onclick:()=>{touched=true;rows.forEach(r=>r.cb.checked=false);upd()}},'ไม่เลือก'),
+    bClr=h('button',{class:'btn alt sm',id:'cbzClear',onclick:()=>{      // everything back to a clean start: nothing ticked, no file picked, no old result on screen
+      if(busy)return;touched=true;try{fi.value=''}catch(e){}list.querySelectorAll('.cbzpick').forEach(e=>e.remove());
+      rows.forEach(r=>{r.cb.checked=false;r.st.textContent=statusOf(r.b).t});msg.textContent='';msg.style.color='';upd();
+    }},'ล้างทั้งหมด 🧹');
   const go=h('button',{class:'btn',id:'cbzGo',onclick:async()=>{
     msg.style.color='';msg.textContent='';
     const jobs=rows.filter(r=>r.cb.checked).map(r=>({b:r.b,row:r,name:r.b.name,size:r.b.size||0}));
     const picked=[...fi.files].filter(f=>/\.pdf$/i.test(f.name)||f.type==='application/pdf');
     if(!jobs.length&&!picked.length){msg.textContent='ติ๊กเล่มที่จะแปลง หรือเลือกไฟล์ PDF จากเครื่อง 📄';return}
-    const fl=[];for(const f of picked){const st=h('span',{class:'cbzst',style:CBZ_ST},'');list.hidden=false;list.append(h('div',{class:'rmrow',style:'flex-wrap:wrap'},h('span',{style:'flex:1;min-width:0'},f.name+' (จากเครื่อง)'),st));fl.push({f,row:{st},name:f.name,size:f.size})}
+    const fl=[];for(const f of picked){const st=h('span',{class:'cbzst',style:CBZ_ST},'');list.hidden=false;list.append(h('div',{class:'rmrow cbzpick',style:'flex-wrap:wrap'},h('span',{style:'flex:1;min-width:0'},f.name+' (จากเครื่อง)'),st));fl.push({f,row:{st},name:f.name,size:f.size})}
     const all=[...jobs,...fl];
     busy=true;stop=false;lock(true);cl.textContent='หยุด';
     try{if(navigator.wakeLock)wl=await navigator.wakeLock.request('screen')}catch(e){}
@@ -5097,6 +5135,7 @@ function cbzDlg(){
       }catch(e){bad++;st.textContent=e&&e.message==='nofile'?'อ่านไฟล์ในเครื่องไม่ได้ 😢':'แปลงไม่สำเร็จ 😢'}
     }
     busy=false;lock(false);cl.textContent='ปิด';try{wl&&wl.release();wl=null}catch(e){}
+    try{fi.value=''}catch(e){}      // (the files that were picked are cleared: the next ones can be picked straight away)
     rows.forEach(r=>{if(r.st.textContent==='รอ…')r.st.textContent=statusOf(r.b).t});
     upd();
     msg.style.color=done?'var(--ok,#2c7a3f)':'';
@@ -5105,14 +5144,15 @@ function cbzDlg(){
   ov.append(h('div',{class:'dlg cab',role:'dialog','aria-label':'แปลง PDF เป็น CBZ'},h('h3',{},'แปลง PDF เป็น CBZ ⚡'),
     h('p',{class:'note sm'},'สำเนาเบาไว้อ่านเร็ว: แต่ละหน้าเก็บเป็นรูปขนาดพอดีจอ เพื่อนที่ดึงตู้จะโหลดเฉพาะหน้าที่เปิดอ่าน แอปติ๊กเล่มที่ยังไม่ได้ทำให้เอง (ข้ามหนังสือซ่อน) กดเริ่มได้เลย ไฟล์ที่ได้ต้องเอาไปอัปขึ้นไดรฟ์เองนะ (ตอนเซฟ แอปอาจถามที่เก็บทีละไฟล์)'),
     h('label',{class:'fld'},h('span',{},'คุณภาพของรูป'),lv),
+    outI,
     h('label',{class:'rmrow',style:'align-items:center'},keepBig,h('span',{},'เซฟแม้ไฟล์ CBZ จะใหญ่กว่า PDF เดิม (ปกติข้าม จะได้ไม่เปลืองพื้นที่)')),
     h('label',{class:'fld'},h('span',{},'โฟลเดอร์ CBZ บนไดรฟ์ (ใส่แล้วแอปจะรู้ว่าเล่มไหนอัปแล้ว)'),drv),keyFld,h('div',{class:'acts wrap'},chk),drvMsg,
-    sum,h('div',{class:'acts wrap'},bTodo,bAll,bNone),list,
+    sum,h('div',{class:'acts wrap'},bTodo,bAll,bNone,bClr),list,
     h('label',{class:'fld'},h('span',{},'หรือเลือกไฟล์ PDF จากเครื่อง (ไม่บังคับ)'),fi),
     h('p',{class:'note sm'},'เล่มใหญ่ (หลายร้อย MB) ใช้เวลาและแรมมาก ปล่อยทำงานไป อย่าปิดหน้านี้ · ถ้าเบราว์เซอร์ถามเรื่องดาวน์โหลดหลายไฟล์ ให้กดอนุญาต'),
     msg,h('div',{class:'acts'},cl,go)));
   document.body.append(ov);sfx('card');
-  buildRows();
+  buildRows();paintOut();setTimeout(paintOut,700);fi.addEventListener('change',()=>{list.querySelectorAll('.cbzpick').forEach(e=>e.remove());paintOut()});
   (async()=>{
     dm=await cbzDoneGet();const cfg=await cbzCfgGet();if(!ov.isConnected)return;
     repaintStatus();if(!touched)selTodo();
@@ -5153,11 +5193,19 @@ function hostDlg(){
   let cur=null;
   const buildShelves=async()=>{      // the shelves of the cabinet you picked, as lists of (short hashes of) book names that are in the folder
     if(!cur)return;cur.shelves=[];const L=refSel.value?cabL(refSel.value):null;if(!L)return;
-    const inF=new Set(cur.files.map(x=>x.h));
+    const inF=new Set(cur.files.map(x=>x.h)),own=L.books.filter(b=>!b.hid&&!b.tr&&!b.gid),hOf=new Map(),ownH=new Map();
+    for(const b of own)ownH.set(b.id,await rmNH(b.name));
+    const taken=new Set(ownH.values()),pool=new Map();
+    cur.files.forEach(x=>{if(!taken.has(x.h)&&x.size>=1024){if(!pool.has(x.size))pool.set(x.size,[]);pool.get(x.size).push(x)}});      // (the files of the folder that no book of yours is called after)
+    for(const b of own){      // a book of yours is its file by name, or (a book you renamed) by the size of its file
+      const h12=ownH.get(b.id);
+      if(inF.has(h12)){hOf.set(b.id,h12.slice(0,8));continue}
+      const q=b.size>=1024&&pool.get(b.size);if(q&&q.length)hOf.set(b.id,q.shift().h.slice(0,8));
+    }
     for(const c of L.cats){
       if(c.hid)continue;const hs=[];
-      for(const b of L.books){if(b.cat!==c.id||b.hid||b.tr||b.gid)continue;const h12=await rmNH(b.name),h8=h12.slice(0,8);if(inF.has(h12)&&!hs.includes(h8))hs.push(h8)}
-      if(hs.length)cur.shelves.push({n:c.name,h:hs.join('')});
+      for(const b of own){if(b.cat!==c.id)continue;const h8=hOf.get(b.id);if(h8&&!hs.includes(h8))hs.push(h8)}
+      if(hs.length){const o={n:c.name,h:hs.join('')};if(c.sec==='on'||c.sec==='solo')o.s=c.sec;if(typeof c.icon==='string'&&c.icon)o.i=c.icon;if(c.fav)o.f=1;cur.shelves.push(o)}
     }
   };
   const listNote=h('p',{class:'note sm',id:'rmHListNote',hidden:true},'ติ๊กถูก = แชร์ให้ดึงได้ · เล่มที่คุณซ่อนไว้ในตู้ถูกเอาติ๊กออกให้แล้ว 🙈 (รหัสเก็บแค่ค่าแฮช ไม่มีชื่อเรื่องที่ซ่อน)'),listBox=h('div',{class:'rmlist',id:'rmHList',hidden:true});
@@ -5184,8 +5232,9 @@ function hostDlg(){
     if(!cur)return;const on=cur.files.filter(x=>x.on),off=cur.files.filter(x=>!x.on);msg.style.color='';
     if(!on.length){out.hidden=cp.hidden=true;msg.textContent='ต้องแชร์อย่างน้อย 1 เล่ม ติ๊กเลือกหนังสือด้านล่างก่อน ☑️';return}
     if(off.length>400){out.hidden=cp.hidden=true;msg.textContent='เว้นไม่แชร์ได้ไม่เกิน 400 เล่ม 📚 ใส่เล่มที่ไม่ต้องการไว้นอกโฟลเดอร์แทน';return}
-    const onS=new Set(on.map(x=>x.h.slice(0,8))),sh=(cur.shelves||[]).map(s=>{let o='';for(let i=0;i+8<=s.h.length;i+=8){const k=s.h.slice(i,i+8);if(onS.has(k))o+=k}return{n:s.n,h:o}}).filter(s=>s.h);
-    out.value=rmEnc({...cur.rm,x:[...new Set(off.map(x=>x.h))],sh});out.hidden=cp.hidden=false;msg.style.color='var(--ok,#2c7a3f)';
+    const onS=new Set(on.map(x=>x.h.slice(0,8))),sh=(cur.shelves||[]).map(s=>{let o='';for(let i=0;i+8<=s.h.length;i+=8){const k=s.h.slice(i,i+8);if(onS.has(k))o+=k}return{...s,h:o}}).filter(s=>s.h);
+    const k0=refSel.value?cabOf(refSel.value):null,st=k0&&sh.length?rmStOf(k0):null;
+    out.value=rmEnc({...cur.rm,x:[...new Set(off.map(x=>x.h))],sh,...(st?{st}:{})});out.hidden=cp.hidden=false;msg.style.color='var(--ok,#2c7a3f)';
     const tops=new Set(on.map(x=>x.top&&x.top.id).filter(Boolean));
     msg.textContent='พร้อมแชร์ ✅ แชร์ '+on.length+' เล่ม ใน '+(tops.size+(on.some(x=>!x.top)?1:0))+' ชั้น'+(sh.length?' · ชั้นตามตู้ของคุณ '+sh.length+' ชั้น':'')+(cur.rm.c?' · มี CBZ '+cur.files.filter(x=>/\.cbz$/i.test(x.name)).length+' เล่ม ⚡':'')+(off.length?' · ไม่แชร์ '+off.length+' เล่ม (ซ่อนไว้ '+off.filter(x=>x.hd).length+')':'')+(cur.rm.eh?' · มีโค้ดแก้ไข':'')+(cur.missing.length?' · ขาดในไดรฟ์ '+cur.missing.length+' เล่ม (ยืนยันแล้ว)':refSel.value?' · ครบทุกเล่มในตู้ ✅':'');
   };
