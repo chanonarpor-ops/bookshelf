@@ -1247,7 +1247,7 @@ const $=(s,r=document)=>r.querySelector(s);
 const h=(t,a={},...c)=>{const e=document.createElement(t);for(const k in a){const v=a[k];if(v===false||v==null)continue;if(k==='class')e.className=v;else if(k.startsWith('on'))e.addEventListener(k.slice(2),v);else e.setAttribute(k,v===true?'':v)}c.flat().forEach(x=>{if(x!=null&&x!==false)e.append(x)});return e};
 
 /* ---------- state & small helpers ---------- */
-const APP_VER='v53';
+const APP_VER='v56';
 const S={cats:[],books:[],trash:[],cabs:[{id:'main',name:'ตู้หลัก',ic:'📚',tone:'oak',lock:null}],cab:'main',locked:false,cd:{},unl:new Set(),nav:null,rdN:null,del:false,dsel:[],sel:[],view:'all',reading:null,hd:0,muted:false,music:false,vaultOpen:false,flt:{q:'',tags:[],fav:false,rd:false,sort:'new'}};
 const R={tok:0,doc:null,book:null,io:null,uiT:0,job:false,W:0,Z:1,zv:0};
 let pend=null,openCtl=null;   // pend = the element a book is opening from; openCtl = the running opening animation
@@ -4512,7 +4512,7 @@ const rmIsBook=f=>/\.(pdf|epub|cbz)$/i.test(f.name||'')||f.mimeType==='applicati
 /* walk the folder: the first-level sub-folders are the shelves, files deeper down are put on the shelf of their first-level folder */
 const rmEmptyMsg=async r=>{try{await rmJson(r,r.f,{fields:'name',supportsAllDrives:'true'})}catch(e){return rmErr(e)}return'ไม่พบไฟล์ PDF/EPUB ในโฟลเดอร์นี้ 📭 (ว่างอยู่ หรือโฮสต์ยังไม่ได้ตั้งเป็น "ทุกคนที่มีลิงก์ ดูได้")'};
 async function rmList(r){
-  let files=[];const q=[{id:r.f,top:null,d:0}];if(r.c)q.push({id:r.c,top:null,d:0,soft:true});let nf=0,partial=false,guard=0;
+  let files=[];const q=[{id:r.f,top:null,d:0}];if(r.c)q.push({id:r.c,top:null,d:0,soft:true});let nf=0,partial=false,guard=0;const seen=new Set();      // (seen: a file is listed once · the CBZ folder may sit inside the main folder: it is read as the CBZ folder, not as a shelf)
   while(q.length){
     const cur=q.shift();let tok='';
     do{
@@ -4523,8 +4523,9 @@ async function rmList(r){
       tok=j.nextPageToken||'';
       for(const f of (j.files||[])){
         if(!f||typeof f.id!=='string'||!RM_ID.test(f.id))continue;
-        if(f.mimeType==='application/vnd.google-apps.folder'){if(cur.d<6&&nf<300){nf++;q.push({id:f.id,top:cur.top||{id:f.id,name:String(f.name||'ชั้น')},d:cur.d+1,soft:cur.soft})}else partial=true}
-        else if(rmIsBook(f)&&files.length<6000)files.push({id:f.id,name:String(f.name||'book').slice(0,300),size:Math.max(0,+f.size||0),mimeType:f.mimeType||'',top:cur.top});
+        if(f.mimeType==='application/vnd.google-apps.folder'){if(r.c&&f.id===r.c&&!cur.soft)continue;if(cur.d<6&&nf<300){nf++;q.push({id:f.id,top:cur.top||{id:f.id,name:String(f.name||'ชั้น')},d:cur.d+1,soft:cur.soft})}else partial=true}
+        else if(rmIsBook(f)&&seen.has(f.id))continue;
+        else if(rmIsBook(f)&&files.length<6000){seen.add(f.id);files.push({id:f.id,name:String(f.name||'book').slice(0,300),size:Math.max(0,+f.size||0),mimeType:f.mimeType||'',top:cur.top})}
         else if(rmIsBook(f))partial=true;
       }
     }while(tok);
@@ -4705,7 +4706,10 @@ async function rmRange(b,a,e,sig){      // bytes a..e-1 of a pulled file
 }
 async function cbzIndex(b,sig){      // the list of pictures in the zip, in page order
   const size=b.size||0;if(size<22)throw new Error('zip');
-  const tn=Math.min(size,1<<17),t0=size-tn,tail=await rmRange(b,t0,size,sig),dv=new DataView(tail.buffer,tail.byteOffset,tail.length);
+  const tn=Math.min(size,1<<17),t0=size-tn,HN=393216;let tail,head=null;
+  if(size<=tn+HN){const all=await rmRange(b,0,size,sig);tail=all.subarray(t0);head=all}      // (a small file: one request)
+  else{const r=await Promise.all([rmRange(b,t0,size,sig),rmRange(b,0,HN,sig).catch(er=>{if(er&&er.name==='AbortError')throw er;return null})]);tail=r[0];head=r[1]}      // (the end of the zip and the first pictures come together, not one after the other)
+  const dv=new DataView(tail.buffer,tail.byteOffset,tail.length);
   let e=-1;for(let i=tail.length-22;i>=0;i--)if(dv.getUint32(i,true)===0x06054b50){e=i;break}
   if(e<0)throw new Error('zip');
   const cnt=dv.getUint16(e+10,true),cs=dv.getUint32(e+12,true),co=dv.getUint32(e+16,true);
@@ -4719,7 +4723,23 @@ async function cbzIndex(b,sig){      // the list of pictures in the zip, in page
   }
   ens.sort((a,c)=>cbNat.compare(a.name,c.name));
   if(!ens.length)throw new Error('zip');
+  Object.defineProperty(ens,'head',{value:head,enumerable:false});
   return ens;
+}
+async function cbzPages(b,ens,list,sig){      // several pictures that sit next to each other in the zip: ONE request. Gives Map(index -> bytes); one that did not fit is simply missing
+  const out=new Map();
+  const a=Math.min(...list.map(i=>ens[i].lho)),e=Math.min(b.size,Math.max(...list.map(i=>{const en=ens[i];return en.lho+30+en.nl+en.xl+256+en.csz})));
+  const u=await rmRange(b,a,e,sig),dv=new DataView(u.buffer,u.byteOffset,u.length);
+  for(const i of list){
+    const en=ens[i],o=en.lho-a;
+    if(o<0||o+30>u.length||dv.getUint32(o,true)!==0x04034b50)continue;
+    const ds=o+30+dv.getUint16(o+26,true)+dv.getUint16(o+28,true);
+    if(ds+en.csz>u.length)continue;
+    const d=u.slice(ds,ds+en.csz);
+    try{out.set(i,en.meth===0?d:en.meth===8?await inflateRaw(d):null)}catch(er){}
+    if(!out.get(i))out.delete(i);
+  }
+  return out;
 }
 async function cbzPage(b,en,sig){      // the bytes of one picture
   const a=en.lho,e=Math.min(b.size,a+30+en.nl+en.xl+256+en.csz);let u=await rmRange(b,a,e,sig),dv=new DataView(u.buffer,u.byteOffset,u.length);
@@ -4731,21 +4751,43 @@ async function cbzPage(b,en,sig){      // the bytes of one picture
 }
 async function rmCbz(b,sig,lite){      // a book of pictures that works like a pdf.js document for the reader (lite: nothing is fetched ahead)
   const ic=new AbortController();if(sig){if(sig.aborted)ic.abort();else sig.addEventListener('abort',()=>ic.abort(),{once:true})}
-  const ens=await cbzIndex(b,ic.signal),cache=new Map(),pend=new Map(),qu=[];let run=0;
-  const pump=()=>{while(run<3&&qu.length){run++;const j=qu.shift();j.f().then(j.ok,j.no).finally(()=>{run--;pump()})}};
-  const slot=f=>new Promise((ok,no)=>{qu.push({f,ok,no});pump()});
+  const ens=await cbzIndex(b,ic.signal),cache=new Map(),pend=new Map(),jobs=new Map();let qu=[],run=0;
+  const put=(n,u)=>{cache.set(n,u);if(cache.size>40)cache.delete(cache.keys().next().value)};
+  const pump=()=>{while(run<3&&qu.length){run++;const j=qu.shift();j.f().then(j.ok,j.no).finally(()=>{run--;(j.ns||[]).forEach(n=>{if(jobs.get(n)===j)jobs.delete(n)});pump()})}};
+  const slot=(f,pre,ns)=>new Promise((ok,no)=>{const j={f,ok,no,pre,ns};(ns||[]).forEach(n=>jobs.set(n,j));if(pre)qu.push(j);else qu.unshift(j);pump()});      // (a picture that is wanted now goes before the ones that are only fetched ahead)
+  const dropPre=()=>{const keep=[];for(const j of qu){if(j.pre){(j.ns||[]).forEach(n=>{pend.delete(n);if(jobs.get(n)===j)jobs.delete(n)});j.no(new Error('drop'))}else keep.push(j)}qu=keep};      // (the reader moved on: pictures only wanted ahead of the old place are not fetched any more)
+  const hd=ens.head;
+  if(hd&&hd.length>=30){      // the first pictures came with the end of the zip: no second trip for them
+    const dh=new DataView(hd.buffer,hd.byteOffset,hd.length);let seeded=0;
+    for(let i=0;i<ens.length&&seeded<6;i++){
+      const en=ens[i],o=en.lho;if(o+30>hd.length||dh.getUint32(o,true)!==0x04034b50)continue;
+      const ds=o+30+dh.getUint16(o+26,true)+dh.getUint16(o+28,true);if(ds+en.csz>hd.length||en.meth!==0)continue;      // (stored pictures only: a deflated one is rare and is fetched as before)
+      put(i+1,hd.slice(ds,ds+en.csz));seeded++;
+    }
+  }
   const bytes=n=>{
     if(cache.has(n)){const v=cache.get(n);cache.delete(n);cache.set(n,v);return Promise.resolve(v)}
-    if(pend.has(n))return pend.get(n);
-    const p=slot(()=>cbzPage(b,ens[n-1],ic.signal)).then(u=>{pend.delete(n);cache.set(n,u);if(cache.size>40)cache.delete(cache.keys().next().value);return u},er=>{pend.delete(n);throw er});
+    if(pend.has(n)){const j=jobs.get(n),k=j?qu.indexOf(j):-1;if(k>=0&&j.pre){j.pre=false;qu.splice(k,1);qu.unshift(j)}return pend.get(n)}      // (something that was only fetched ahead is wanted now: it moves to the front)
+    const p=slot(()=>cbzPage(b,ens[n-1],ic.signal),false,[n]).then(u=>{if(pend.get(n)===p)pend.delete(n);put(n,u);return u},er=>{if(pend.get(n)===p)pend.delete(n);throw er});
     pend.set(n,p);return p;
+  };
+  const prefetch=ns=>{      // pictures wanted soon: the ones that sit next to each other come in one request
+    const need=ns.filter(n=>n>=1&&n<=ens.length&&!cache.has(n)&&!pend.has(n));if(!need.length)return;
+    const idx=need.map(n=>n-1).sort((x,y)=>ens[x].lho-ens[y].lho),runs=[];let cur=null;
+    for(const i of idx){const en=ens[i],end=en.lho+30+en.nl+en.xl+en.csz;
+      if(cur&&en.lho-cur.end<=65536&&end-cur.a<=(3<<20)){cur.list.push(i);cur.end=Math.max(cur.end,end)}else{cur={a:en.lho,end,list:[i]};runs.push(cur)}}
+    for(const r of runs){
+      if(r.list.length===1){const n=r.list[0]+1,p=slot(()=>cbzPage(b,ens[n-1],ic.signal),true,[n]).then(u=>{if(pend.get(n)===p)pend.delete(n);put(n,u);return u},er=>{if(pend.get(n)===p)pend.delete(n);throw er});pend.set(n,p);p.catch(()=>{});continue}
+      const gp=slot(()=>cbzPages(b,ens,r.list,ic.signal),true,r.list.map(i=>i+1));gp.catch(()=>{});
+      for(const i of r.list){const n=i+1,p=gp.then(async m=>{let u=m.get(i);if(!u)u=await cbzPage(b,ens[i],ic.signal);if(pend.get(n)===p)pend.delete(n);put(n,u);return u},er=>{if(pend.get(n)===p)pend.delete(n);throw er});pend.set(n,p);p.catch(()=>{})}
+    }
   };
   const bmp=async n=>createImageBitmap(new Blob([await bytes(n)],{type:CB_MIME[ens[n-1].name.split('.').pop().toLowerCase()]||'image/jpeg'}));
   const doc={numPages:ens.length,cbz:1,
     async getPage(n){
       if(!(n>=1&&n<=ens.length))throw new Error('page');
+      if(!lite){dropPre();bytes(n).catch(()=>{});prefetch([n+1,n+2,n+3,n+4])}      // (the next pages are asked for at the same time as this one, not after it)
       const m=await bmp(n),w=m.width,hh=m.height;m.close&&m.close();
-      if(!lite)for(let k=1;k<=3;k++)if(n+k<=ens.length)bytes(n+k).catch(()=>{});      // (the next pages come while this one is read)
       return{
         getViewport:({scale})=>({width:w*scale,height:hh*scale,scale}),
         render:({canvasContext:x,viewport:vp})=>{
@@ -4890,13 +4932,34 @@ function zipStore(files){
   return new Blob([...parts,...cd,ed.buffer],{type:'application/vnd.comicbook+zip'});
 }
 const CBZ_LV={high:{n:'ละเอียดมาก (ไม่ย่อ ไฟล์ใหญ่สุด)',w:2200,q:.92},bal:{n:'สมดุล (แนะนำ)',w:1500,q:.82},small:{n:'ประหยัดที่ (เล็กสุด)',w:1000,q:.7}};
+async function cbzNativePpu(doc){      // scans: the pages are one big picture each; how many pixels per page unit that picture has (0 when the pages are not like that). A page is never drawn larger than this: it would only make the file bigger
+  try{
+    const O=pdfjsLib.OPS,n=doc.numPages,pick=[...new Set([Math.min(2,n),Math.ceil(n/2),Math.max(1,n-1)])],vals=[];
+    const mul=(a,c)=>[a[0]*c[0]+a[1]*c[2],a[0]*c[1]+a[1]*c[3],a[2]*c[0]+a[3]*c[2],a[2]*c[1]+a[3]*c[3],a[4]*c[0]+a[5]*c[2]+c[4],a[4]*c[1]+a[5]*c[3]+c[5]];
+    for(const pn of pick){
+      const pg=await doc.getPage(pn),vw=pg.view,pw=Math.abs(vw[2]-vw[0]),ph=Math.abs(vw[3]-vw[1]),ol=await pg.getOperatorList();
+      let m=[1,0,0,1,0,0],best=0;const st=[];
+      for(let k=0;k<ol.fnArray.length;k++){
+        const f=ol.fnArray[k],a=ol.argsArray[k];
+        if(f===O.save)st.push(m.slice());else if(f===O.restore){if(st.length)m=st.pop()}else if(f===O.transform&&a&&a.length>=6)m=mul(a,m);
+        else if(f===O.paintImageXObject||f===O.paintInlineImageXObject){
+          const px=f===O.paintImageXObject?+a[1]:+((a[0]&&a[0].width)||0),uw=Math.hypot(m[0],m[1]),uh=Math.hypot(m[2],m[3]);
+          if(px>0&&uw>0&&uw*uh>=0.5*pw*ph)best=Math.max(best,px/uw);      // (a picture that covers at least half of the page)
+        }
+      }
+      pg.cleanup&&pg.cleanup();if(!(best>0))return 0;vals.push(best);
+    }
+    vals.sort((x,y)=>x-y);return vals[vals.length>>1]||0;
+  }catch(e){return 0}
+}
 async function pdfToCbz(bytes,lv,prog,stop){
   if(!await ready())throw new Error('lib');
   const doc=await pdfjsLib.getDocument({data:bytes}).promise,n=doc.numPages,files=[];
   try{
+    const ppu=await cbzNativePpu(doc);
     for(let i=1;i<=n;i++){
       if(stop&&stop())return null;
-      const page=await doc.getPage(i),v0=page.getViewport({scale:1}),vp=page.getViewport({scale:Math.min(lv.w/v0.width,4)});
+      const page=await doc.getPage(i),v0=page.getViewport({scale:1}),vp=page.getViewport({scale:Math.min(lv.w/v0.width,4,ppu||99)});
       const c=document.createElement('canvas');c.width=Math.max(1,Math.round(vp.width));c.height=Math.max(1,Math.round(vp.height));
       const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);
       await page.render({canvasContext:x,viewport:vp}).promise;
@@ -4908,48 +4971,160 @@ async function pdfToCbz(bytes,lv,prog,stop){
   }finally{kill(doc)}
   return zipStore(files);
 }
+/* the CBZ converter: it lists the PDFs of your own cabinets (not the hidden ones, not locked cabinets), ticks the ones with no CBZ yet and converts them one after another */
+const cbzDoneGet=async()=>{try{return(await idbReq('kv','readonly',s=>s.get('cbzdone')))||{}}catch(e){return{}}};      // { book name (as compared): {t,lv,o} } what this device has converted
+const cbzDoneSave=m=>idbReq('kv','readwrite',s=>s.put(m,'cbzdone'));
+const cbzCfgGet=async()=>{try{return(await idbReq('kv','readonly',s=>s.get('cbzcfg')))||{}}catch(e){return{}}};      // { c: id of the Drive folder that holds the CBZ files }
+const cbzCfgSave=c=>idbReq('kv','readwrite',s=>s.put({c},'cbzcfg'));
+const CBZ_ST='flex-basis:100%;padding-left:28px;font-size:13px;opacity:.9';
+const CBZ_MINBIG=262144;      // (a CBZ under 256 KB is never skipped for being bigger: the sizes are too small to matter)
+function cbzBooks(){
+  const list=[];let hid=0,lk=0;
+  for(const k of S.cabs){
+    if(rmOf(k))continue;      // a pulled cabinet holds the host's books
+    if(k.lock&&!S.unl.has(k.id)){lk++;continue}
+    const L=cabL(k.id);if(!L)continue;
+    const hc=new Set(L.cats.filter(c=>c.hid).map(c=>c.id));
+    for(const b of L.books){
+      if(b.epub||b.cbz||b.gid||b.miss)continue;
+      if(b.hid||hc.has(b.cat)){hid++;continue}      // hidden books are never touched
+      list.push({b,k});
+    }
+  }
+  list.sort((x,y)=>S.cabs.indexOf(x.k)-S.cabs.indexOf(y.k)||coll.compare(x.b.name,y.b.name));
+  return{list,hid,lk,multi:new Set(list.map(x=>x.k.id)).size>1};
+}
 function cbzDlg(){
   document.querySelectorAll('.ov[data-cbz]').forEach(o=>o.remove());
-  let busy=false,stop=false;const mb=n=>(n/1048576).toFixed(1)+' MB';
+  let busy=false,stop=false,touched=false,onDrive=null,dm={},wl=null;const mb=n=>(n/1048576).toFixed(1)+' MB';
   const ov=h('div',{class:'ov','data-cbz':'1',onclick:e=>{if(e.target===ov&&!busy)ov.remove()}});ov._done=()=>{if(!busy)ov.remove()};
   const fi=h('input',{type:'file',id:'cbzFiles',accept:'.pdf,application/pdf',multiple:true,'aria-label':'เลือกไฟล์ PDF ที่จะแปลง'});
   const lv=h('select',{id:'cbzLv','aria-label':'คุณภาพของรูป'},...Object.entries(CBZ_LV).map(([k,v])=>h('option',{value:k},v.n)));lv.value='bal';
-  const list=h('div',{class:'rmlist',id:'cbzList',hidden:true}),msg=h('div',{class:'err',role:'status',id:'cbzMsg'});
+  const list=h('div',{class:'rmlist',id:'cbzList',style:'max-height:300px;min-height:150px;flex:none'}),msg=h('div',{class:'err',role:'status',id:'cbzMsg'}),sum=h('p',{class:'note sm',id:'cbzSum'});
+  const keepBig=h('input',{type:'checkbox',id:'cbzKeepBig','aria-label':'เซฟแม้ใหญ่กว่าต้นฉบับ'});
+  const drv=h('input',{type:'text',id:'cbzDrv',placeholder:'ลิงก์โฟลเดอร์ CBZ บนไดรฟ์ (ไม่ใส่ก็ได้)','aria-label':'ลิงก์โฟลเดอร์ CBZ บนไดรฟ์',autocomplete:'off',spellcheck:'false'});
+  const keyIn=h('input',{type:'text',id:'cbzKey',placeholder:'Google API key (AIza…)','aria-label':'Google API key',autocomplete:'off',spellcheck:'false'});
+  const keyFld=h('label',{class:'fld',id:'cbzKeyFld',hidden:true},h('span',{},'Google API key'),keyIn);
+  const drvMsg=h('div',{class:'note sm',id:'cbzDrvMsg',role:'status'});
+  const rows=[];      // { b, cb, st, name }
+  const key0=n=>rmNK(n);
+  const statusOf=b=>{
+    const k=key0(b.name);
+    if(onDrive&&onDrive.has(k))return{t:'✅ มีในไดรฟ์แล้ว',todo:false};
+    if(dm[k]&&dm[k].skip)return{t:'⏭️ ข้าม: CBZ ใหญ่กว่า PDF เดิม ('+dm[k].skip+'%)',todo:false};
+    if(dm[k]&&dm[k].sv)return{t:onDrive?'📥 แปลงแล้ว (ยังไม่เจอในไดรฟ์ รออัปอยู่)':'📥 แปลงแล้วในเครื่องนี้',todo:false};
+    return{t:'⏳ ยังไม่ได้ทำ',todo:true};
+  };
+  const upd=()=>{
+    const on=rows.filter(r=>r.cb.checked);
+    sum.textContent=rows.length?('ติ๊กไว้ '+on.length+' เล่ม · รวม '+mb(on.reduce((a,r)=>a+(r.b.size||0),0))+' (ในตู้ '+rows.length+' เล่ม'+(info.hid?' · ข้ามหนังสือซ่อน '+info.hid+' เล่ม':'')+(info.lk?' · ข้ามตู้ที่ล็อก '+info.lk+' ตู้':'')+')'):'ยังไม่มีไฟล์ PDF ในตู้ของคุณ'+(info.hid?' (ข้ามหนังสือซ่อน '+info.hid+' เล่ม)':'');
+    go.textContent=on.length?'เริ่มแปลง '+on.length+' เล่ม ⚡':'เริ่มแปลง ⚡';
+  };
+  const selTodo=()=>{rows.forEach(r=>{r.cb.checked=statusOf(r.b).todo});upd()};
+  const repaintStatus=()=>{rows.forEach(r=>{r.st.textContent=statusOf(r.b).t})};
+  let info=cbzBooks();
+  const buildRows=()=>{
+    info=cbzBooks();list.replaceChildren();rows.length=0;
+    list.hidden=!info.list.length;
+    for(const {b,k} of info.list){
+      const cb=h('input',{type:'checkbox','data-bid':b.id,'aria-label':b.name,onchange:()=>{touched=true;upd()}}),st=h('span',{class:'cbzst',style:CBZ_ST},'');
+      rows.push({b,cb,st});
+      list.append(h('label',{class:'rmrow',style:'flex-wrap:wrap'},cb,h('span',{style:'flex:1;min-width:0'},b.name+(b.size?' ('+mb(b.size)+')':'')+(info.multi?' · '+k.name:'')),st));
+    }
+    repaintStatus();selTodo();
+  };
   const cl=h('button',{class:'btn alt',id:'cbzClose',onclick:()=>{if(busy){stop=true;cl.textContent='กำลังหยุด…'}else ov.remove()}},'ปิด');
+  const lock=on=>{go.disabled=fi.disabled=lv.disabled=chk.disabled=drv.disabled=keepBig.disabled=on;rows.forEach(r=>r.cb.disabled=on);bTodo.disabled=bAll.disabled=bNone.disabled=on};
+  const chk=h('button',{class:'btn alt sm',id:'cbzChk',onclick:async()=>{
+    drvMsg.textContent='';const f=rmFolderId(drv.value);
+    if(!f){drvMsg.textContent='ลิงก์โฟลเดอร์ไม่ถูกต้อง 🔎 ใช้ลิงก์ที่ได้จาก "แชร์" ของโฟลเดอร์';return}
+    const key=(rmSavedKey()||keyIn.value).trim();
+    if(!RM_KEY.test(key)){keyFld.hidden=false;drvMsg.textContent='ต้องใช้ Google API key เพื่ออ่านโฟลเดอร์ใส่ในช่องข้างล่าง 🔑';return}
+    chk.disabled=true;drvMsg.textContent='กำลังเช็กโฟลเดอร์… ⏳';
+    try{
+      const res=await rmList({f,key,n:''});
+      onDrive=new Set(res.files.filter(x=>/\.cbz$/i.test(x.name)).map(x=>rmNK(x.name)));rmSaveKey(key);cbzCfgSave(f).catch(()=>{});
+      drvMsg.textContent='ในโฟลเดอร์มี CBZ '+onDrive.size+' เล่ม'+(res.partial?' (อ่านได้ไม่ครบ)':'');
+      repaintStatus();if(!touched)selTodo();else upd();
+    }catch(e){drvMsg.textContent=rmErr(e)}
+    chk.disabled=busy;
+  }},'เช็กว่าอัปแล้วหรือยัง 🔄');
+  const bTodo=h('button',{class:'btn alt sm',id:'cbzSelTodo',onclick:()=>{touched=true;selTodo()}},'เลือกที่ยังไม่ได้ทำ'),
+    bAll=h('button',{class:'btn alt sm',id:'cbzSelAll',onclick:()=>{touched=true;rows.forEach(r=>r.cb.checked=true);upd()}},'เลือกทั้งหมด'),
+    bNone=h('button',{class:'btn alt sm',id:'cbzSelNone',onclick:()=>{touched=true;rows.forEach(r=>r.cb.checked=false);upd()}},'ไม่เลือก');
   const go=h('button',{class:'btn',id:'cbzGo',onclick:async()=>{
     msg.style.color='';msg.textContent='';
-    const fs=[...fi.files].filter(f=>/\.pdf$/i.test(f.name)||f.type==='application/pdf');
-    if(!fs.length){msg.textContent='เลือกไฟล์ PDF ก่อนนะ 📄';return}
-    busy=true;stop=false;go.disabled=fi.disabled=lv.disabled=true;cl.textContent='หยุด';list.hidden=false;list.replaceChildren();
-    const rows=fs.map(f=>{const st=h('span',{},'รอ…');list.append(h('div',{class:'rmrow'},h('span',{},f.name+' — '),st));return st});
-    let tin=0,tout=0,done=0;
-    for(let i=0;i<fs.length&&!stop;i++){
-      const f=fs[i];
+    const jobs=rows.filter(r=>r.cb.checked).map(r=>({b:r.b,row:r,name:r.b.name,size:r.b.size||0}));
+    const picked=[...fi.files].filter(f=>/\.pdf$/i.test(f.name)||f.type==='application/pdf');
+    if(!jobs.length&&!picked.length){msg.textContent='ติ๊กเล่มที่จะแปลง หรือเลือกไฟล์ PDF จากเครื่อง 📄';return}
+    const fl=[];for(const f of picked){const st=h('span',{class:'cbzst',style:CBZ_ST},'');list.hidden=false;list.append(h('div',{class:'rmrow',style:'flex-wrap:wrap'},h('span',{style:'flex:1;min-width:0'},f.name+' (จากเครื่อง)'),st));fl.push({f,row:{st},name:f.name,size:f.size})}
+    const all=[...jobs,...fl];
+    busy=true;stop=false;lock(true);cl.textContent='หยุด';
+    try{if(navigator.wakeLock)wl=await navigator.wakeLock.request('screen')}catch(e){}
+    all.forEach(j=>{j.row.st.textContent='รอ…'});
+    let tin=0,tout=0,done=0,bad=0,skipped=0,declined=false;
+    for(let i=0;i<all.length&&!stop;i++){
+      const j=all[i],st=j.row.st;
       try{
-        rows[i].textContent='กำลังอ่านไฟล์…';
-        const bytes=new Uint8Array(await f.arrayBuffer());
-        const bl=await pdfToCbz(bytes,CBZ_LV[lv.value],(p,n)=>{rows[i].textContent='หน้า '+p+' / '+n},()=>stop);
-        if(!bl){rows[i].textContent='หยุดแล้ว';break}
-        tin+=f.size;tout+=bl.size;done++;
-        rows[i].textContent='เสร็จ ✅ '+mb(bl.size)+' (เดิม '+mb(f.size)+' → '+Math.round(bl.size/Math.max(1,f.size)*100)+'%)';
-        const a=h('a',{href:URL.createObjectURL(bl),download:f.name.replace(/\.pdf$/i,'')+'.cbz'});document.body.append(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},8000);
-      }catch(e){rows[i].textContent='แปลงไม่สำเร็จ 😢'}
+        st.textContent='กำลังอ่านไฟล์…';
+        const load=async()=>{const u=j.b?await getBytes(j.b.id):new Uint8Array(await j.f.arrayBuffer());if(!u)throw new Error('nofile');return u};      // (pdf.js takes the bytes away: a second try loads them again)
+        let lk=lv.value,bl=await pdfToCbz(await load(),CBZ_LV[lk],(p,n)=>{st.textContent='หน้า '+p+' / '+n},()=>stop);
+        if(!bl){st.textContent='หยุดแล้ว';break}
+        const big=x=>!!j.size&&x.size>j.size*0.98&&x.size>CBZ_MINBIG&&!keepBig.checked;
+        if(big(bl)&&lk!=='small'){      // bigger than the PDF: one more try with the smallest level
+          st.textContent='ใหญ่กว่าต้นฉบับ ('+Math.round(bl.size/j.size*100)+'%) ลองบีบให้เล็กลง…';lk='small';
+          const b2=await pdfToCbz(await load(),CBZ_LV.small,(p,n)=>{st.textContent='บีบอีกรอบ หน้า '+p+' / '+n},()=>stop);
+          if(!b2){st.textContent='หยุดแล้ว';break}
+          bl=b2;
+        }
+        if(big(bl)){      // still bigger: it is not saved, so no space is wasted
+          const pc=Math.round(bl.size/j.size*100);skipped++;
+          st.textContent='ข้าม ⏭️ CBZ ใหญ่กว่า PDF เดิม ('+pc+'%) ไม่เซฟเพื่อไม่ให้เปลืองพื้นที่';
+          dm[key0(j.name)]={t:Date.now(),lv:lk,o:bl.size,skip:pc};await cbzDoneSave(dm).catch(()=>{});
+          if(j.b)j.row.cb.checked=false;
+          continue;
+        }
+        st.textContent='กำลังเซฟไฟล์… 💾';
+        let saved=false;
+        try{saved=await ntDeliver(bl,j.name.replace(/\.pdf$/i,'')+'.cbz')}      // (the same save the rest of the app uses: it works inside the Claude app too)
+        catch(e){bad++;st.textContent='เซฟไฟล์ลงเครื่องไม่สำเร็จ 😢';continue}
+        if(!saved){st.textContent='คุณยกเลิกการเซฟไฟล์นี้ ไม่นับว่าแปลงแล้ว ⏹️';declined=true;stop=true;break}
+        tin+=j.size;tout+=bl.size;done++;
+        st.textContent='เสร็จ ✅ '+mb(bl.size)+(j.size?' (เดิม '+mb(j.size)+(j.size>200000?' → '+Math.round(bl.size/j.size*100)+'%':'')+')':'')+' · เซฟแล้ว';
+        dm[key0(j.name)]={t:Date.now(),lv:lk,o:bl.size,sv:1};await cbzDoneSave(dm).catch(()=>{});      // (only a file that was really saved counts as done)
+        if(j.b)j.row.cb.checked=false;
+        await new Promise(r=>setTimeout(r,500));      // (a short gap between downloads: browsers ask once before saving several files)
+      }catch(e){bad++;st.textContent=e&&e.message==='nofile'?'อ่านไฟล์ในเครื่องไม่ได้ 😢':'แปลงไม่สำเร็จ 😢'}
     }
-    busy=false;go.disabled=fi.disabled=lv.disabled=false;cl.textContent='ปิด';
+    busy=false;lock(false);cl.textContent='ปิด';try{wl&&wl.release();wl=null}catch(e){}
+    rows.forEach(r=>{if(r.st.textContent==='รอ…')r.st.textContent=statusOf(r.b).t});
+    upd();
     msg.style.color=done?'var(--ok,#2c7a3f)':'';
-    msg.textContent=done?'แปลงเสร็จ '+done+' เล่ม · รวม '+mb(tout)+' (เดิม '+mb(tin)+') · ไฟล์ .cbz อยู่ในโฟลเดอร์ดาวน์โหลดของเครื่อง เอาไปอัปขึ้นโฟลเดอร์ใน Google Drive ได้เลย':'ยังไม่มีเล่มที่แปลงเสร็จ';
+    msg.textContent=(done?'แปลงเสร็จ '+done+' เล่ม · รวม '+mb(tout)+(tin?' (เดิม '+mb(tin)+')':'')+' · ไฟล์ .cbz '+(dl?'อยู่ตามที่คุณเลือกตอนเซฟ':'อยู่ในโฟลเดอร์ดาวน์โหลดของเครื่อง')+' เอาไปอัปขึ้นโฟลเดอร์ CBZ บนไดรฟ์ได้เลย (ชื่อไฟล์ต้องไม่แก้)':'ยังไม่ได้แปลงเล่มไหนเลย')+(skipped?' · ข้าม '+skipped+' เล่ม (ใหญ่กว่า PDF เดิม ไม่เซฟ)':'')+(bad?' · ไม่สำเร็จ '+bad+' เล่ม':'')+(declined?' · หยุดเพราะคุณยกเลิกการเซฟ':stop?' · หยุดไว้ก่อน':'');
   }},'เริ่มแปลง ⚡');
   ov.append(h('div',{class:'dlg cab',role:'dialog','aria-label':'แปลง PDF เป็น CBZ'},h('h3',{},'แปลง PDF เป็น CBZ ⚡'),
-    h('p',{class:'note sm'},'สำเนาเบาไว้อ่านเร็ว: แต่ละหน้าเก็บเป็นรูปขนาดพอดีจอ เพื่อนที่ดึงตู้จะโหลดเฉพาะหน้าที่เปิดอ่าน (ไม่ต้องโหลดทั้งเล่ม) ต้นฉบับ PDF ไม่ถูกแตะ ไฟล์ .cbz จะเซฟลงเครื่อง แล้วคุณอัปขึ้น Google Drive เอง (ใส่โฟลเดอร์แยกได้ ใช้พื้นที่ไดรฟ์เพิ่ม)'),
-    h('label',{class:'fld'},h('span',{},'เลือกไฟล์ PDF (เลือกได้หลายเล่ม)'),fi),h('label',{class:'fld'},h('span',{},'คุณภาพของรูป'),lv),
-    msg,list,h('div',{class:'acts'},cl,go)));
+    h('p',{class:'note sm'},'สำเนาเบาไว้อ่านเร็ว: แต่ละหน้าเก็บเป็นรูปขนาดพอดีจอ เพื่อนที่ดึงตู้จะโหลดเฉพาะหน้าที่เปิดอ่าน แอปติ๊กเล่มที่ยังไม่ได้ทำให้เอง (ข้ามหนังสือซ่อน) กดเริ่มได้เลย ไฟล์ที่ได้ต้องเอาไปอัปขึ้นไดรฟ์เองนะ (ตอนเซฟ แอปอาจถามที่เก็บทีละไฟล์)'),
+    h('label',{class:'fld'},h('span',{},'คุณภาพของรูป'),lv),
+    h('label',{class:'rmrow',style:'align-items:center'},keepBig,h('span',{},'เซฟแม้ไฟล์ CBZ จะใหญ่กว่า PDF เดิม (ปกติข้าม จะได้ไม่เปลืองพื้นที่)')),
+    h('label',{class:'fld'},h('span',{},'โฟลเดอร์ CBZ บนไดรฟ์ (ใส่แล้วแอปจะรู้ว่าเล่มไหนอัปแล้ว)'),drv),keyFld,h('div',{class:'acts wrap'},chk),drvMsg,
+    sum,h('div',{class:'acts wrap'},bTodo,bAll,bNone),list,
+    h('label',{class:'fld'},h('span',{},'หรือเลือกไฟล์ PDF จากเครื่อง (ไม่บังคับ)'),fi),
+    h('p',{class:'note sm'},'เล่มใหญ่ (หลายร้อย MB) ใช้เวลาและแรมมาก ปล่อยทำงานไป อย่าปิดหน้านี้ · ถ้าเบราว์เซอร์ถามเรื่องดาวน์โหลดหลายไฟล์ ให้กดอนุญาต'),
+    msg,h('div',{class:'acts'},cl,go)));
   document.body.append(ov);sfx('card');
+  buildRows();
+  (async()=>{
+    dm=await cbzDoneGet();const cfg=await cbzCfgGet();if(!ov.isConnected)return;
+    repaintStatus();if(!touched)selTodo();
+    if(cfg.c){drv.value='https://drive.google.com/drive/folders/'+cfg.c;if(RM_KEY.test(rmSavedKey()))chk.click()}
+  })();
 }
 function hostDlg(){
   const ov=h('div',{class:'ov','data-rm':'1',onclick:e=>{if(e.target===ov)ov.remove()}});ov._done=()=>ov.remove();
   const keyIn=h('input',{type:'text',id:'rmHKey',placeholder:'Google API key (AIza…)','aria-label':'Google API key',autocomplete:'off',spellcheck:'false'});keyIn.value=rmSavedKey();
   const fIn=h('input',{type:'text',id:'rmHFolder',placeholder:'ลิงก์โฟลเดอร์ Google Drive','aria-label':'ลิงก์โฟลเดอร์ Google Drive',autocomplete:'off',spellcheck:'false'});
   const cIn=h('input',{type:'text',id:'rmHCbz',placeholder:'ลิงก์โฟลเดอร์ไฟล์ CBZ (ถ้าแยกไว้ ไม่ใส่ก็ได้)','aria-label':'ลิงก์โฟลเดอร์ไฟล์ CBZ',autocomplete:'off',spellcheck:'false'});
+  cbzCfgGet().then(c=>{if(c.c&&!cIn.value)cIn.value='https://drive.google.com/drive/folders/'+c.c});
   const nIn=h('input',{type:'text',id:'rmHName',maxlength:'30',placeholder:'ชื่อตู้ (ไม่ใส่ก็ได้ ใช้ชื่อโฟลเดอร์)','aria-label':'ชื่อตู้ที่แชร์',autocomplete:'off'});
   const eIn=h('input',{type:'text',id:'rmHEdit',placeholder:'โค้ดแก้ไข (ไม่ใส่ก็ได้)','aria-label':'โค้ดแก้ไข',autocomplete:'off',spellcheck:'false'});
   const msg=h('div',{class:'err',role:'alert',id:'rmHMsg'}),out=h('textarea',{id:'rmHOut',rows:'4',readonly:true,hidden:true,'aria-label':'รหัสแชร์'}),
@@ -4959,7 +5134,7 @@ function hostDlg(){
     const key=keyIn.value.trim(),f=rmFolderId(fIn.value);
     if(!RM_KEY.test(key)){msg.textContent='ใส่ Google API key ให้ครบก่อน 🔑 (ดูวิธีสร้างด้านล่าง)';return}
     if(!f){msg.textContent='ลิงก์โฟลเดอร์ไม่ถูกต้อง 🔎 ใช้ลิงก์ที่ได้จาก "แชร์" ของโฟลเดอร์';return}
-    const cf=cIn.value.trim()?rmFolderId(cIn.value):'';
+    const cf=cIn.value.trim()?rmFolderId(cIn.value):'';if(cf)cbzCfgSave(cf).catch(()=>{});      // (the converter remembers the CBZ folder)
     if(cIn.value.trim()&&!cf){msg.textContent='ลิงก์โฟลเดอร์ CBZ ไม่ถูกต้อง 🔎';return}
     mk.disabled=true;msg.textContent='กำลังตรวจโฟลเดอร์… ⏳';
     try{
