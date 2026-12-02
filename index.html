@@ -566,6 +566,11 @@ body.lk .sbar,body.lk aside{display:none}
 .ctone{width:34px;height:34px;border-radius:50%;border:0;box-shadow:inset 0 0 0 2px rgba(0,0,0,.25)}
 .ctone.on{box-shadow:0 0 0 3px var(--gold),inset 0 0 0 2px rgba(0,0,0,.25)}
 .dlg.cab{width:min(460px,100%)}
+body.rmlk .ed,body.rmlk .ledit,body.rmlk #delMode,body.rmlk .grip,body.rmlk #nav .tab.new{display:none!important}
+#rmCode,#rmHOut{width:100%;box-sizing:border-box;padding:10px;border-radius:10px;border:2px solid var(--muted);background:#fff;font:13px/1.4 ui-monospace,Menlo,monospace;color:#2a2418;resize:vertical;word-break:break-all}
+.rmlist{width:100%;max-height:220px;overflow:auto;box-sizing:border-box;border:1.5px solid var(--muted);border-radius:10px;padding:6px 8px;display:flex;flex-direction:column;gap:6px;font-size:14px}.rmlist[hidden]{display:none}
+.rmrow{display:flex;gap:8px;align-items:flex-start;word-break:break-all}.rmrow input{width:20px;height:20px;flex:none;margin:0}.rmrow.hd span{opacity:.7}
+.rmhow{width:100%;font-size:14px}.rmhow summary{cursor:pointer;font-weight:700}.rmhow ol{padding-left:20px;margin:8px 0;display:flex;flex-direction:column;gap:6px}.rmhow code{word-break:break-all;background:rgba(0,0,0,.08);padding:1px 4px;border-radius:4px}
 .cabsec{border-top:1.5px dashed var(--muted);padding-top:10px;display:flex;flex-direction:column;gap:8px;align-items:flex-start}
 .cabsec h4{margin:0;font:500 16px 'Mitr','Sarabun',sans-serif}
 .acts.wrap{flex-wrap:wrap;justify-content:flex-start}
@@ -575,7 +580,8 @@ hr.sep{border:0;border-top:1.5px dashed var(--muted);margin:2px 0;width:100%}
 #cabSel,#shSel{white-space:nowrap}
 .book.miss .cover img,.book.miss .cover>div:first-child{filter:grayscale(.6) brightness(.85);opacity:.7}
 .cover .mcl{position:absolute;top:6px;right:6px;z-index:2;font-style:normal;font-size:22px;line-height:1;filter:drop-shadow(0 1px 2px rgba(0,0,0,.6));pointer-events:none}
-.spine.miss{opacity:.6;filter:grayscale(.5)}
+.spine.miss,.spine.gone{opacity:.6;filter:grayscale(.5)}
+.book.gone .cover img,.book.gone .cover>div:first-child{filter:grayscale(.6) brightness(.85);opacity:.7}
 .spine .mc{position:absolute;bottom:2px;left:0;right:0;text-align:center;font-style:normal;font-size:10px;line-height:12px;pointer-events:none}
 .dlg.bkp .btn{min-height:44px;white-space:normal}
 .dlg.bkp .bkh{font:500 15px 'Mitr','Sarabun',sans-serif;margin:4px 0 0}
@@ -1156,7 +1162,7 @@ body.nb-open{overflow:hidden}
   <div class="wall">
     <div class="lights" id="lights" aria-hidden="true"></div>
     <div class="wallhead">
-      <div class="ttl"><h1>ตู้หนังสือ 📚</h1><div class="pills"><button class="snd" id="snd"></button><button class="snd" id="mus"></button><button class="snd" id="roomBtn"></button><button class="snd" id="decBtn" aria-pressed="false" title="ตกแต่งห้อง ธีมเทศกาล ของตกแต่ง สี ไฟ เอฟเฟกต์">ตกแต่งห้อง 🎨</button><button class="snd" id="bkBtn" title="สำรองข้อมูลการจัดตู้เป็นไฟล์เดียว หรือนำกลับจากไฟล์สำรอง">สำรอง 💾</button><button class="snd" id="nbBtn" title="สมุดจด: จดโน้ตเป็นหน้าๆ แยกหมวด ใส่รูป วาดมือ ส่งออกเป็น PDF/รูป และส่งเข้าตู้หนังสือ">สมุดจด 📒</button><button class="snd" id="inst" hidden>ติดตั้งเป็นแอป 🖥️</button></div></div>
+      <div class="ttl"><h1>ตู้หนังสือ 📚</h1><div class="pills"><button class="snd" id="snd"></button><button class="snd" id="mus"></button><button class="snd" id="roomBtn"></button><button class="snd" id="decBtn" aria-pressed="false" title="ตกแต่งห้อง ธีมเทศกาล ของตกแต่ง สี ไฟ เอฟเฟกต์">ตกแต่งห้อง 🎨</button><button class="snd" id="bkBtn" title="สำรองข้อมูลการจัดตู้เป็นไฟล์เดียว หรือนำกลับจากไฟล์สำรอง">สำรอง 💾</button><button class="snd" id="cabShare" title="ตู้แชร์: ดึงตู้จากเพื่อนด้วยรหัส · ใส่โค้ดแก้ไข · สร้างรหัสแชร์">แชร์ตู้ 🌐</button><button class="snd" id="nbBtn" title="สมุดจด: จดโน้ตเป็นหน้าๆ แยกหมวด ใส่รูป วาดมือ ส่งออกเป็น PDF/รูป และส่งเข้าตู้หนังสือ">สมุดจด 📒</button><button class="snd" id="inst" hidden>ติดตั้งเป็นแอป 🖥️</button></div></div>
       <div class="deco" aria-hidden="true">
         <svg class="win" viewBox="0 0 70 96"><defs><linearGradient id="gsky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:var(--sky1)"/><stop offset="1" style="stop-color:var(--sky2)"/></linearGradient></defs>
           <rect x="6" y="8" width="58" height="76" rx="3" style="fill:var(--trim)"/><rect x="11" y="13" width="48" height="66" fill="url(#gsky)"/>
@@ -1237,7 +1243,7 @@ const $=(s,r=document)=>r.querySelector(s);
 const h=(t,a={},...c)=>{const e=document.createElement(t);for(const k in a){const v=a[k];if(v===false||v==null)continue;if(k==='class')e.className=v;else if(k.startsWith('on'))e.addEventListener(k.slice(2),v);else e.setAttribute(k,v===true?'':v)}c.flat().forEach(x=>{if(x!=null&&x!==false)e.append(x)});return e};
 
 /* ---------- state & small helpers ---------- */
-const APP_VER='v49';
+const APP_VER='v50';
 const S={cats:[],books:[],trash:[],cabs:[{id:'main',name:'ตู้หลัก',ic:'📚',tone:'oak',lock:null}],cab:'main',locked:false,cd:{},unl:new Set(),nav:null,rdN:null,del:false,dsel:[],sel:[],view:'all',reading:null,hd:0,muted:false,music:false,vaultOpen:false,flt:{q:'',tags:[],fav:false,rd:false,sort:'new'}};
 const R={tok:0,doc:null,book:null,io:null,uiT:0,job:false,W:0,Z:1,zv:0};
 let pend=null,openCtl=null;   // pend = the element a book is opening from; openCtl = the running opening animation
@@ -1647,7 +1653,7 @@ const saveCats=()=>{if(!S.locked){normCats();S.cats.forEach(c=>{c.cab=S.cab})}re
 const saveCabs=()=>idbReq('kv','readwrite',s=>s.put(S.cabs,'cabs'));
 const saveUi=()=>idbReq('kv','readwrite',s=>s.put({nav:S.nav||[],rdN:S.rdN||null,cab:S.cab},'ui'));       // tab order + how many "reading" books to show
 const TRASH_MAX=10;
-const getBytes=async id=>{const v=mem.get(id)||await idbReq('files','readonly',s=>s.get(id));return v&&typeof v.arrayBuffer==='function'&&!(v instanceof Uint8Array)?new Uint8Array(await v.arrayBuffer()):v};   // a file is kept as a Blob (the browser stores it on disk, not in memory); older books are plain bytes
+const getBytes=async id=>{const v=mem.get(id)||await idbReq('files','readonly',s=>s.get(id));if(!v){const pb=bookAny(id);if(pb&&pb.gid)return rmBytes(pb)}return v&&typeof v.arrayBuffer==='function'&&!(v instanceof Uint8Array)?new Uint8Array(await v.arrayBuffer()):v};   // a file is kept as a Blob (the browser stores it on disk, not in memory); older books are plain bytes
 const CAB_DEF=()=>({id:'main',name:'ตู้หลัก',ic:'📚',tone:'oak',lock:null});
 async function load(){
   idb=await openDB();
@@ -2033,6 +2039,7 @@ async function runBatch(items,cat,tick,flag){
 }
 let stg=null;
 function intake(files){
+  if(rmBlock())return;
   if(S.locked){toast('ตู้นี้ล็อคอยู่ 🔒 ปลดล็อคก่อนจึงจะเพิ่มไฟล์ได้',[],3500);return}
   const all=[...files],list=all.filter(f=>isPdf(f)||isEpub(f)||isImg(f));
   if(!list.length){toast('เลือกได้เฉพาะไฟล์ PDF, EPUB หรือภาพ (jpg, png) ⚠️');return}
@@ -2162,7 +2169,7 @@ async function save(b){
 function toggle(id){const i=S.sel.indexOf(id);i<0?S.sel.push(id):S.sel.splice(i,1);sfx(i<0?'check':'uncheck');render()}
 /* ---------- deleting books: a separate delete mode (pick any number, confirm) -> they go to the trash first (the last 10 can be restored) ---------- */
 const delModeBtn=n=>n?h('button',{class:'btn alt',id:'delMode','aria-pressed':String(S.del),onclick:()=>delMode(!S.del)},S.del?'ออกจากโหมดลบ ✖':'ลบหนังสือ 🗑️'):null;
-function delMode(on){S.del=!!on;S.dsel=[];if(on)S.sel=[];sfx(on?'card':'uncheck');render()}
+function delMode(on){if(on&&rmBlock())return;S.del=!!on;S.dsel=[];if(on)S.sel=[];sfx(on?'card':'uncheck');render()}
 function toggleDel(id){const i=S.dsel.indexOf(id);i<0?S.dsel.push(id):S.dsel.splice(i,1);sfx(i<0?'check':'uncheck');render()}
 function confirmBox(ttl,body,okLabel,fn){
   const ov=h('div',{class:'ov',onclick:e=>{if(e.target===ov)ov.remove()}});ov._done=()=>ov.remove();
@@ -2185,7 +2192,7 @@ function stripSpines(list,after){
       toast('เอารูปสันออกจาก '+l.length+' เล่มแล้ว 🧹',[['ย้อนกลับ ↩️',()=>{was.forEach(w=>{SPKEYS.forEach(k=>{if(w.o[k]==null)delete w.b[k];else w.b[k]=w.o[k]});dbSave(w.b)});sfx('card');render();if(after)after()}]],10000);
     });
 }
-function askTrash(ids){
+function askTrash(ids){if(rmBlock())return;
   const list=ids.map(bookOf).filter(Boolean);if(!list.length)return;
   const over=Math.max(0,S.trash.length+list.length-TRASH_MAX);
   confirmBox('ลบ '+list.length+' เล่ม? 🗑️',[
@@ -2387,7 +2394,7 @@ function tEnd(ok){
     else{td=null;sfx('drop');d.cfg.cancel();if(ok&&d.touch&&d.cfg.hold&&Math.hypot(d.x-d.x0,d.y-d.y0)<10)d.cfg.hold(d.cfg.key(d.el))}      // held and let go in place = the chip's own action (rename)
   },reduce?0:180);
 }
-function addCat(nav){
+function addCat(nav){if(rmBlock())return;
   const last=nav.querySelector('.tab.new');
   const inp=h('input',{placeholder:'ชื่อหมวด ✏️ แล้วกด Enter',maxlength:'40','aria-label':'ชื่อหมวดใหม่'});
   let done=false;
@@ -2426,10 +2433,10 @@ function spineEl(b,ht,selected){
   if(part){const ft=T,fb=ht-B;if(Math.max(ft,fb)>=60){if(fb>=ft)zt=B;else zb=T}else over=true}
   if(L){const n0=L.y-L.hN/2-6,n1=L.y+L.hN/2+6;if(n1>zt&&n0<zb){if(Math.max(0,n0-zt)>=Math.max(0,zb-n1))zb=Math.min(zb,n0);else zt=Math.max(zt,n1)}}
   const where=!L?'':L.q!=null?(L.y<ht*.33?'t':L.y>ht*.67?'b':'m'):L.pos==='top'?'t':L.pos==='bot'?'b':'m',zoned=zt>0||zb<ht;
-  const s=h('div',{class:'spine sp-'+(pic&&!part?'img':(b.style||'bands'))+(part?' part':'')+(pic&&over&&part?' spov':'')+(nameOn(b)?'':' notx')+(zoned&&zb-zt<ht*.6?' snm':'')+(selected?' sel':'')+(b.miss?' miss':''),title:b.name},h('span',{},title(b)),
+  const s=h('div',{class:'spine sp-'+(pic&&!part?'img':(b.style||'bands'))+(part?' part':'')+(pic&&over&&part?' spov':'')+(nameOn(b)?'':' notx')+(zoned&&zb-zt<ht*.6?' snm':'')+(selected?' sel':'')+(b.miss?' miss':'')+(b.gone?' gone':''),title:b.name},h('span',{},title(b)),
     part?h('i',{class:'spi','aria-hidden':'true',style:'top:'+T+'px;height:'+(B-T)+'px;background-image:url("'+b.sp+'");background-size:'+w+'px '+ht+'px;background-position:0 -'+T+'px'}):null,
     L?h('b',{class:'sn sn-'+where+(L.vert?' snv':''),style:'font-size:'+L.fs+'px;color:'+L.col+';top:'+L.y+'px'+(L.shadow?';text-shadow:'+L.shadow:'')},L.sn):null,
-    b.fav?h('i',{class:'fs','aria-hidden':'true'},'★'):null,b.miss?h('i',{class:'mc','aria-hidden':'true'},'☁️'):null);
+    b.fav?h('i',{class:'fs','aria-hidden':'true'},'★'):null,b.miss?h('i',{class:'mc','aria-hidden':'true'},'☁️'):null,b.gone?h('i',{class:'mc','aria-hidden':'true'},'🚫'):null);
   s.style.cssText='width:'+w+'px;height:'+ht+'px;background:'+(pic&&!part?'url("'+b.sp+'") center/100% 100% no-repeat,'+c:'linear-gradient(90deg,'+shade(c,-.22)+','+c+' 45%,'+shade(c,-.32)+')')+';color:'+(dark?'#1b1b1b':'#fff')+';font-size:'+(w<22?10:12)+'px'+(zoned?';padding-top:'+Math.round(zt)+'px;padding-bottom:'+Math.round(ht-zb)+'px':'');
   return s;
 }
@@ -2472,7 +2479,7 @@ function picEl(c){
 }
 const EMOJI=['📚','📖','🎨','🍳','🌿','🎮','🎬','🎵','✈️','🧠','💼','🏠','🐱','🐶','🌸','⚽','🔬','🧸','📜','🕯️','☕','🧵','🔧','💡','⭐','❤️','🚗','🍰'];
 let pickCb=null;
-function openPicker(c){
+function openPicker(c){if(rmBlock())return;
   sfx('card');
   const d={img:c.img||null,icon:c.icon||null},V=Math.max(160,Math.min(232,innerWidth-84));let crop=null,url=null,g=null;
   const big=h('div',{class:'big'}),bigWrap=h('div',{},big);
@@ -2608,7 +2615,7 @@ function secColorDlg(sec){
       h('button',{class:'btn',id:'secColOk',type:'button',onclick:done},'เสร็จ ✅'))));
   document.body.append(ov);mark();sfx('card');
 }
-function newShelfIn(sec){        // "＋ ชั้นใหม่" on a stacked cabinet
+function newShelfIn(sec){if(rmBlock())return;        // "＋ ชั้นใหม่" on a stacked cabinet
   const ov=h('div',{class:'ov',onclick:e=>{if(e.target===ov)ov.remove()}});ov._done=()=>ov.remove();
   const nm=h('input',{type:'text',id:'secNewName',maxlength:'40','aria-label':'ชื่อชั้นใหม่',placeholder:sec==='on'?'ชื่อเรื่องที่ยังไม่จบ':'ชื่อเรื่อง'});
   const msg=h('div',{class:'err',role:'alert'});
@@ -2665,7 +2672,7 @@ function reSec(sec,i,j){          // move shelf i to place j among the shelves o
   const pos=[];S.cats.forEach((c,x)=>{if(!c.hid&&secOf(c)===sec)pos.push(x)});
   const n=L.slice();n.splice(j,0,n.splice(i,1)[0]);pos.forEach((x,m)=>{S.cats[x]=n[m]});return true;
 }
-function moveCat(id,dl){
+function moveCat(id,dl){if(rmBlock())return;
   const c=S.cats.find(x=>x.id===id);if(!c)return;
   const sec=secOf(c),i=secCats(sec).indexOf(c),j=i+dl;if(!reSec(sec,i,j))return;
   saveCats();syncNav();sfx('shuffle');render();
@@ -2743,7 +2750,7 @@ function dragUp(e){
 addEventListener('touchmove',e=>{if(((dr&&dr.on)||(sd&&sd.on)||(td&&td.on))&&e.cancelable)e.preventDefault()},{passive:false});
 /* ---------- drag a spine left/right to re-order the books on its shelf (press-and-hold on touch screens) ---------- */
 let sd=null;
-function reorderBook(catId,id,to){
+function reorderBook(catId,id,to){if(rmBlock())return;
   const list=inCat(catId).sort((a,b)=>(a.added||0)-(b.added||0)),from=list.findIndex(b=>b.id===id);
   if(from<0||to<0||to>=list.length||from===to)return false;
   const vals=list.map(b=>b.added||0).sort((x,y)=>x-y),uniq=new Set(vals).size===vals.length,base=vals[0]||Date.now();
@@ -2752,7 +2759,7 @@ function reorderBook(catId,id,to){
   S.books.sort((a,b)=>(a.added||0)-(b.added||0));
   return true;
 }
-function moveBook(b,dir){
+function moveBook(b,dir){if(rmBlock())return;
   const list=inCat(b.cat).sort((x,y)=>(x.added||0)-(y.added||0));
   if(!reorderBook(b.cat,b.id,list.findIndex(x=>x.id===b.id)+dir))return;
   sfx('tick');render();const e=$('.spine[data-id="'+b.id+'"]');e&&e.focus();
@@ -2877,8 +2884,8 @@ function bookEl(b,o){
   const n=S.sel.indexOf(b.id)+1;
   const cv=b.cover?h('img',{src:b.cover,alt:''}):h('div',{style:'height:100%;background:'+colOf(b)});
   const dm=S.del,dn=S.dsel.includes(b.id);
-  return h('div',{class:'book'+(n?' sel':'')+(dm?' dmode':'')+(dn?' dsel':'')+(b.miss?' miss':'')},
-    h('button',{class:'cover',onclick:e=>dm?toggleDel(b.id):openBook(b,e.currentTarget),'aria-label':(dm?'เลือกลบ ':b.miss?'ใส่ไฟล์ให้ ':'อ่าน ')+b.name,'aria-pressed':dm?String(dn):null},cv,h('span',{class:'cap'},h('b',{},title(b)),readTxt(b)),readBar(b),b.miss?h('i',{class:'mcl','aria-hidden':'true'},'☁️'):null),
+  return h('div',{class:'book'+(n?' sel':'')+(dm?' dmode':'')+(dn?' dsel':'')+(b.miss?' miss':'')+(b.gone?' gone':'')},
+    h('button',{class:'cover',onclick:e=>dm?toggleDel(b.id):openBook(b,e.currentTarget),'aria-label':(dm?'เลือกลบ ':b.miss?'ใส่ไฟล์ให้ ':'อ่าน ')+b.name,'aria-pressed':dm?String(dn):null},cv,h('span',{class:'cap'},h('b',{},title(b)),readTxt(b)),readBar(b),b.miss?h('i',{class:'mcl','aria-hidden':'true'},'☁️'):null,b.gone?h('i',{class:'mcl','aria-hidden':'true'},'🚫'):null),
     dm?h('span',{class:'dchk','aria-hidden':'true'},dn?'✓':''):[
       h('button',{class:'chk',onclick:()=>toggle(b.id),'aria-label':'เลือก '+b.name,'aria-pressed':String(!!n)},n?String(n):''),
       h('button',{class:'star'+(b.fav?' on':''),'aria-label':(b.fav?'เอาออกจากที่ชอบ ':'ถูกใจ ')+b.name,'aria-pressed':String(!!b.fav),title:b.fav?'เอาออกจากที่ชอบ':'ถูกใจ ⭐',onclick:()=>setFav(b,!b.fav)},b.fav?'★':'☆'),
@@ -2922,7 +2929,7 @@ function setDelPin(then){
     await setPw(v);d.ov.remove();sfx('save');toast('ตั้ง PIN ใหม่แล้ว ✅',[],2500);then&&then();
   },[h('button',{class:'btn alt sm',id:'pwDefault',onclick:async()=>{await setPw('');d.ov.remove();sfx('save');toast('ตั้งกลับเป็น 0000 แล้ว ✅',[],2500);then&&then()}},'กลับเป็น 0000')]);
 }
-function askDelete(c){
+function askDelete(c){if(rmBlock())return;
   const bs=inCatAll(c.id),others=visCats().filter(x=>x.id!==c.id);let mode='move';
   const ov=h('div',{class:'ov',onclick:e=>{if(e.target===ov)ov.remove()}}),dlg=h('div',{class:'dlg',role:'dialog','aria-label':'ลบชั้น'});
   ov._done=()=>ov.remove();
@@ -3090,7 +3097,7 @@ function openSpineMaker(b,after){
 }
 
 /* ---------- book editor ---------- */
-function openEditor(b){
+function openEditor(b){if(rmBlock())return;
   sfx('card');
   const prev=h('div',{class:'pv'}),ht=catH(catOf(b.cat));
   let miniUpd=()=>{};      // (the two small previews inside the picture box and the number box: set below)
@@ -3589,8 +3596,9 @@ async function openReader(b){
   try{
     if(b.epub){await openEpub(b,tok,box);return}
     if(!await ready())throw new Error('lib');
-    const bytes=await getBytes(b.id);if(tok!==R.tok)return;if(!bytes)throw new Error('nofile');
-    const doc=await pdfjsLib.getDocument({data:bytes.slice()}).promise;
+    let doc;
+    if(b.gid){const rr=rmOfBook(b);if(!rr)throw new Error('nofile');doc=await pdfjsLib.getDocument({url:rmUrl(rr,b.gid,{alt:'media'}),rangeChunkSize:1<<20}).promise}
+    else{const bytes=await getBytes(b.id);if(tok!==R.tok)return;if(!bytes)throw new Error('nofile');doc=await pdfjsLib.getDocument({data:bytes.slice()}).promise}
     if(tok!==R.tok){kill(doc);return}
     const ann=await ntLoad(b.id);if(tok!==R.tok){kill(doc);return}
     R.doc=doc;R.ann=ann;ntFonts(Object.values(ann.pages).flat()).then(()=>{if(R.ann===ann)ntRepaintAll()});       // (the typed notes' fonts load in the background, then the notes are painted again in them)
@@ -3605,7 +3613,7 @@ async function openReader(b){
     if(want>1){const el=box.children[want-1];if(el)box.scrollTop=pageY(el)}
     updPage();R.rest=true;
     if(want>1)toast('อ่านต่อจากหน้า '+want+' 📖',[['เริ่มหน้าแรก ⏮️',()=>{box.scrollTop=0;updPage()}]],5000);
-  }catch(e){if(tok===R.tok){toastEl&&toastEl.remove();toast(e&&e.message==='drm'?'ไฟล์ EPUB นี้มี DRM (ล็อกลิขสิทธิ์) เปิดไม่ได้ 🔒':e&&e.message==='nodecomp'?'เบราว์เซอร์รุ่นนี้ยังเปิด EPUB ไม่ได้ ลองอัปเดต Chrome':'เปิดไฟล์นี้ไม่ได้ 😢');closeBook()}}
+  }catch(e){if(tok===R.tok){toastEl&&toastEl.remove();toast(e&&e.message==='drm'?'ไฟล์ EPUB นี้มี DRM (ล็อกลิขสิทธิ์) เปิดไม่ได้ 🔒':e&&e.message==='nodecomp'?'เบราว์เซอร์รุ่นนี้ยังเปิด EPUB ไม่ได้ ลองอัปเดต Chrome':b.gid?rmReadMsg(e):'เปิดไฟล์นี้ไม่ได้ 😢');closeBook()}}
 }
 function closeReader(){
   const rd=$('#reader');if(!rd.classList.contains('on'))return;
@@ -3737,7 +3745,7 @@ function collapseToSolo(c,tags,extra){
   }]],8000);
   return list.length;
 }
-function openSeriesEditor(c){
+function openSeriesEditor(c){if(rmBlock())return;
   sfx('card');
   const mine=inCatAll(c.id),sel=new Set([...(Array.isArray(c.tags)?c.tags:[]),...mine.flatMap(b=>b.tags||[])]),picks=new Set();
   const others=visibleBooks().filter(b=>b.cat!==c.id).sort((a,b)=>coll.compare(title(a),title(b)));
@@ -4171,7 +4179,7 @@ function swapTo(id,gone){      // gone: the cabinet that was on show has just be
   place(id);
   S.view='all';S.sel=[];S.del=false;S.dsel=[];S.vaultOpen=false;
   S.flt={q:'',tags:[],fav:false,rd:false,sort:S.flt.sort};qIn.value='';qX.hidden=true;
-  closeLayers();nav('all','replace');saveUi();render();
+  closeLayers();nav('all','replace');saveUi();render();rmAuto();
 }
 function switchCab(id){if(!cabOf(id)||id===S.cab)return;
   if((stg&&stg.busy)||merging){toast('กำลังเพิ่มหรือรวมไฟล์อยู่ รอสักครู่แล้วค่อยสลับตู้ ⏳',[],3000);return}
@@ -4263,6 +4271,7 @@ function renderCabs(){
     cabHold(chip,k);chip.addEventListener('pointerdown',e=>tPress(e,chip,cabCfg()));sc.append(chip);
   });
   act.append(h('button',{type:'button',class:'cabchip new',id:'cabNew',onclick:()=>cabDialog(null)},'＋ ตู้ใหม่'));
+  document.body.classList.toggle('rmlk',rmLocked());
   if(!S.locked)act.append(h('button',{type:'button',class:'cabchip gear',id:'cabEdit','aria-label':'ตั้งค่าตู้นี้',title:'ตั้งค่าตู้นี้: ชื่อ ไอคอน สี ล็อค PIN ลบตู้',onclick:()=>cabDialog(cabOf(S.cab))},'⚙️'));
   document.body.classList.toggle('lk',S.locked);
   const a=sc.querySelector('.on');try{if(a)sc.scrollLeft=Math.max(0,a.offsetLeft-12)}catch(e){}
@@ -4392,6 +4401,323 @@ function wipeDialog(k){
   });
 }
 
+/* ======================= shared cabinets (v50) =======================
+   A cabinet can be PULLED from a Google Drive folder. The owner ("host") puts the books in a folder (sub-folders = shelves, PDF / EPUB files = books), shares it as
+   "anyone with the link can view" and hands out a share code. The code carries the folder id and a Google API key (a key can only read what is public).
+   The folder is only ever READ. Everything personal (the place you are at, pins, favourites, hidden books, notes, spine looks, the order of things) lives in this device,
+   so every reader has their own. An optional edit code (host's choice) opens the editing of the pulled cabinet in this device. */
+const GD_URL='https://www.googleapis.com/drive/v3/files';
+const RM_ID=/^[A-Za-z0-9_-]{10,120}$/,RM_KEY=/^[A-Za-z0-9_-]{20,100}$/,RM_PFX='BKSH1.';
+const rmOf=k=>k&&k.rm&&typeof k.rm==='object'&&RM_ID.test(k.rm.f||'')&&RM_KEY.test(k.rm.key||'')?k.rm:null;
+const rmOfBook=b=>rmOf(cabOf(b.cab));
+const rmLocked=()=>{const r=rmOf(cabOf(S.cab));return !!(r&&r.eh&&!r.un)};
+const rmBlock=()=>{if(!rmLocked())return false;toast('ตู้แชร์นี้ล็อกการแก้ไขอยู่ 🔒 ใส่โค้ดแก้ไขที่ปุ่ม 🌐 ก่อน',[['ใส่โค้ด',()=>shareDlg()]],5000);return true};
+const rmSavedKey=()=>{try{return localStorage.getItem('shelf-gkey')||''}catch(e){return''}};
+const rmSaveKey=v=>{try{if(RM_KEY.test(v))localStorage.setItem('shelf-gkey',v)}catch(e){}};
+const rmFolderId=t=>{t=String(t||'').trim();const m=/\/folders\/([A-Za-z0-9_-]{10,120})/.exec(t)||/[?&]id=([A-Za-z0-9_-]{10,120})/.exec(t);if(m)return m[1];return RM_ID.test(t)?t:null};
+const rmClean=o=>{      // from outside (a share code, a backup file): only what is valid is kept
+  if(!o||typeof o!=='object'||!RM_ID.test(o.f||'')||!RM_KEY.test(o.key||''))return null;
+  const r={f:o.f,key:o.key,n:typeof o.n==='string'?o.n.trim().slice(0,60):''};
+  if(typeof o.eh==='string'&&/^[A-Za-z0-9]{8,80}$/.test(o.eh)&&typeof o.es==='string'&&/^[A-Za-z0-9]{4,24}$/.test(o.es)){r.eh=o.eh;r.es=o.es;if(o.un===1)r.un=1}
+  if(Array.isArray(o.x)){const x=[...new Set(o.x.filter(v=>typeof v==='string'&&/^[0-9a-f]{12}$/.test(v)))].slice(0,400);if(x.length)r.x=x}
+  if(+o.t>0)r.t=+o.t;
+  return r;
+};
+const rmEnc=o=>{const j={f:o.f,k:o.key,n:o.n||''};if(o.eh){j.eh=o.eh;j.es=o.es}if(o.x&&o.x.length)j.x=o.x;return RM_PFX+btoa(unescape(encodeURIComponent(JSON.stringify(j)))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')};
+const rmDec=t=>{
+  const m=/^\s*BKSH1\.([A-Za-z0-9_-]{20,20000})\s*$/.exec(String(t||''));if(!m)return null;
+  try{const s=m[1].replace(/-/g,'+').replace(/_/g,'/'),j=JSON.parse(decodeURIComponent(escape(atob(s+'='.repeat((4-s.length%4)%4)))));return rmClean({f:j.f,key:j.k,n:j.n,eh:j.eh,es:j.es,x:j.x})}catch(e){return null}
+};
+const rmUrl=(r,id,q)=>GD_URL+(id?'/'+encodeURIComponent(id):'')+'?'+new URLSearchParams({...(q||{}),key:r.key}).toString();
+async function rmJson(r,id,q){
+  const ctl=new AbortController(),tm=setTimeout(()=>ctl.abort(),30000);
+  try{
+    const res=await fetch(rmUrl(r,id,q),{signal:ctl.signal,credentials:'omit'});
+    if(!res.ok){let m='',rs='';try{const j=await res.json();m=(j.error&&j.error.message)||'';rs=((j.error&&j.error.errors&&j.error.errors[0]&&j.error.errors[0].reason)||'')}catch(e){}const e=new Error('http'+res.status);e.status=res.status;e.msg=m;e.reason=rs;throw e}
+    return await res.json();
+  }catch(e){if(e&&e.name==='AbortError'){const t=new Error('timeout');t.status=0;throw t}throw e}
+  finally{clearTimeout(tm)}
+}
+const rmErr=e=>{
+  const s=e&&e.status,m=String((e&&e.msg)||'').toLowerCase(),rs=String((e&&e.reason)||'');
+  if(e&&e.message==='timeout')return'ไดรฟ์ตอบช้าเกินไป ลองใหม่อีกครั้ง ⏳';
+  if(s==null||(e&&e.name==='TypeError'))return'ต่อไดรฟ์ไม่ได้ ตรวจอินเทอร์เน็ต หรือคีย์/เว็บถูกบล็อก 📶';
+  if(s===400&&/api key/.test(m))return'Google API key ไม่ถูกต้อง 🔑 ตรวจว่าคัดลอกมาครบ';
+  if(s===403&&(/referer|referrer/.test(m)||rs==='forbidden'&&/referer/.test(m)))return'คีย์นี้จำกัดเว็บไว้ ไม่ตรงกับเว็บของแอปนี้ 🌐 (โฮสต์ต้องเพิ่มเว็บแอปในข้อจำกัดของคีย์)';
+  if(s===403&&(/has not been used|disabled|accessnotconfigured/.test(m+rs.toLowerCase())))return'ยังไม่ได้เปิดใช้ Google Drive API ในโปรเจกต์ของคีย์นี้ ⚙️';
+  if(s===403&&/quota|rate|limit/.test(m+rs.toLowerCase()))return'โควตาของ Google เต็มชั่วคราว ลองใหม่ภายหลัง ⏳';
+  if(s===403||s===401)return'เปิดโฟลเดอร์ไม่ได้ 🔒 โฮสต์ต้องตั้งโฟลเดอร์เป็น "ทุกคนที่มีลิงก์ ดูได้"';
+  if(s===404)return'ไม่พบโฟลเดอร์หรือไฟล์นี้ในไดรฟ์ (รหัสผิด หรือถูกลบ/เลิกแชร์แล้ว) 🔎';
+  if(s>=500)return'Google ไดรฟ์มีปัญหาชั่วคราว ลองใหม่อีกครั้ง';
+  return'ติดต่อไดรฟ์ไม่สำเร็จ ('+(s||'?')+')';
+};
+const rmNK=n=>String(n||'').replace(/\.(pdf|epub)$/i,'').normalize('NFC').trim().toLowerCase();       // a file name, the way it is compared
+const rmNH=async n=>(await sha('x|'+rmNK(n))).slice(0,12);      // (the code carries only these short hashes of the left-out names, never the names)
+const rmHiddenNames=()=>{const s=new Set();S.cabs.forEach(k=>{const L=cabL(k.id);if(!L)return;const hc=new Set(L.cats.filter(c=>c.hid).map(c=>c.id));L.books.forEach(b=>{if(b.hid||hc.has(b.cat))s.add(rmNK(b.name))})});return s};       // the books you hid (alone, or with their whole shelf)
+const rmIsBook=f=>/\.(pdf|epub)$/i.test(f.name||'')||f.mimeType==='application/pdf'||f.mimeType==='application/epub+zip';
+/* walk the folder: the first-level sub-folders are the shelves, files deeper down are put on the shelf of their first-level folder */
+const rmEmptyMsg=async r=>{try{await rmJson(r,r.f,{fields:'name',supportsAllDrives:'true'})}catch(e){return rmErr(e)}return'ไม่พบไฟล์ PDF/EPUB ในโฟลเดอร์นี้ 📭 (ว่างอยู่ หรือโฮสต์ยังไม่ได้ตั้งเป็น "ทุกคนที่มีลิงก์ ดูได้")'};
+async function rmList(r){
+  let files=[];const q=[{id:r.f,top:null,d:0}];let nf=0,partial=false,guard=0;
+  while(q.length){
+    const cur=q.shift();let tok='';
+    do{
+      if(++guard>400){partial=true;break}
+      const j=await rmJson(r,'',{q:"'"+cur.id+"' in parents and trashed=false",fields:'nextPageToken,files(id,name,mimeType,size)',pageSize:'1000',orderBy:'name',supportsAllDrives:'true',includeItemsFromAllDrives:'true',...(tok?{pageToken:tok}:{})});
+      tok=j.nextPageToken||'';
+      for(const f of (j.files||[])){
+        if(!f||typeof f.id!=='string'||!RM_ID.test(f.id))continue;
+        if(f.mimeType==='application/vnd.google-apps.folder'){if(cur.d<6&&nf<300){nf++;q.push({id:f.id,top:cur.top||{id:f.id,name:String(f.name||'ชั้น')},d:cur.d+1})}else partial=true}
+        else if(rmIsBook(f)&&files.length<6000)files.push({id:f.id,name:String(f.name||'book').slice(0,300),size:Math.max(0,+f.size||0),mimeType:f.mimeType||'',top:cur.top});
+        else if(rmIsBook(f))partial=true;
+      }
+    }while(tok);
+  }
+  const ord=new Map();[...new Map(files.filter(f=>f.top).map(f=>[f.top.id,f.top])).values()].sort((a,b)=>coll.compare(a.name,b.name)).forEach((t,i)=>ord.set(t.id,i+1));
+  files.sort((a,b)=>(a.top?ord.get(a.top.id):0)-(b.top?ord.get(b.top.id):0)||coll.compare(a.name,b.name));
+  if(r.x&&r.x.length){const out=new Set(r.x),keep=[];for(const f of files)if(!out.has(await rmNH(f.name)))keep.push(f);files=keep}      // the host left these out of the code      // (the folder gives names in plain letter order: 1, 12, 2: put them in natural order)
+  return{files,partial};
+}
+/* bring the cabinet in line with the folder: new files become books, renamed / moved ones follow, vanished ones are marked (never deleted: your marks stay) */
+function rmApply(k,res){
+  const L=cabL(k.id);if(!L)return{add:0,upd:0,gone:0,recs:[]};
+  const r=k.rm,cats=L.cats,books=L.books,recs=[];
+  const catBy=new Map(cats.filter(c=>c.gid).map(c=>[c.gid,c]));
+  const shelfFor=f=>{
+    const gid=f.top?f.top.id:r.f;let c=catBy.get(gid);
+    if(!c){c={id:rid(),name:f.top?String(f.top.name).slice(0,60):'ทั่วไป',cab:k.id,gid};cats.push(c);catBy.set(gid,c)}
+    return c;
+  };
+  const byG=new Map(books.filter(b=>b.gid).map(b=>[b.gid,b])),seen=new Set(),base=Date.now();let add=0,upd=0,gone=0;
+  res.files.forEach((f,i)=>{
+    const c=shelfFor(f),ep=/\.epub$/i.test(f.name)||f.mimeType==='application/epub+zip';seen.add(f.id);let b=byG.get(f.id);
+    if(!b){
+      const id=rid();b={id,name:f.name,size:f.size,pages:ep?Math.max(5,Math.round(f.size/40000)):Math.max(8,Math.round(f.size/70000)),cat:c.id,cab:k.id,hue:hashOf(id)%360,added:base+i,gid:f.id,gn:f.name,pp:1};
+      if(ep){b.epub=1;b.ep=Math.max(1,Math.round(f.size/9000))}
+      books.push(b);byG.set(f.id,b);add++;recs.push(b);
+    }else{
+      let ch=false;
+      if(b.gone){delete b.gone;ch=true}
+      if(f.size&&b.size!==f.size){b.size=f.size;ch=true;if(!ep){b.pp=1;b.cover=null}}
+      if(b.gn!==f.name){if(b.name===b.gn)b.name=f.name;b.gn=f.name;ch=true}
+      const cur=cats.find(x=>x.id===b.cat);if((!cur||cur.gid)&&b.cat!==c.id){b.cat=c.id;ch=true}      // (moved in the folder: it follows, unless you put it on a shelf of your own)
+      if(ch){upd++;recs.push(b)}
+    }
+  });
+  if(!res.partial)books.forEach(b=>{if(b.gid&&!seen.has(b.gid)&&!b.gone){b.gone=1;gone++;recs.push(b)}});
+  if(!cats.length)cats.push({id:rid(),name:'ทั่วไป',cab:k.id,gid:r.f});
+  books.sort((a,b)=>(a.added||0)-(b.added||0));
+  return{add,upd,gone,recs};
+}
+const rmSaveBooks=recs=>new Promise(res=>{
+  if(!idb||!recs.length)return res(true);
+  try{const t=idb.transaction('books','readwrite'),st=t.objectStore('books');recs.forEach(b=>st.put(b));t.oncomplete=()=>res(true);t.onerror=t.onabort=()=>res(false)}catch(e){res(false)}
+});
+const rmBusy=new Set();
+async function rmSync(k,quiet){
+  const r=rmOf(k);if(!r||rmBusy.has(k.id))return null;rmBusy.add(k.id);
+  try{
+    const res=await rmList(r),ap=rmApply(k,res);r.t=Date.now();
+    await rmSaveBooks(ap.recs);saveCabs();saveCats();
+    if(k.id===S.cab&&!S.locked)render();
+    rmProbeAll();
+    if(!quiet)toast('ซิงค์ตู้แล้ว 🔄 เพิ่ม '+ap.add+' เล่ม · เปลี่ยน '+ap.upd+(ap.gone?' · หายจากไดรฟ์ '+ap.gone:''),[],4500);
+    else if(ap.add||ap.gone)toast('ตู้แชร์อัปเดตแล้ว 🔄 มีหนังสือใหม่ '+ap.add+' เล่ม'+(ap.gone?' · หายจากไดรฟ์ '+ap.gone:''),[],4500);
+    return ap;
+  }catch(e){if(!quiet)toast(rmErr(e),[],6000);return null}
+  finally{rmBusy.delete(k.id);rmRefresh()}
+}
+/* the page count and the cover of a pulled PDF come from its first page: only the pieces of the file that are needed are fetched (range requests) */
+const rmBad=new Set();let rmProbing=0,rmPaintT=0;
+const rmPaintSoon=()=>{if(rmPaintT)return;rmPaintT=setTimeout(()=>{rmPaintT=0;if(!S.reading&&!R.book)render()},400)};
+function rmNext(){
+  for(const k of S.cabs){if(!rmOf(k))continue;const L=cabL(k.id);if(!L)continue;const b=L.books.find(x=>x.gid&&x.pp&&!x.epub&&!x.gone&&!rmBad.has(x.id));if(b)return[k,b]}
+  return null;
+}
+async function rmProbeAll(){
+  if(rmProbing>=2)return;rmProbing++;
+  try{
+    if(!await ready())return;
+    for(let fails=0;fails<3;){
+      const nx=rmNext();if(!nx)break;const[k,b]=nx;rmBad.add(b.id);
+      let doc=null;
+      try{
+        doc=await pdfjsLib.getDocument({url:rmUrl(k.rm,b.gid,{alt:'media'}),rangeChunkSize:262144,disableAutoFetch:true}).promise;
+        const cv=await renderCover(doc);b.pages=doc.numPages;b.cover=cv;delete b.pp;rmBad.delete(b.id);fails=0;
+        await dbSave(b);if(k.id===S.cab)rmPaintSoon();
+      }catch(e){fails++}
+      finally{kill(doc)}
+    }
+  }finally{rmProbing--}
+}
+const rmCache={id:'',bytes:null};
+async function rmBytes(b){      // a whole file (an EPUB, or an export): fetched once, the last one is kept
+  const r=rmOfBook(b);if(!r)return null;if(rmCache.id===b.id&&rmCache.bytes)return rmCache.bytes;
+  const res=await fetch(rmUrl(r,b.gid,{alt:'media'}),{credentials:'omit'});
+  if(!res.ok){const e=new Error('http'+res.status);e.status=res.status;throw e}
+  const tot=+res.headers.get('content-length')||b.size||0,rd=res.body&&res.body.getReader();
+  if(!rd){const u=new Uint8Array(await res.arrayBuffer());rmCache.id=b.id;rmCache.bytes=u;return u}
+  const parts=[];let got=0,lastT=0;
+  for(;;){const{done,value}=await rd.read();if(done)break;parts.push(value);got+=value.length;
+    if(tot&&Date.now()-lastT>400){lastT=Date.now();toast('กำลังโหลดจากไดรฟ์ '+Math.min(99,Math.round(got/tot*100))+'% ⏳',[],600000)}}
+  toastEl&&toastEl.remove();
+  const u=new Uint8Array(got);let o=0;for(const p of parts){u.set(p,o);o+=p.length}
+  rmCache.id=b.id;rmCache.bytes=u;return u;
+}
+function bookAny(id){for(const k of S.cabs){const L=cabL(k.id);const b=L&&[...L.books,...L.trash].find(x=>x.id===id);if(b)return b}return null}
+const rmReadMsg=e=>{const s=e&&(e.status||e.statusCode||(e.name==='MissingPDFException'?404:0));
+  if(s===404)return'ไฟล์นี้ไม่อยู่ในไดรฟ์แล้ว (โฮสต์ลบหรือเลิกแชร์) 🔎';
+  if(s===403||s===401)return'เปิดไฟล์จากไดรฟ์ไม่ได้ 🔒 สิทธิ์แชร์หรือโควตาของ Google อาจมีปัญหา';
+  return'โหลดไฟล์จากไดรฟ์ไม่สำเร็จ ตรวจอินเทอร์เน็ตแล้วลองใหม่ 📶'};
+/* pull a cabinet: checks the folder first, then makes the cabinet (named after the share code or the folder) and opens it */
+async function rmPull(rm,editCode){
+  if(S.cabs.length>=MAX_CABS)return'มีตู้ครบ '+MAX_CABS+' ใบแล้ว ลบตู้ที่ไม่ใช้ก่อนจึงจะดึงตู้ใหม่ได้';
+  if((stg&&stg.busy)||merging)return'กำลังเพิ่มหรือรวมไฟล์อยู่ รอสักครู่ ⏳';
+  const have=S.cabs.find(k=>k.rm&&k.rm.f===rm.f);
+  if(have){switchCab(have.id);toast('ตู้นี้ดึงมาแล้ว เปิดให้เลย 🌐',[],3500);return true}
+  let res,nm=rm.n;
+  try{
+    res=await rmList(rm);
+    if(!nm){try{const j=await rmJson(rm,rm.f,{fields:'name',supportsAllDrives:'true'});nm=String(j.name||'').trim()}catch(e){}}
+  }catch(e){return rmErr(e)}
+  if(!res.files.length)return rmEmptyMsg(rm);
+  const name=(nm||'ตู้แชร์').slice(0,30),r2={...rm,n:name,t:Date.now()};
+  delete r2.un;
+  let note='';
+  if(r2.eh){if(editCode){if((await sha((r2.es||'')+'|'+editCode))===r2.eh)r2.un=1;else note='โค้ดแก้ไขไม่ถูกต้อง ตู้นี้ดึงมาแล้วแต่ยังแก้ไขไม่ได้ 🔒 '}}
+  const nk={id:'k'+rid(),name,ic:'🌐',tone:Object.keys(TONES).find(t=>!S.cabs.some(x=>x.tone===t))||'oak',lock:null,rm:r2};
+  S.cabs.push(nk);S.cd[nk.id]={cats:[],books:[],trash:[]};
+  const ap=rmApply(nk,res);
+  await rmSaveBooks(ap.recs);saveCabs();saveCats();rmSaveKey(rm.key);
+  switchCab(nk.id);
+  toast(note+'ดึงตู้ "'+name+'" แล้ว 🌐 '+ap.add+' เล่ม · อ่านได้เลย ปกกับจำนวนหน้าจะทยอยโหลดให้',[],6000);
+  rmProbeAll();
+  return true;
+}
+async function rmUnlock(k,code){
+  const r=rmOf(k);if(!r||!r.eh)return true;
+  if((await sha((r.es||'')+'|'+code))!==r.eh)return false;
+  r.un=1;saveCabs();render();return true;
+}
+function rmAuto(){      // a pulled cabinet checks the folder when you open it (at most every 10 minutes)
+  const k=cabOf(S.cab);if(!k||!rmOf(k)||S.locked)return;
+  if(Date.now()-(k.rm.t||0)>600000&&navigator.onLine!==false)rmSync(k,true);else rmProbeAll();
+}
+let rmRefresh=()=>{};
+/* the 🌐 box on the main page: pull a cabinet · edit code of the cabinet you are in · tools for the host */
+function shareDlg(){
+  document.querySelectorAll('.ov[data-rm]').forEach(o=>o.remove());
+  const ov=h('div',{class:'ov','data-rm':'1',onclick:e=>{if(e.target===ov)ov.remove()}});ov._done=()=>ov.remove();
+  const code=h('textarea',{id:'rmCode',rows:'3',placeholder:'วางรหัสตู้ที่ได้รับ (ขึ้นต้น BKSH1.) หรือลิงก์โฟลเดอร์ Google Drive','aria-label':'รหัสตู้ที่จะดึง',spellcheck:'false',autocomplete:'off'});
+  const keyIn=h('input',{type:'text',id:'rmKey',placeholder:'Google API key','aria-label':'Google API key',autocomplete:'off',spellcheck:'false'});keyIn.value=rmSavedKey();
+  const keyFld=h('label',{class:'fld',id:'rmKeyFld',hidden:true},h('span',{},'Google API key (ต้องใช้คู่กับลิงก์โฟลเดอร์)'),keyIn);
+  const edIn=h('input',{type:'text',id:'rmEdIn',placeholder:'โค้ดแก้ไข (ถ้ามี)','aria-label':'โค้ดแก้ไขของตู้ที่จะดึง',autocomplete:'off',spellcheck:'false'});
+  const msg=h('div',{class:'err',role:'alert',id:'rmMsg'});
+  code.oninput=()=>{const v=code.value.trim();keyFld.hidden=!(v&&!rmDec(v))};
+  const go=h('button',{class:'btn',id:'rmPull',onclick:async()=>{
+    msg.textContent='';const v=code.value.trim();let rm=rmDec(v);
+    if(!v){msg.textContent='วางรหัสตู้ก่อนนะ 📋';return}
+    if(!rm){
+      const f=rmFolderId(v),key=keyIn.value.trim();
+      if(!f){msg.textContent='อ่านรหัสนี้ไม่ออก ลองคัดลอกมาใหม่ให้ครบทั้งก้อน 🔎';return}
+      if(!RM_KEY.test(key)){keyFld.hidden=false;msg.textContent='ลิงก์โฟลเดอร์ต้องใช้คู่กับ Google API key ใส่ในช่องข้างล่าง 🔑';return}
+      rm={f,key,n:''};
+    }
+    go.disabled=true;msg.style.color='';msg.textContent='กำลังดึงตู้… ⏳ (ถ้าหนังสือเยอะอาจใช้เวลาสักครู่)';
+    const r=await rmPull(rm,edIn.value.trim());
+    if(r===true)ov.remove();else{msg.textContent=r;go.disabled=false}
+  }},'ดึงตู้ 🌐');
+  const k=cabOf(S.cab),r=rmOf(k),stat=h('p',{class:'note',id:'rmStat'}),edCur=h('input',{type:'text',id:'rmEdCur',placeholder:'โค้ดแก้ไขของตู้นี้','aria-label':'โค้ดแก้ไขของตู้ที่เปิดอยู่',autocomplete:'off',spellcheck:'false'});
+  const msg2=h('div',{class:'err',role:'alert',id:'rmMsg2'}),secB=h('div',{class:'cabsec',id:'rmSecB'},h('h4',{},'ตู้ที่เปิดอยู่ตอนนี้ ✏️'));
+  const paintB=()=>{
+    const r=rmOf(cabOf(S.cab));
+    if(!r){stat.textContent='ตู้ที่เปิดอยู่ไม่ใช่ตู้ที่ดึงมา เปิดตู้ที่มีไอคอน 🌐 ก่อน จึงจะใส่โค้ดแก้ไขได้ 🙂';edCur.hidden=eg.hidden=rl.hidden=sy.hidden=true;return}
+    stat.textContent='ตู้ "'+cabOf(S.cab).name+'" — '+(!r.eh?'โฮสต์ไม่ได้ตั้งโค้ดแก้ไข แก้ไขในเครื่องนี้ได้เลย ✏️':r.un?'ปลดล็อกแล้ว แก้ไขในเครื่องนี้ได้ ✏️ (ไม่กระทบตู้ของโฮสต์)':'ล็อกการแก้ไขอยู่ 🔒 ดู อ่าน ปักหมุด กดชอบ ซ่อน ได้ตามปกติ')+(r.t?' · ซิงค์ล่าสุด '+new Date(r.t).toLocaleString('th-TH',{dateStyle:'short',timeStyle:'short'}):'');
+    edCur.hidden=eg.hidden=!(r.eh&&!r.un);rl.hidden=!(r.eh&&r.un);sy.hidden=false;
+  };
+  const eg=h('button',{class:'btn sm',id:'rmEdGo',onclick:async()=>{
+    msg2.textContent='';const v=edCur.value.trim();if(!v){msg2.textContent='ใส่โค้ดแก้ไขก่อนนะ ✏️';return}
+    const kk=cabOf(S.cab);if(!rmOf(kk))return;
+    if(await rmUnlock(kk,v)){sfx('unlock');toast('ปลดล็อกการแก้ไขตู้ "'+kk.name+'" แล้ว ✏️ แก้ในเครื่องนี้ได้เลย',[],4000);edCur.value='';paintB()}
+    else{msg2.textContent='โค้ดแก้ไขไม่ถูกต้อง ลองใหม่ 🔑';sfx('uncheck')}
+  }},'ใช้โค้ดแก้ไข 🔓');
+  const rl=h('button',{class:'btn alt sm',id:'rmRelock',onclick:()=>{const kk=cabOf(S.cab),rr=rmOf(kk);if(rr&&rr.eh){delete rr.un;saveCabs();sfx('lock');render();paintB()}}},'ล็อกการแก้ไขอีกครั้ง 🔒');
+  const sy=h('button',{class:'btn alt sm',id:'rmSync',onclick:async()=>{sy.disabled=true;sy.textContent='กำลังซิงค์… ⏳';await rmSync(cabOf(S.cab),false);sy.disabled=false;sy.textContent='ซิงค์ตู้ตอนนี้ 🔄';paintB()}},'ซิงค์ตู้ตอนนี้ 🔄');
+  secB.append(stat,edCur,msg2,h('div',{class:'acts wrap'},eg,rl,sy));paintB();
+  ov.append(h('div',{class:'dlg cab',role:'dialog','aria-label':'ตู้แชร์'},h('h3',{},'ตู้แชร์ 🌐'),
+    h('div',{class:'cabsec',id:'rmSecA'},h('h4',{},'ดึงตู้จากเพื่อน 📥'),h('p',{class:'note sm'},'วางรหัสตู้ที่โฮสต์ส่งให้ แอปจะสร้างตู้ใหม่ให้ อ่านได้เต็มระบบ ส่วนหมุด หน้าที่อ่าน ที่ชอบ และที่ซ่อนเป็นของคุณคนเดียว โฮสต์ไม่เห็น'),code,keyFld,
+      h('label',{class:'fld'},h('span',{},'โค้ดแก้ไข (ถ้าโฮสต์ให้มา)'),edIn),msg,h('div',{class:'acts'},h('span'),go)),
+    secB,
+    h('div',{class:'cabsec',id:'rmSecC'},h('h4',{},'สำหรับโฮสต์ 🔑'),h('p',{class:'note sm'},'เอาหนังสือใส่โฟลเดอร์ใน Google Drive แล้วสร้างรหัสแชร์ส่งให้เพื่อน'),h('button',{class:'btn alt sm',id:'rmHostBtn',onclick:()=>{ov.remove();hostDlg()}},'สร้างรหัสแชร์ 🔑')),
+    h('div',{class:'acts'},h('span'),h('button',{class:'btn',id:'rmClose',onclick:()=>ov.remove()},'ปิด'))));
+  document.body.append(ov);sfx('card');
+  rmRefresh=()=>{if(ov.isConnected)paintB()};
+}
+function hostDlg(){
+  const ov=h('div',{class:'ov','data-rm':'1',onclick:e=>{if(e.target===ov)ov.remove()}});ov._done=()=>ov.remove();
+  const keyIn=h('input',{type:'text',id:'rmHKey',placeholder:'Google API key (AIza…)','aria-label':'Google API key',autocomplete:'off',spellcheck:'false'});keyIn.value=rmSavedKey();
+  const fIn=h('input',{type:'text',id:'rmHFolder',placeholder:'ลิงก์โฟลเดอร์ Google Drive','aria-label':'ลิงก์โฟลเดอร์ Google Drive',autocomplete:'off',spellcheck:'false'});
+  const nIn=h('input',{type:'text',id:'rmHName',maxlength:'30',placeholder:'ชื่อตู้ (ไม่ใส่ก็ได้ ใช้ชื่อโฟลเดอร์)','aria-label':'ชื่อตู้ที่แชร์',autocomplete:'off'});
+  const eIn=h('input',{type:'text',id:'rmHEdit',placeholder:'โค้ดแก้ไข (ไม่ใส่ก็ได้)','aria-label':'โค้ดแก้ไข',autocomplete:'off',spellcheck:'false'});
+  const msg=h('div',{class:'err',role:'alert',id:'rmHMsg'}),out=h('textarea',{id:'rmHOut',rows:'4',readonly:true,hidden:true,'aria-label':'รหัสแชร์'}),
+    cp=h('button',{class:'btn sm',id:'rmHCopy',hidden:true,onclick:async()=>{try{await navigator.clipboard.writeText(out.value);toast('คัดลอกรหัสแล้ว 📋 ส่งให้เพื่อนได้เลย',[],3000)}catch(e){out.select();toast('กดค้างที่รหัสแล้วเลือกคัดลอก 📋',[],4000)}}},'คัดลอกรหัส 📋');
+  const mk=h('button',{class:'btn',id:'rmHMake',onclick:async()=>{
+    msg.style.color='';msg.textContent='';out.hidden=cp.hidden=true;
+    const key=keyIn.value.trim(),f=rmFolderId(fIn.value);
+    if(!RM_KEY.test(key)){msg.textContent='ใส่ Google API key ให้ครบก่อน 🔑 (ดูวิธีสร้างด้านล่าง)';return}
+    if(!f){msg.textContent='ลิงก์โฟลเดอร์ไม่ถูกต้อง 🔎 ใช้ลิงก์ที่ได้จาก "แชร์" ของโฟลเดอร์';return}
+    mk.disabled=true;msg.textContent='กำลังตรวจโฟลเดอร์… ⏳';
+    try{
+      const rm={f,key,n:''},res=await rmList(rm);let nm=nIn.value.trim().slice(0,30);
+      if(!nm){try{nm=String((await rmJson(rm,f,{fields:'name',supportsAllDrives:'true'})).name||'').trim().slice(0,30)}catch(e){}}
+      if(!res.files.length){msg.textContent=await rmEmptyMsg(rm);listBox.hidden=listNote.hidden=true;mk.disabled=false;return}
+      rm.n=nm;const ec=eIn.value.trim();
+      if(ec){rm.es=rid().replace(/[^A-Za-z0-9]/g,'').slice(0,8).padEnd(6,'x');rm.eh=await sha(rm.es+'|'+ec)}
+      const hid=rmHiddenNames();
+      for(const x of res.files){x.h=await rmNH(x.name);x.hd=hid.has(rmNK(x.name));x.on=!x.hd}      // (what you hid is left out; you can tick it back or leave out more)
+      cur={rm,files:res.files};rmSaveKey(key);paintList();makeCode();
+    }catch(e){msg.textContent=rmErr(e)}
+    mk.disabled=false;
+  }},'ตรวจโฟลเดอร์และสร้างรหัส 🔑');
+  let cur=null;
+  const listNote=h('p',{class:'note sm',id:'rmHListNote',hidden:true},'ติ๊กถูก = แชร์ให้ดึงได้ · เล่มที่คุณซ่อนไว้ในตู้ถูกเอาติ๊กออกให้แล้ว 🙈 (รหัสเก็บแค่ค่าแฮช ไม่มีชื่อเรื่องที่ซ่อน)'),listBox=h('div',{class:'rmlist',id:'rmHList',hidden:true});
+  const makeCode=()=>{
+    if(!cur)return;const on=cur.files.filter(x=>x.on),off=cur.files.filter(x=>!x.on);msg.style.color='';
+    if(!on.length){out.hidden=cp.hidden=true;msg.textContent='ต้องแชร์อย่างน้อย 1 เล่ม ติ๊กเลือกหนังสือด้านล่างก่อน ☑️';return}
+    if(off.length>400){out.hidden=cp.hidden=true;msg.textContent='เว้นไม่แชร์ได้ไม่เกิน 400 เล่ม 📚 ใส่เล่มที่ไม่ต้องการไว้นอกโฟลเดอร์แทน';return}
+    out.value=rmEnc({...cur.rm,x:[...new Set(off.map(x=>x.h))]});out.hidden=cp.hidden=false;msg.style.color='var(--ok,#2c7a3f)';
+    const tops=new Set(on.map(x=>x.top&&x.top.id).filter(Boolean));
+    msg.textContent='พร้อมแชร์ ✅ แชร์ '+on.length+' เล่ม ใน '+(tops.size+(on.some(x=>!x.top)?1:0))+' ชั้น'+(off.length?' · ไม่แชร์ '+off.length+' เล่ม (ซ่อนไว้ '+off.filter(x=>x.hd).length+')':'')+(cur.rm.eh?' · มีโค้ดแก้ไข':'');
+  };
+  const paintList=()=>{
+    listBox.replaceChildren(...cur.files.map(x=>{const cb=h('input',{type:'checkbox','aria-label':'แชร์ '+x.name});cb.checked=x.on;cb.onchange=()=>{x.on=cb.checked;makeCode()};
+      return h('label',{class:'rmrow'+(x.hd?' hd':'')},cb,h('span',{},(x.top?x.top.name+' / ':'')+x.name+(x.hd?' 🙈':'')))}));
+    listBox.hidden=listNote.hidden=false;
+  };
+  const how=h('details',{class:'rmhow',id:'rmHow'},h('summary',{},'📖 วิธีตั้งค่าครั้งแรก (ทำครั้งเดียว)'),
+    h('ol',{},
+      h('li',{},'ใน Google Drive สร้างโฟลเดอร์ ใส่ PDF/EPUB ไว้ (โฟลเดอร์ย่อยจะกลายเป็นชั้น) แล้วกด "แชร์" เลือก "ทุกคนที่มีลิงก์" สิทธิ์ "ผู้ดู"'),
+      h('li',{},'เข้า console.cloud.google.com สร้างโปรเจกต์ใหม่ (ฟรี)'),
+      h('li',{},'เมนู "APIs & Services" → "Library" → ค้นหา "Google Drive API" → กด Enable'),
+      h('li',{},'เมนู "Credentials" → "Create credentials" → "API key" แล้วคัดลอกคีย์มาใส่ช่องด้านบน'),
+      h('li',{},'(แนะนำ) กดแก้คีย์ → "API restrictions" เลือก Google Drive API · "Website restrictions" ใส่ ',h('code',{},location.origin+'/*')),
+      h('li',{},'วางลิงก์โฟลเดอร์ กด "ตรวจโฟลเดอร์และสร้างรหัส" แล้วส่งรหัสให้เพื่อน')),
+    h('p',{class:'note sm'},'โค้ดแก้ไขเป็นแค่ตัวกันมือลั่นของเพื่อน ไม่ใช่ระบบรักษาความปลอดภัย ใครมีลิงก์โฟลเดอร์ก็เปิดอ่านได้ ถ้าไม่ต้องการแชร์ต่อ ให้เลิกแชร์โฟลเดอร์'));
+  ov.append(h('div',{class:'dlg cab',role:'dialog','aria-label':'สร้างรหัสแชร์'},h('h3',{},'สร้างรหัสแชร์ตู้ 🔑'),
+    h('label',{class:'fld'},h('span',{},'Google API key'),keyIn),h('label',{class:'fld'},h('span',{},'โฟลเดอร์ใน Google Drive'),fIn),
+    h('label',{class:'fld'},h('span',{},'ชื่อตู้'),nIn),h('label',{class:'fld'},h('span',{},'โค้ดแก้ไข (ให้เฉพาะคนที่ไว้ใจ)'),eIn),
+    msg,out,h('div',{class:'acts wrap'},cp,mk),listNote,listBox,how,
+    h('div',{class:'acts'},h('span'),h('button',{class:'btn alt',id:'rmHClose',onclick:()=>ov.remove()},'ปิด'))));
+  document.body.append(ov);sfx('card');
+}
+/* the cabinet settings of a pulled cabinet: where it comes from, sync, forget */
+const rmCabSec=k=>{
+  const r=rmOf(k);if(!r)return null;
+  return h('div',{class:'cabsec',id:'cabSecRm'},h('h4',{},'ตู้แชร์ 🌐'),
+    h('p',{class:'note sm'},'ตู้นี้ดึงมาจากโฟลเดอร์ Google Drive อ่านได้ทุกระบบ ข้อมูลของคุณเก็บในเครื่องนี้เท่านั้น'+(r.t?' · ซิงค์ล่าสุด '+new Date(r.t).toLocaleString('th-TH',{dateStyle:'short',timeStyle:'short'}):'')),
+    h('div',{class:'acts wrap'},h('button',{class:'btn alt sm',id:'cabRmSync',onclick:async e=>{const b=e.currentTarget;b.disabled=true;await rmSync(k,false);b.disabled=false}},'ซิงค์ตู้ตอนนี้ 🔄'),h('button',{class:'btn alt sm',id:'cabRmCode',onclick:()=>shareDlg()},'โค้ดแก้ไข ✏️')));
+};
+
 /* ---- make / edit / delete a cabinet ---- */
 function cabDialog(k){
   const isNew=!k;
@@ -4438,7 +4764,7 @@ function cabDialog(k){
     if(S.cabs.length<2){del.disabled=true;del.title='ต้องมีอย่างน้อย 1 ตู้'}
     const spBtn=h('button',{type:'button',class:'btn alt sm',id:'cabSpOff',onclick:()=>stripSpines(S.books,paintSpOff)}),
       paintSpOff=()=>{const n=S.books.filter(b=>b.sp&&!isHid(b)).length;spBtn.textContent='เอารูปสันออกทุกชั้น 🧹 ('+n+' เล่ม)';spBtn.disabled=!n};paintSpOff();
-    body=[h('div',{class:'cabsec'},h('h4',{},'ความปลอดภัย 🔐'),...sec),
+    body=[h('div',{class:'cabsec'},h('h4',{},'ความปลอดภัย 🔐'),...sec),rmCabSec(k),
       h('div',{class:'cabsec',id:'cabSecSp'},h('h4',{},'รูปสันหนังสือ 🖼️'),h('p',{class:'note sm'},'เอารูปสันของหนังสือทุกเล่มทุกชั้นในตู้นี้ออก ให้กลับเป็นสันสีธรรมดา (ไม่แตะรูปปก และไม่รวมหนังสือที่ซ่อนไว้)'),spBtn),
       h('div',{class:'cabsec'},del,S.cabs.length<2?h('p',{class:'note sm'},'ลบไม่ได้เพราะต้องมีอย่างน้อย 1 ตู้'):null),
       h('p',{class:'note sm',id:'appVer'},'เวอร์ชันแอป '+APP_VER),
@@ -4555,7 +4881,7 @@ function bkParse(txt){                     // the file comes from outside: check
   let d;try{d=JSON.parse(txt)}catch(e){return null}
   if(!d||d.app!==BK_APP||d.v!==1||!Array.isArray(d.cabs)||!Array.isArray(d.cats)||!Array.isArray(d.books))return null;
   const str=(v,n)=>typeof v==='string'?v.slice(0,n):'',full=d.full===true,lk=v=>v&&typeof v==='object'&&typeof v.h==='string'?v:null;
-  const cabs=d.cabs.filter(k=>k&&BK_ID.test(k.id)&&typeof k.name==='string').slice(0,40).map(k=>({...k,name:str(k.name,60),ic:str(k.ic,8),lock:full?lk(k.lock):null})),cid=new Set(cabs.map(k=>k.id));
+  const cabs=d.cabs.filter(k=>k&&BK_ID.test(k.id)&&typeof k.name==='string').slice(0,40).map(k=>{const o={...k,name:str(k.name,60),ic:str(k.ic,8),lock:full?lk(k.lock):null},rm=rmClean(k.rm);if(rm)o.rm=rm;else delete o.rm;return o}),cid=new Set(cabs.map(k=>k.id));
   const cats=d.cats.filter(c=>c&&BK_ID.test(c.id)&&typeof c.name==='string'&&cid.has(c.cab)&&(full||!c.hid)).slice(0,600).map(c=>({...c,name:str(c.name,120)})),cm=new Map(cats.map(c=>[c.id,c]));
   const seen=new Set(),books=d.books.filter(b=>b&&BK_ID.test(b.id)&&typeof b.name==='string'&&cm.has(b.cat)&&(full||!b.hid)&&!b.tr&&!seen.has(b.id)&&seen.add(b.id)).slice(0,20000).map(b=>{
     const r={...b,name:str(b.name,300),cab:cm.get(b.cat).cab,size:Math.max(0,+b.size||0)};
@@ -4564,6 +4890,7 @@ function bkParse(txt){                     // the file comes from outside: check
     delete r.spa;delete r.spw;
     if(r.epub){r.epub=1;r.ep=Math.max(0,Math.min(1e6,+r.ep||0))}else{delete r.epub;delete r.ep}
     if(r.op)r.op=1;else delete r.op;
+    if(typeof r.gid!=='string'||!RM_ID.test(r.gid)){delete r.gid;delete r.gn;delete r.pp;delete r.gone}else{r.gn=typeof r.gn==='string'?r.gn.slice(0,300):r.name;if(r.pp!==1)delete r.pp;if(r.gone!==1)delete r.gone}
     if(r.sph!==1&&r.sph!==2)delete r.sph;
     if(typeof r.spt!=='number'||!(r.spt>=0&&r.spt<=95))delete r.spt;
     if(typeof r.spb!=='number'||!(r.spb>=5&&r.spb<=100))delete r.spb;
@@ -4592,7 +4919,7 @@ async function bkPlan(p){
   const cm=new Map(p.cats.map(c=>[c.id,c])),kind=B=>B.hid||(cm.get(B.cat)&&cm.get(B.cat).hid)?'H':'P';
   const bcab=p.cabs.filter(k=>!lockedCab.has(k.id)),bset=new Set(bcab.map(k=>k.id)),
     items=p.books.filter(b=>bset.has(b.cab)&&(!allIds.has(b.id)||cls.get(b.id)===kind(b)));      // (a book of the backup that is here now as something else (hidden, or in a locked cabinet) stays as it is: it is not brought back onto a shelf)
-  const hit=new Map(),taken=new Set(),have=locals.filter(b=>!b.miss),byId=new Map(items.map(b=>[b.id,b]));
+  const hit=new Map(),taken=new Set(),have=locals.filter(b=>!b.miss&&!b.gid),byId=new Map(items.map(b=>[b.id,b]));
   const take=(B,L)=>{hit.set(B.id,L);taken.add(L.id)},same=(B,L)=>cls.get(L.id)===kind(B);
   have.forEach(L=>{const B=byId.get(L.id);if(B&&!hit.has(B.id))take(B,L)});
   const left=()=>items.filter(B=>!hit.has(B.id)),byName=new Map();
@@ -4604,7 +4931,7 @@ async function bkPlan(p){
     left().forEach(B=>{const k=kind(B)+B.size;cnt.set(k,(cnt.get(k)||0)+1)});
     for(const B of left()){const k=kind(B)+B.size,c=bySize.get(k);if(B.size>=1024&&c&&c.length===1&&cnt.get(k)===1&&!taken.has(c[0].id))take(B,c[0])}
   }
-  return {items,bcab,bset,hit,allIds,have:hit.size,miss:items.length-hit.size};
+  return {items,bcab,bset,hit,allIds,have:hit.size,miss:items.filter(B=>!hit.has(B.id)&&!B.gid).length};
 }
 async function bkApply(p,pl){
   if(!idb)throw new Error('nodb');
@@ -4613,6 +4940,7 @@ async function bkApply(p,pl){
   for(const B of pl.items){
     const r={...B},L=pl.hit.get(B.id);
     if(L){r.id=L.id;delete r.miss;r.size=await bkSzOf(L)}
+    else if(r.gid)delete r.miss;      // (a pulled book: its file is in the drive, nothing to wait for, and its id stays)
     else{r.miss=1;const old=pl.allIds.get(B.id);if(old&&!old.miss)r.id=rid()}      // (an id of a book that stays as it is is not taken over)
     idOf.set(B.id,r.id);recs.push(r);
   }
@@ -5590,6 +5918,7 @@ function decInit(){
 
 /* ---------- wiring ---------- */
 $('#bkBtn').onclick=()=>backupDialog();
+$('#cabShare').onclick=()=>shareDlg();
 $('#msAll').onchange=e=>{const fs=[...(e.target.files||[])];e.target.value='';if(fs.length)attachMany(fs)};
 $('#roomBtn').onclick=()=>{
   room=ROOMS[(ROOMS.findIndex(x=>x[0]===room)+1)%ROOMS.length][0];roomSaved=true;
@@ -8456,7 +8785,7 @@ function nbLayersReset(){
 ntBuild();$('#rnote').onclick=ntEnter;
 
 paintSnd();paintMus();paintRoom();render();decInit();
-load().then(()=>{render();apply()});
+load().then(()=>{render();apply();rmAuto()});
 })();
 </script>
 <script>
