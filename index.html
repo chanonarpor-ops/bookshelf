@@ -568,7 +568,10 @@ body.lk .sbar,body.lk aside{display:none}
 .dlg.cab{width:min(460px,100%)}
 body.rmlk .ed,body.rmlk .ledit,body.rmlk #delMode,body.rmlk .grip,body.rmlk #nav .tab.new{display:none!important}
 #rmCode,#rmHOut{width:100%;box-sizing:border-box;padding:10px;border-radius:10px;border:2px solid var(--muted);background:#fff;font:13px/1.4 ui-monospace,Menlo,monospace;color:#2a2418;resize:vertical;word-break:break-all}
-.rmlist{width:100%;max-height:220px;overflow:auto;box-sizing:border-box;border:1.5px solid var(--muted);border-radius:10px;padding:6px 8px;display:flex;flex-direction:column;gap:6px;font-size:14px}.rmlist[hidden]{display:none}
+.rmlist{width:100%;max-height:220px;overflow:auto;box-sizing:border-box;border:1.5px solid var(--muted);border-radius:10px;padding:6px 8px;display:flex;flex-direction:column;gap:6px;font-size:14px}.rmlist[hidden],#rmHMiss[hidden]{display:none}
+.dlg.cab .err{flex:none}
+.rmmiss{width:100%;max-height:160px;overflow:auto;margin:0;padding:6px 8px 6px 26px;box-sizing:border-box;border:1.5px solid var(--muted);border-radius:10px;font-size:14px;word-break:break-all}
+#rmHRef{width:100%;box-sizing:border-box;padding:10px;border-radius:10px;border:2px solid var(--muted);background:#fff;font:15px 'Sarabun',sans-serif;color:#2a2418}
 .rmrow{display:flex;gap:8px;align-items:flex-start;word-break:break-all}.rmrow input{width:20px;height:20px;flex:none;margin:0}.rmrow.hd span{opacity:.7}
 .rmhow{width:100%;font-size:14px}.rmhow summary{cursor:pointer;font-weight:700}.rmhow ol{padding-left:20px;margin:8px 0;display:flex;flex-direction:column;gap:6px}.rmhow code{word-break:break-all;background:rgba(0,0,0,.08);padding:1px 4px;border-radius:4px}
 .cabsec{border-top:1.5px dashed var(--muted);padding-top:10px;display:flex;flex-direction:column;gap:8px;align-items:flex-start}
@@ -1243,7 +1246,7 @@ const $=(s,r=document)=>r.querySelector(s);
 const h=(t,a={},...c)=>{const e=document.createElement(t);for(const k in a){const v=a[k];if(v===false||v==null)continue;if(k==='class')e.className=v;else if(k.startsWith('on'))e.addEventListener(k.slice(2),v);else e.setAttribute(k,v===true?'':v)}c.flat().forEach(x=>{if(x!=null&&x!==false)e.append(x)});return e};
 
 /* ---------- state & small helpers ---------- */
-const APP_VER='v50';
+const APP_VER='v51';
 const S={cats:[],books:[],trash:[],cabs:[{id:'main',name:'ตู้หลัก',ic:'📚',tone:'oak',lock:null}],cab:'main',locked:false,cd:{},unl:new Set(),nav:null,rdN:null,del:false,dsel:[],sel:[],view:'all',reading:null,hd:0,muted:false,music:false,vaultOpen:false,flt:{q:'',tags:[],fav:false,rd:false,sort:'new'}};
 const R={tok:0,doc:null,book:null,io:null,uiT:0,job:false,W:0,Z:1,zv:0};
 let pend=null,openCtl=null;   // pend = the element a book is opening from; openCtl = the running opening animation
@@ -4454,6 +4457,21 @@ const rmErr=e=>{
 const rmNK=n=>String(n||'').replace(/\.(pdf|epub)$/i,'').normalize('NFC').trim().toLowerCase();       // a file name, the way it is compared
 const rmNH=async n=>(await sha('x|'+rmNK(n))).slice(0,12);      // (the code carries only these short hashes of the left-out names, never the names)
 const rmHiddenNames=()=>{const s=new Set();S.cabs.forEach(k=>{const L=cabL(k.id);if(!L)return;const hc=new Set(L.cats.filter(c=>c.hid).map(c=>c.id));L.books.forEach(b=>{if(b.hid||hc.has(b.cat))s.add(rmNK(b.name))})});return s};       // the books you hid (alone, or with their whole shelf)
+const rmRefCabs=()=>S.cabs.filter(k=>!rmOf(k)&&(!k.lock||S.unl.has(k.id)));       // cabinets of your own that can be checked against the folder (not pulled ones, not locked ones)
+/* the books of a cabinet of yours (not the hidden ones) that are not in the drive folder: found by name, or (a book you renamed) by the size of its file */
+const rmMissing=(files,kid)=>{
+  const L=cabL(kid);if(!L)return[];
+  const hc=new Set(L.cats.filter(c=>c.hid).map(c=>c.id)),cn=new Map(L.cats.map(c=>[c.id,c.name])),
+    own=L.books.filter(b=>!b.hid&&!hc.has(b.cat)&&!b.tr&&!b.gid),ownN=new Set(own.map(b=>rmNK(b.name))),dn=new Set(files.map(f=>rmNK(f.name))),pool=new Map();
+  files.forEach(f=>{if(!ownN.has(rmNK(f.name))&&f.size>=1024)pool.set(f.size,(pool.get(f.size)||0)+1)});
+  const out=[];
+  own.forEach(b=>{
+    if(dn.has(rmNK(b.name)))return;
+    if(b.size>=1024&&pool.get(b.size)>0){pool.set(b.size,pool.get(b.size)-1);return}
+    out.push({name:b.name,shelf:cn.get(b.cat)||''});
+  });
+  return out;
+};
 const rmIsBook=f=>/\.(pdf|epub)$/i.test(f.name||'')||f.mimeType==='application/pdf'||f.mimeType==='application/epub+zip';
 /* walk the folder: the first-level sub-folders are the shelves, files deeper down are put on the shelf of their first-level folder */
 const rmEmptyMsg=async r=>{try{await rmJson(r,r.f,{fields:'name',supportsAllDrives:'true'})}catch(e){return rmErr(e)}return'ไม่พบไฟล์ PDF/EPUB ในโฟลเดอร์นี้ 📭 (ว่างอยู่ หรือโฮสต์ยังไม่ได้ตั้งเป็น "ทุกคนที่มีลิงก์ ดูได้")'};
@@ -4675,22 +4693,41 @@ function hostDlg(){
       if(ec){rm.es=rid().replace(/[^A-Za-z0-9]/g,'').slice(0,8).padEnd(6,'x');rm.eh=await sha(rm.es+'|'+ec)}
       const hid=rmHiddenNames();
       for(const x of res.files){x.h=await rmNH(x.name);x.hd=hid.has(rmNK(x.name));x.on=!x.hd}      // (what you hid is left out; you can tick it back or leave out more)
-      cur={rm,files:res.files};rmSaveKey(key);paintList();makeCode();
+      cur={rm,files:res.files,ack:false,missing:[]};rmSaveKey(key);paintList();gate();
     }catch(e){msg.textContent=rmErr(e)}
     mk.disabled=false;
   }},'ตรวจโฟลเดอร์และสร้างรหัส 🔑');
   let cur=null;
   const listNote=h('p',{class:'note sm',id:'rmHListNote',hidden:true},'ติ๊กถูก = แชร์ให้ดึงได้ · เล่มที่คุณซ่อนไว้ในตู้ถูกเอาติ๊กออกให้แล้ว 🙈 (รหัสเก็บแค่ค่าแฮช ไม่มีชื่อเรื่องที่ซ่อน)'),listBox=h('div',{class:'rmlist',id:'rmHList',hidden:true});
+  const refs=rmRefCabs(),refSel=h('select',{id:'rmHRef','aria-label':'เทียบความครบกับตู้ของคุณ'},h('option',{value:''},'ไม่ต้องตรวจความครบ'),...refs.map(k=>h('option',{value:k.id},k.ic+' '+k.name)));
+  refSel.value=refs.some(k=>k.id===S.cab)?S.cab:(refs[0]?refs[0].id:'');
+  const missBox=h('div',{class:'cabsec',id:'rmHMiss',hidden:true});
+  const paintMiss=()=>{
+    const ms=cur?cur.missing:[];missBox.hidden=!ms.length;if(!ms.length){missBox.replaceChildren();return}
+    const nm=(cabOf(refSel.value)||{}).name||'';
+    missBox.replaceChildren(h('h4',{},'ขาดจากโฟลเดอร์ '+ms.length+' เล่ม ⚠️'),
+      h('p',{class:'note sm'},'หนังสือเหล่านี้อยู่ในตู้ "'+nm+'" ของคุณ แต่ไม่พบในโฟลเดอร์ Drive (ไม่นับเล่มที่ซ่อนไว้)'+(cur.ack?' · คุณยืนยันไปต่อแล้ว':'')),
+      h('ul',{class:'rmmiss',id:'rmHMissList'},...ms.slice(0,300).map(m=>h('li',{},(m.shelf?m.shelf+' / ':'')+m.name)),ms.length>300?h('li',{},'…และอีก '+(ms.length-300)+' เล่ม'):null),
+      h('div',{class:'acts wrap'},h('button',{type:'button',class:'btn alt sm',id:'rmHRecheck',onclick:()=>mk.click()},'ใส่เพิ่มแล้ว ตรวจอีกครั้ง 🔄'),
+        cur.ack?null:h('button',{type:'button',class:'btn sm',id:'rmHGo',onclick:()=>{cur.ack=true;gate()}},'ไปต่อโดยไม่ใส่ ✅')));
+  };
+  const gate=()=>{      // the code is made when the folder is complete (or you said to go on without the missing ones)
+    if(!cur)return;
+    cur.missing=refSel.value?rmMissing(cur.files,refSel.value):[];paintMiss();
+    if(cur.missing.length&&!cur.ack){out.hidden=cp.hidden=true;msg.style.color='';msg.textContent='พบในโฟลเดอร์ '+cur.files.length+' เล่ม แต่ขาด '+cur.missing.length+' เล่มจากตู้ของคุณ ⚠️ ดูรายการด้านล่าง ใส่เพิ่มแล้วตรวจใหม่ หรือกดไปต่อ';return}
+    makeCode();
+  };
+  refSel.onchange=()=>{if(cur){cur.ack=false;gate()}};
   const makeCode=()=>{
     if(!cur)return;const on=cur.files.filter(x=>x.on),off=cur.files.filter(x=>!x.on);msg.style.color='';
     if(!on.length){out.hidden=cp.hidden=true;msg.textContent='ต้องแชร์อย่างน้อย 1 เล่ม ติ๊กเลือกหนังสือด้านล่างก่อน ☑️';return}
     if(off.length>400){out.hidden=cp.hidden=true;msg.textContent='เว้นไม่แชร์ได้ไม่เกิน 400 เล่ม 📚 ใส่เล่มที่ไม่ต้องการไว้นอกโฟลเดอร์แทน';return}
     out.value=rmEnc({...cur.rm,x:[...new Set(off.map(x=>x.h))]});out.hidden=cp.hidden=false;msg.style.color='var(--ok,#2c7a3f)';
     const tops=new Set(on.map(x=>x.top&&x.top.id).filter(Boolean));
-    msg.textContent='พร้อมแชร์ ✅ แชร์ '+on.length+' เล่ม ใน '+(tops.size+(on.some(x=>!x.top)?1:0))+' ชั้น'+(off.length?' · ไม่แชร์ '+off.length+' เล่ม (ซ่อนไว้ '+off.filter(x=>x.hd).length+')':'')+(cur.rm.eh?' · มีโค้ดแก้ไข':'');
+    msg.textContent='พร้อมแชร์ ✅ แชร์ '+on.length+' เล่ม ใน '+(tops.size+(on.some(x=>!x.top)?1:0))+' ชั้น'+(off.length?' · ไม่แชร์ '+off.length+' เล่ม (ซ่อนไว้ '+off.filter(x=>x.hd).length+')':'')+(cur.rm.eh?' · มีโค้ดแก้ไข':'')+(cur.missing.length?' · ขาดในไดรฟ์ '+cur.missing.length+' เล่ม (ยืนยันแล้ว)':refSel.value?' · ครบทุกเล่มในตู้ ✅':'');
   };
   const paintList=()=>{
-    listBox.replaceChildren(...cur.files.map(x=>{const cb=h('input',{type:'checkbox','aria-label':'แชร์ '+x.name});cb.checked=x.on;cb.onchange=()=>{x.on=cb.checked;makeCode()};
+    listBox.replaceChildren(...cur.files.map(x=>{const cb=h('input',{type:'checkbox','aria-label':'แชร์ '+x.name});cb.checked=x.on;cb.onchange=()=>{x.on=cb.checked;gate()};
       return h('label',{class:'rmrow'+(x.hd?' hd':'')},cb,h('span',{},(x.top?x.top.name+' / ':'')+x.name+(x.hd?' 🙈':'')))}));
     listBox.hidden=listNote.hidden=false;
   };
@@ -4701,12 +4738,13 @@ function hostDlg(){
       h('li',{},'เมนู "APIs & Services" → "Library" → ค้นหา "Google Drive API" → กด Enable'),
       h('li',{},'เมนู "Credentials" → "Create credentials" → "API key" แล้วคัดลอกคีย์มาใส่ช่องด้านบน'),
       h('li',{},'(แนะนำ) กดแก้คีย์ → "API restrictions" เลือก Google Drive API · "Website restrictions" ใส่ ',h('code',{},location.origin+'/*')),
-      h('li',{},'วางลิงก์โฟลเดอร์ กด "ตรวจโฟลเดอร์และสร้างรหัส" แล้วส่งรหัสให้เพื่อน')),
+      h('li',{},'วางลิงก์โฟลเดอร์ เลือกตู้ที่จะเทียบความครบ แล้วกด "ตรวจโฟลเดอร์และสร้างรหัส" ถ้ามีเล่มขาดแอปจะบอก จากนั้นส่งรหัสให้เพื่อน')),
     h('p',{class:'note sm'},'โค้ดแก้ไขเป็นแค่ตัวกันมือลั่นของเพื่อน ไม่ใช่ระบบรักษาความปลอดภัย ใครมีลิงก์โฟลเดอร์ก็เปิดอ่านได้ ถ้าไม่ต้องการแชร์ต่อ ให้เลิกแชร์โฟลเดอร์'));
   ov.append(h('div',{class:'dlg cab',role:'dialog','aria-label':'สร้างรหัสแชร์'},h('h3',{},'สร้างรหัสแชร์ตู้ 🔑'),
     h('label',{class:'fld'},h('span',{},'Google API key'),keyIn),h('label',{class:'fld'},h('span',{},'โฟลเดอร์ใน Google Drive'),fIn),
     h('label',{class:'fld'},h('span',{},'ชื่อตู้'),nIn),h('label',{class:'fld'},h('span',{},'โค้ดแก้ไข (ให้เฉพาะคนที่ไว้ใจ)'),eIn),
-    msg,out,h('div',{class:'acts wrap'},cp,mk),listNote,listBox,how,
+    h('label',{class:'fld'},h('span',{},'เทียบความครบกับตู้ของคุณ (เล่มไหนขาดจะแจ้ง)'),refSel),
+    msg,out,h('div',{class:'acts wrap'},cp,mk),missBox,listNote,listBox,how,
     h('div',{class:'acts'},h('span'),h('button',{class:'btn alt',id:'rmHClose',onclick:()=>ov.remove()},'ปิด'))));
   document.body.append(ov);sfx('card');
 }
