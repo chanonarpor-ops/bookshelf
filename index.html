@@ -1247,7 +1247,7 @@ const $=(s,r=document)=>r.querySelector(s);
 const h=(t,a={},...c)=>{const e=document.createElement(t);for(const k in a){const v=a[k];if(v===false||v==null)continue;if(k==='class')e.className=v;else if(k.startsWith('on'))e.addEventListener(k.slice(2),v);else e.setAttribute(k,v===true?'':v)}c.flat().forEach(x=>{if(x!=null&&x!==false)e.append(x)});return e};
 
 /* ---------- state & small helpers ---------- */
-const APP_VER='v59';
+const APP_VER='v61';
 const S={cats:[],books:[],trash:[],cabs:[{id:'main',name:'ตู้หลัก',ic:'📚',tone:'oak',lock:null}],cab:'main',locked:false,cd:{},unl:new Set(),nav:null,rdN:null,del:false,dsel:[],sel:[],view:'all',reading:null,hd:0,muted:false,music:false,vaultOpen:false,flt:{q:'',tags:[],fav:false,rd:false,sort:'new'}};
 const R={tok:0,doc:null,book:null,io:null,uiT:0,job:false,W:0,Z:1,zv:0};
 let pend=null,openCtl=null;   // pend = the element a book is opening from; openCtl = the running opening animation
@@ -5028,11 +5028,42 @@ function cbzBooks(){
 }
 function cbzDlg(){
   document.querySelectorAll('.ov[data-cbz]').forEach(o=>o.remove());
-  let busy=false,stop=false,touched=false,onDrive=null,dm={},wl=null;const mb=n=>(n/1048576).toFixed(1)+' MB';
+  let busy=false,stop=false,touched=false,cleared=false,onDrive=null,dm={},wl=null,dirH=null,dirOk=false;const mb=n=>(n/1048576).toFixed(1)+' MB';
   const ov=h('div',{class:'ov','data-cbz':'1',onclick:e=>{if(e.target===ov&&!busy)ov.remove()}});ov._done=()=>{if(!busy)ov.remove()};
   const fi=h('input',{type:'file',id:'cbzFiles',accept:'.pdf,application/pdf',multiple:true,'aria-label':'เลือกไฟล์ PDF ที่จะแปลง'});
   const outI=h('p',{class:'note sm',id:'cbzOut'},'');
-  const paintOut=()=>{outI.textContent=dl?'ที่เก็บไฟล์: พอแปลงเสร็จแต่ละเล่ม แอปจะเรียกหน้าต่างเซฟของ Claude ให้คุณเลือกที่เก็บเอง':'ที่เก็บไฟล์: ไฟล์ลงโฟลเดอร์ดาวน์โหลดของเบราว์เซอร์ (อยากเลือกที่เก็บเอง ให้เปิดตัวเลือก "ถามที่เก็บก่อนดาวน์โหลด" ในการตั้งค่าดาวน์โหลดของเบราว์เซอร์)'};
+  const paintOut=()=>{outI.textContent=dirH?'ที่เก็บไฟล์: โฟลเดอร์ "'+dirH.name+'" ที่คุณเลือก · เซฟลงให้เองทุกเล่ม ไม่ต้องกดทีละไฟล์':(dl?'ที่เก็บไฟล์: พอแปลงเสร็จแต่ละเล่ม แอปจะเรียกหน้าต่างเซฟของ Claude ให้คุณเลือกที่เก็บเอง':'ที่เก็บไฟล์: ไฟล์ลงโฟลเดอร์ดาวน์โหลดของเบราว์เซอร์ (ตั้งให้ถามที่เก็บได้ในตั้งค่าเบราว์เซอร์)')};
+  const dirMsg=h('div',{class:'note sm',id:'cbzDirMsg',role:'status'});
+  const dirBtn=h('button',{type:'button',class:'btn alt sm',id:'cbzDir',onclick:async()=>{
+    if(busy)return;
+    if(typeof window.showDirectoryPicker!=='function'){dirMsg.textContent='เลือกโฟลเดอร์เองไม่ได้ที่นี่ 😢 แอป/เบราว์เซอร์ที่เปิดอยู่ไม่มีตัวเลือกโฟลเดอร์ · แปลงเสร็จแล้วจะเรียกหน้าต่างเซฟทีละเล่มแทน (ลองเปิดเว็บแอปนี้ใน Chrome ที่ github.io อาจเลือกได้)';return}
+    try{
+      const hd=await window.showDirectoryPicker({id:'bkcbz',mode:'readwrite'});
+      dirH=hd;dirOk=true;dirClr.hidden=false;paintOut();dirMsg.textContent='ตั้งที่เก็บแล้ว ✅ โฟลเดอร์ "'+hd.name+'" (ไฟล์ .cbz จะลงที่นี่เอง)';
+    }catch(e){
+      if(e&&e.name==='AbortError'){return}
+      dirMsg.textContent='เลือกโฟลเดอร์ไม่สำเร็จ ('+((e&&e.name)||'error')+')'+(e&&e.name==='SecurityError'?' · หน้านี้อยู่ในกรอบของแอป จึงถูกบล็อก':'')+' · จะใช้หน้าต่างเซฟทีละเล่มแทน';
+    }
+  }},'เลือกโฟลเดอร์เก็บไฟล์ 📁');
+  const dirClr=h('button',{type:'button',class:'btn alt sm',id:'cbzDirClr',hidden:true,onclick:()=>{if(busy)return;dirH=null;dirOk=false;paintOut();dirMsg.textContent='เลิกใช้โฟลเดอร์นี้แล้ว';dirClr.hidden=true}},'เลิกใช้โฟลเดอร์นี้');
+  const dirOkChk=async(ask)=>{      // the folder can be written (after a new start the browser asks again: that needs a tap)
+    if(!dirH)return false;
+    try{
+      let p=await dirH.queryPermission({mode:'readwrite'});
+      if(p!=='granted'&&ask)p=await dirH.requestPermission({mode:'readwrite'});
+      dirOk=p==='granted';
+    }catch(e){dirOk=false}
+    return dirOk;
+  };
+  const cbzPut=async(blob,name)=>{      // into the folder you picked; if that fails, the save dialog as before
+    if(dirH&&dirOk){
+      try{
+        const nm=String(name||'book.cbz').replace(/[\\/:*?"<>|\u0000-\u001f]+/g,'_').slice(0,150),fh=await dirH.getFileHandle(nm,{create:true}),w=await fh.createWritable();
+        await w.write(blob);await w.close();return true;
+      }catch(e){dirOk=false;dirMsg.textContent='เซฟลงโฟลเดอร์ "'+dirH.name+'" ไม่สำเร็จ ('+((e&&e.name)||'error')+') · เปลี่ยนไปใช้หน้าต่างเซฟแทน';paintOut()}
+    }
+    return ntDeliver(blob,name);
+  };
   const lv=h('select',{id:'cbzLv','aria-label':'คุณภาพของรูป'},...Object.entries(CBZ_LV).map(([k,v])=>h('option',{value:k},v.n)));lv.value='bal';
   const list=h('div',{class:'rmlist',id:'cbzList',style:'max-height:300px;min-height:150px;flex:none'}),msg=h('div',{class:'err',role:'status',id:'cbzMsg'}),sum=h('p',{class:'note sm',id:'cbzSum'});
   const keepBig=h('input',{type:'checkbox',id:'cbzKeepBig','aria-label':'เซฟแม้ใหญ่กว่าต้นฉบับ'});
@@ -5051,14 +5082,14 @@ function cbzDlg(){
   };
   const upd=()=>{
     const on=rows.filter(r=>r.cb.checked);
-    sum.textContent=rows.length?('ติ๊กไว้ '+on.length+' เล่ม · รวม '+mb(on.reduce((a,r)=>a+(r.b.size||0),0))+' (ในตู้ '+rows.length+' เล่ม'+(info.hid?' · ข้ามหนังสือซ่อน '+info.hid+' เล่ม':'')+(info.lk?' · ข้ามตู้ที่ล็อก '+info.lk+' ตู้':'')+')'):'ยังไม่มีไฟล์ PDF ในตู้ของคุณ'+(info.hid?' (ข้ามหนังสือซ่อน '+info.hid+' เล่ม)':'');
+    sum.textContent=rows.length?('ติ๊กไว้ '+on.length+' เล่ม · รวม '+mb(on.reduce((a,r)=>a+(r.b.size||0),0))+' (ในตู้ '+rows.length+' เล่ม'+(info.hid?' · ข้ามหนังสือซ่อน '+info.hid+' เล่ม':'')+(info.lk?' · ข้ามตู้ที่ล็อก '+info.lk+' ตู้':'')+')'):(cleared?'ล้างรายการแล้ว':'ยังไม่มีไฟล์ PDF ในตู้ของคุณ')+(info.hid?' (ข้ามหนังสือซ่อน '+info.hid+' เล่ม)':'');
     go.textContent=on.length?'เริ่มแปลง '+on.length+' เล่ม ⚡':'เริ่มแปลง ⚡';
   };
   const selTodo=()=>{rows.forEach(r=>{r.cb.checked=statusOf(r.b).todo});upd()};
   const repaintStatus=()=>{rows.forEach(r=>{r.st.textContent=statusOf(r.b).t})};
   let info=cbzBooks();
   const buildRows=()=>{
-    info=cbzBooks();list.replaceChildren();rows.length=0;
+    info=cbzBooks();list.replaceChildren();rows.length=0;cleared=false;
     list.hidden=!info.list.length;
     for(const {b,k} of info.list){
       const cb=h('input',{type:'checkbox','data-bid':b.id,'aria-label':b.name,onchange:()=>{touched=true;upd()}}),st=h('span',{class:'cbzst',style:CBZ_ST},'');
@@ -5068,7 +5099,7 @@ function cbzDlg(){
     repaintStatus();selTodo();
   };
   const cl=h('button',{class:'btn alt',id:'cbzClose',onclick:()=>{if(busy){stop=true;cl.textContent='กำลังหยุด…'}else ov.remove()}},'ปิด');
-  const lock=on=>{go.disabled=fi.disabled=lv.disabled=chk.disabled=drv.disabled=keepBig.disabled=on;rows.forEach(r=>r.cb.disabled=on);bTodo.disabled=bAll.disabled=bNone.disabled=bClr.disabled=on};
+  const lock=on=>{go.disabled=fi.disabled=lv.disabled=chk.disabled=drv.disabled=keepBig.disabled=dirBtn.disabled=dirClr.disabled=on;rows.forEach(r=>r.cb.disabled=on);bTodo.disabled=bAll.disabled=bNone.disabled=bClr.disabled=bBack.disabled=on};
   const chk=h('button',{class:'btn alt sm',id:'cbzChk',onclick:async()=>{
     drvMsg.textContent='';const f=rmFolderId(drv.value);
     if(!f){drvMsg.textContent='ลิงก์โฟลเดอร์ไม่ถูกต้อง 🔎 ใช้ลิงก์ที่ได้จาก "แชร์" ของโฟลเดอร์';return}
@@ -5086,12 +5117,15 @@ function cbzDlg(){
   const bTodo=h('button',{class:'btn alt sm',id:'cbzSelTodo',onclick:()=>{touched=true;selTodo()}},'เลือกที่ยังไม่ได้ทำ'),
     bAll=h('button',{class:'btn alt sm',id:'cbzSelAll',onclick:()=>{touched=true;rows.forEach(r=>r.cb.checked=true);upd()}},'เลือกทั้งหมด'),
     bNone=h('button',{class:'btn alt sm',id:'cbzSelNone',onclick:()=>{touched=true;rows.forEach(r=>r.cb.checked=false);upd()}},'ไม่เลือก'),
-    bClr=h('button',{class:'btn alt sm',id:'cbzClear',onclick:()=>{      // everything back to a clean start: nothing ticked, no file picked, no old result on screen
-      if(busy)return;touched=true;try{fi.value=''}catch(e){}list.querySelectorAll('.cbzpick').forEach(e=>e.remove());
-      rows.forEach(r=>{r.cb.checked=false;r.st.textContent=statusOf(r.b).t});msg.textContent='';msg.style.color='';upd();
-    }},'ล้างทั้งหมด 🧹');
+    bClr=h('button',{class:'btn alt sm',id:'cbzClear',onclick:()=>{      // an empty page: the books of the cabinet leave the list too, no file is picked, no old message; then you put in what you want
+      if(busy)return;touched=true;cleared=true;try{fi.value=''}catch(e){}
+      list.replaceChildren();rows.length=0;list.hidden=true;bBack.hidden=false;
+      msg.style.color='';msg.textContent='ล้างรายการแล้ว 🧹 เลือกไฟล์ PDF จากเครื่องใส่เข้าไปใหม่ได้เลย (หรือกด "เอารายการจากตู้กลับมา")';upd();
+    }},'ล้างทั้งหมด 🧹'),
+    bBack=h('button',{class:'btn alt sm',id:'cbzBack',hidden:true,onclick:()=>{if(busy)return;touched=false;buildRows();bBack.hidden=true;msg.textContent='';upd()}},'เอารายการจากตู้กลับมา 📚');
   const go=h('button',{class:'btn',id:'cbzGo',onclick:async()=>{
     msg.style.color='';msg.textContent='';
+    if(dirH&&!dirOk){const ok=await dirOkChk(true);if(!ok){dirMsg.textContent='โฟลเดอร์ที่ตั้งไว้ยังไม่ได้อนุญาตให้เขียน · จะใช้หน้าต่างเซฟทีละเล่มแทน (กด "เลือกโฟลเดอร์เก็บไฟล์" ใหม่ได้)'}paintOut()}
     const jobs=rows.filter(r=>r.cb.checked).map(r=>({b:r.b,row:r,name:r.b.name,size:r.b.size||0}));
     const picked=[...fi.files].filter(f=>/\.pdf$/i.test(f.name)||f.type==='application/pdf');
     if(!jobs.length&&!picked.length){msg.textContent='ติ๊กเล่มที่จะแปลง หรือเลือกไฟล์ PDF จากเครื่อง 📄';return}
@@ -5124,7 +5158,7 @@ function cbzDlg(){
         }
         st.textContent='กำลังเซฟไฟล์… 💾';
         let saved=false;
-        try{saved=await ntDeliver(bl,j.name.replace(/\.pdf$/i,'')+'.cbz')}      // (the same save the rest of the app uses: it works inside the Claude app too)
+        try{saved=await cbzPut(bl,j.name.replace(/\.pdf$/i,'')+'.cbz')}      // (the same save the rest of the app uses: it works inside the Claude app too)
         catch(e){bad++;st.textContent='เซฟไฟล์ลงเครื่องไม่สำเร็จ 😢';continue}
         if(!saved){st.textContent='คุณยกเลิกการเซฟไฟล์นี้ ไม่นับว่าแปลงแล้ว ⏹️';declined=true;stop=true;break}
         tin+=j.size;tout+=bl.size;done++;
@@ -5139,22 +5173,23 @@ function cbzDlg(){
     rows.forEach(r=>{if(r.st.textContent==='รอ…')r.st.textContent=statusOf(r.b).t});
     upd();
     msg.style.color=done?'var(--ok,#2c7a3f)':'';
-    msg.textContent=(done?'แปลงเสร็จ '+done+' เล่ม · รวม '+mb(tout)+(tin?' (เดิม '+mb(tin)+')':'')+' · ไฟล์ .cbz '+(dl?'อยู่ตามที่คุณเลือกตอนเซฟ':'อยู่ในโฟลเดอร์ดาวน์โหลดของเครื่อง')+' เอาไปอัปขึ้นโฟลเดอร์ CBZ บนไดรฟ์ได้เลย (ชื่อไฟล์ต้องไม่แก้)':'ยังไม่ได้แปลงเล่มไหนเลย')+(skipped?' · ข้าม '+skipped+' เล่ม (ใหญ่กว่า PDF เดิม ไม่เซฟ)':'')+(bad?' · ไม่สำเร็จ '+bad+' เล่ม':'')+(declined?' · หยุดเพราะคุณยกเลิกการเซฟ':stop?' · หยุดไว้ก่อน':'');
+    msg.textContent=(done?'แปลงเสร็จ '+done+' เล่ม · รวม '+mb(tout)+(tin?' (เดิม '+mb(tin)+')':'')+' · ไฟล์ .cbz '+(dirH&&dirOk?'อยู่ในโฟลเดอร์ "'+dirH.name+'"':dl?'อยู่ตามที่คุณเลือกตอนเซฟ':'อยู่ในโฟลเดอร์ดาวน์โหลดของเครื่อง')+' เอาไปอัปขึ้นโฟลเดอร์ CBZ บนไดรฟ์ได้เลย (ชื่อไฟล์ต้องไม่แก้)':'ยังไม่ได้แปลงเล่มไหนเลย')+(skipped?' · ข้าม '+skipped+' เล่ม (ใหญ่กว่า PDF เดิม ไม่เซฟ)':'')+(bad?' · ไม่สำเร็จ '+bad+' เล่ม':'')+(declined?' · หยุดเพราะคุณยกเลิกการเซฟ':stop?' · หยุดไว้ก่อน':'');
   }},'เริ่มแปลง ⚡');
   ov.append(h('div',{class:'dlg cab',role:'dialog','aria-label':'แปลง PDF เป็น CBZ'},h('h3',{},'แปลง PDF เป็น CBZ ⚡'),
     h('p',{class:'note sm'},'สำเนาเบาไว้อ่านเร็ว: แต่ละหน้าเก็บเป็นรูปขนาดพอดีจอ เพื่อนที่ดึงตู้จะโหลดเฉพาะหน้าที่เปิดอ่าน แอปติ๊กเล่มที่ยังไม่ได้ทำให้เอง (ข้ามหนังสือซ่อน) กดเริ่มได้เลย ไฟล์ที่ได้ต้องเอาไปอัปขึ้นไดรฟ์เองนะ (ตอนเซฟ แอปอาจถามที่เก็บทีละไฟล์)'),
     h('label',{class:'fld'},h('span',{},'คุณภาพของรูป'),lv),
-    outI,
+    h('div',{class:'acts wrap'},dirBtn,dirClr),dirMsg,outI,
     h('label',{class:'rmrow',style:'align-items:center'},keepBig,h('span',{},'เซฟแม้ไฟล์ CBZ จะใหญ่กว่า PDF เดิม (ปกติข้าม จะได้ไม่เปลืองพื้นที่)')),
     h('label',{class:'fld'},h('span',{},'โฟลเดอร์ CBZ บนไดรฟ์ (ใส่แล้วแอปจะรู้ว่าเล่มไหนอัปแล้ว)'),drv),keyFld,h('div',{class:'acts wrap'},chk),drvMsg,
-    sum,h('div',{class:'acts wrap'},bTodo,bAll,bNone,bClr),list,
+    sum,h('div',{class:'acts wrap'},bTodo,bAll,bNone,bClr,bBack),list,
     h('label',{class:'fld'},h('span',{},'หรือเลือกไฟล์ PDF จากเครื่อง (ไม่บังคับ)'),fi),
     h('p',{class:'note sm'},'เล่มใหญ่ (หลายร้อย MB) ใช้เวลาและแรมมาก ปล่อยทำงานไป อย่าปิดหน้านี้ · ถ้าเบราว์เซอร์ถามเรื่องดาวน์โหลดหลายไฟล์ ให้กดอนุญาต'),
     msg,h('div',{class:'acts'},cl,go)));
   document.body.append(ov);sfx('card');
   buildRows();paintOut();setTimeout(paintOut,700);fi.addEventListener('change',()=>{list.querySelectorAll('.cbzpick').forEach(e=>e.remove());paintOut()});
   (async()=>{
-    dm=await cbzDoneGet();const cfg=await cbzCfgGet();if(!ov.isConnected)return;
+    dm=await cbzDoneGet();const cfg=await cbzCfgGet();
+    if(!ov.isConnected)return;
     repaintStatus();if(!touched)selTodo();
     if(cfg.c){drv.value='https://drive.google.com/drive/folders/'+cfg.c;if(RM_KEY.test(rmSavedKey()))chk.click()}
   })();
