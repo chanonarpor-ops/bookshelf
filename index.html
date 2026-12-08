@@ -1152,6 +1152,44 @@ body.nb-open{overflow:hidden}
 .nbph{font-size:13px;color:#7a6420;flex:1}
 .nbpen.col .nbpb,.nbpen.col .nbpc{display:none}
 .nbpen .pt.sm{min-width:44px;height:42px}
+
+/* hold 2 seconds on an empty place: the top controls pop up wherever you are scrolled */
+.room .wall{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.room .wall input,.room .wall textarea,.room .wall [contenteditable]{-webkit-user-select:text;user-select:text}
+#lpring{position:fixed;z-index:24;width:64px;height:64px;margin:-32px 0 0 -32px;border-radius:50%;pointer-events:none;box-shadow:0 0 0 3px rgba(228,185,85,.9),0 0 14px rgba(228,185,85,.6);opacity:0;transform:scale(.3)}
+#lpring.on{animation:lpgrow .7s linear forwards}
+@keyframes lpgrow{0%{opacity:0;transform:scale(.3)}15%{opacity:1}100%{opacity:1;transform:scale(1)}}
+.qpop{position:fixed;inset:0;z-index:25;display:flex;align-items:flex-start;justify-content:center;animation:fade .18s}
+.qpop .qback{position:absolute;inset:0;background:rgba(0,0,0,.55)}
+.qpop .qpanel{position:relative;width:100%;max-width:680px;max-height:94vh;overflow:auto;overscroll-behavior:contain;background:var(--back);color:var(--ink);border-radius:0 0 22px 22px;box-shadow:0 12px 34px rgba(0,0,0,.6),inset 0 0 0 2px var(--gold);padding:calc(8px + env(safe-area-inset-top,0px)) 0 16px;animation:qdrop .22s ease-out}
+@keyframes qdrop{from{transform:translateY(-26px);opacity:0}}
+.qpop .qtop{display:flex;align-items:center;justify-content:flex-start;gap:8px;padding:2px 16px 4px}
+.qpop .qsp{flex:1}
+.qpop .qtop b{font-size:15px}
+.qpop .qx{border:0;border-radius:50%;width:38px;height:38px;font-size:18px;background:var(--tabbg);color:var(--ink);box-shadow:inset 0 0 0 1.5px var(--muted)}
+.qpop .qup{border:0;border-radius:999px;height:34px;padding:0 13px;font:600 14px/1 inherit;background:var(--tabbg);color:var(--ink);box-shadow:inset 0 0 0 1.5px var(--gold);white-space:nowrap}
+.qpop .qup:active{filter:brightness(.92)}
+.qpop{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.qpop input{-webkit-user-select:text;user-select:text}
+.qpop .qpeek{margin:8px 12px 0;border-radius:14px;background:var(--wall);box-shadow:inset 0 0 0 1.5px var(--muted),0 2px 8px rgba(0,0,0,.25);overflow:hidden}
+.qpop .qpeek[hidden]{display:none}
+.qpop .qpk{display:flex;align-items:center;gap:8px;padding:6px 10px;background:var(--tabbg);color:var(--ink)}
+.qpop .qpk b{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:14px}
+.qpop .qpkx{border:0;border-radius:999px;padding:4px 11px;background:var(--back);color:var(--ink);box-shadow:inset 0 0 0 1px var(--muted);font-size:13px;white-space:nowrap}
+.qpop .qpkb{max-height:var(--qpk,320px);overflow:auto;overscroll-behavior:contain;padding:10px 10px 6px}
+.qpop .qpkb #stage{margin:0}
+.qpop .pills{padding:4px 16px 2px}
+.qpop aside{width:100%;position:static;padding:6px 16px 0}
+.qpop nav{flex-direction:row;overflow-x:auto;padding-bottom:4px}
+.qpop .tab{width:auto;white-space:nowrap}
+/* the end of a chapter: pull on past the last page to open the next one */
+#nxcard{position:absolute;left:50%;bottom:calc(var(--gbh,0px) + 14px + env(safe-area-inset-bottom,0px));z-index:4;min-width:230px;max-width:min(92vw,420px);padding:10px 18px 14px;border:0;border-radius:16px;background:rgba(20,26,24,.93);color:#f6f1dc;font:inherit;text-align:center;overflow:hidden;box-shadow:0 4px 18px rgba(0,0,0,.5),inset 0 0 0 1.5px rgba(228,185,85,.7);opacity:0;transform:translate(-50%,18px);pointer-events:none;transition:opacity .22s,transform .22s}
+#nxcard.on{opacity:1;transform:translate(-50%,0);pointer-events:auto}
+#nxcard.go{box-shadow:0 4px 18px rgba(0,0,0,.5),inset 0 0 0 2.5px #e4b955}
+#nxcard small{display:block;opacity:.85;font-size:12.5px}
+#nxcard b{display:block;font-size:15px;margin:3px auto;max-width:330px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#nxcard i{position:absolute;left:0;bottom:0;height:5px;width:calc(var(--p,0)*100%);background:#e4b955}
+#reader.hasnx #pages{padding-bottom:calc(120px + env(safe-area-inset-bottom,0px) + var(--gbh,0px))}
 </style>
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#f4e7c9">
@@ -1238,6 +1276,7 @@ body.nb-open{overflow:hidden}
   <div id="hdp" hidden><span id="hdt"></span><div class="hdb"><i id="hdbar"></i></div></div>
   <button type="button" id="zpill" hidden aria-label="ซูมอยู่ แตะเพื่อกลับเป็น 100%"></button>
   <button class="arr l" id="rprev" aria-label="เล่มก่อนหน้า" hidden>‹</button><button class="arr r" id="rnext" aria-label="เล่มถัดไป" hidden>›</button>
+  <button type="button" id="nxcard" aria-label="ไปตอนถัดไป"><small>จบตอนนี้แล้ว 🏁</small><b id="nxt"></b><small id="nxh">เลื่อนต่อลงอีกนิด (หรือแตะตรงนี้) เพื่อไปตอนถัดไป</small><i></i></button>
 </div>
 
 <script>
@@ -1247,7 +1286,7 @@ const $=(s,r=document)=>r.querySelector(s);
 const h=(t,a={},...c)=>{const e=document.createElement(t);for(const k in a){const v=a[k];if(v===false||v==null)continue;if(k==='class')e.className=v;else if(k.startsWith('on'))e.addEventListener(k.slice(2),v);else e.setAttribute(k,v===true?'':v)}c.flat().forEach(x=>{if(x!=null&&x!==false)e.append(x)});return e};
 
 /* ---------- state & small helpers ---------- */
-const APP_VER='v61';
+const APP_VER='v63';
 const S={cats:[],books:[],trash:[],cabs:[{id:'main',name:'ตู้หลัก',ic:'📚',tone:'oak',lock:null}],cab:'main',locked:false,cd:{},unl:new Set(),nav:null,rdN:null,del:false,dsel:[],sel:[],view:'all',reading:null,hd:0,muted:false,music:false,vaultOpen:false,flt:{q:'',tags:[],fav:false,rd:false,sort:'new'}};
 const R={tok:0,doc:null,book:null,io:null,uiT:0,job:false,W:0,Z:1,zv:0};
 let pend=null,openCtl=null;   // pend = the element a book is opening from; openCtl = the running opening animation
@@ -3284,7 +3323,7 @@ function openEditor(b){if(rmBlock())return;
 }
 
 /* ---------- reader ---------- */
-function paintArrows(){const l=R.book?listFor(R.book):[],i=l.indexOf(R.book);$('#rprev').hidden=i<1;$('#rnext').hidden=i<0||i>=l.length-1;if(R.doc&&typeof dropsPlace==='function')dropsPlace()}
+function paintArrows(){const l=R.book?listFor(R.book):[],i=l.indexOf(R.book);$('#rprev').hidden=i<1;$('#rnext').hidden=i<0||i>=l.length-1;$('#reader').classList.toggle('hasnx',i>=0&&i<l.length-1);if(R.doc&&typeof dropsPlace==='function')dropsPlace();try{nxPaint()}catch(e){}}
 function stepBook(d){if(!R.book)return;const l=listFor(R.book),n=l[l.indexOf(R.book)+d];if(n)nav('r-'+n.id,'replace')}
 /* the reader's own buttons and the app's top bar go away together: hiding the UI asks for full screen, showing it leaves full screen */
 function showUI(ms){ms=typeof ms==='number'?ms:5000;      // (used as an event listener too: then the first argument is the event, not a time)
@@ -3930,6 +3969,98 @@ qIn.addEventListener('keydown',e=>{
 sug.addEventListener('mousedown',e=>e.preventDefault());                 // keep the keyboard / focus while tapping a suggestion
 sug.addEventListener('click',e=>{const it=e.target.closest('.it');if(it)sugPick(+it.dataset.i)});
 qX.onclick=()=>{qIn.value='';S.flt.q='';qX.hidden=true;sugClose();if(S.view==='find')renderStage();qIn.focus()};
+/* ---- hold 1 second on an empty place (not a button, a book, a field...): the buttons, the search, the cabinets and the shelf tabs pop up, wherever you are scrolled ---- */
+const LP={tm:0,rg:0,x:0,y:0,fired:0};
+function lpStop(){clearTimeout(LP.tm);clearTimeout(LP.rg);LP.tm=LP.rg=0;const r=$('#lpring');if(r)r.classList.remove('on')}
+function lpOk(t){
+  if(!t||!t.closest||!t.closest('.room'))return false;
+  if(document.querySelector('.ov,.qpop')||$('#reader').classList.contains('on'))return false;
+  if(t.closest('button,a,input,select,textarea,label,summary,[role=button],[role=option],[role=tab],[draggable=true],[contenteditable],.book,.bk,.tab,.cabchip,.sbox,#sug,#bar,.bar,.toast,.label,.knob,.grip,.lname,canvas,aside,.cabbar,.sbar,.pills,#dec,.ov,.dlg'))return false;
+  for(let e=t;e&&e!==document.body;e=e.parentElement){try{if(getComputedStyle(e).cursor==='pointer')return false}catch(x){}}
+  return true;
+}
+document.addEventListener('pointerdown',e=>{
+  lpStop();if(e.pointerType==='mouse'&&e.button!==0)return;if(!lpOk(e.target))return;
+  LP.x=e.clientX;LP.y=e.clientY;
+  LP.rg=setTimeout(()=>{let r=$('#lpring');if(!r){r=h('div',{id:'lpring','aria-hidden':'true'});document.body.append(r)}r.style.left=LP.x+'px';r.style.top=LP.y+'px';r.classList.remove('on');void r.offsetWidth;r.classList.add('on')},300);
+  LP.tm=setTimeout(()=>{lpStop();LP.fired=Date.now();try{navigator.vibrate&&navigator.vibrate(18)}catch(x){}try{getSelection().removeAllRanges()}catch(x){}qOpen()},1000);
+},{passive:true});
+document.addEventListener('pointermove',e=>{if(LP.tm&&Math.hypot(e.clientX-LP.x,e.clientY-LP.y)>10)lpStop()},{passive:true});
+['pointerup','pointercancel','wheel','scroll'].forEach(ev=>document.addEventListener(ev,lpStop,{passive:true,capture:true}));
+document.addEventListener('contextmenu',e=>{if(LP.tm||Date.now()-LP.fired<900)e.preventDefault()});      // (the phone's own long-press menu must not take the hold)
+let qMoved=[],qSnap=null,qStg=null,qArm=false,qObs=null,rdObs=null;      // qSnap: where the page was when the pop-up opened; qStg: set while the real #stage is lent to the small window; qArm: "the page will change soon: show it in the small window"
+function qOpen(){
+  if($('.qpop'))return;sfx('card');
+  const pop=h('div',{class:'qpop',role:'dialog','aria-modal':'true','aria-label':'ปุ่ม ค้นหา ตู้ และชั้น'}),panel=h('div',{class:'qpanel'});
+  const top=h('div',{class:'qtop'},h('b',{},'ค้นหา / ตู้ / ชั้น 🔎'),h('button',{type:'button',class:'qup','aria-label':'ขึ้นไปบนสุด',title:'ขึ้นไปบนสุด'},'↑ บนสุด'),h('span',{class:'qsp'}),h('button',{type:'button',class:'qx','aria-label':'ปิด'},'✕'));
+  panel.append(top);
+  qMoved=[];qStg=null;qArm=false;qSnap={view:S.view,flt:JSON.stringify(S.flt),q:qIn.value,y:scrollY};
+  [$('.wallhead .pills'),$('#sbar'),$('#cabs'),$('.app aside')].forEach(el=>{      // the real buttons, search box, cabinets and tabs are lent to the pop-up: everything works as on the page, and they go back afterwards
+    if(!el)return;const ph=h('div',{class:'qph','aria-hidden':'true',style:'flex:none;width:'+el.offsetWidth+'px;max-width:100%;height:'+el.offsetHeight+'px'});
+    el.replaceWith(ph);panel.append(el);qMoved.push([el,ph]);
+  });
+  panel.append(h('div',{class:'qpeek',hidden:true},h('div',{class:'qpk'},h('b',{id:'qpkT'},''),h('button',{type:'button',class:'qpkx','aria-label':'ซ่อนช่องนี้'},'ซ่อน ⌃')),h('div',{class:'qpkb'})));     // the small window: a tab you press shows its shelf HERE (the real #stage is lent to it), the page behind keeps its place
+  pop.append(h('div',{class:'qback'}),panel);document.body.append(pop);
+  pop.addEventListener('click',e=>{
+    const t=e.target;
+    if(t.closest('.qback,.qx')){qClose('back');return}
+    if(t.closest('.qup')){qClose('top');return}
+    if(t.closest('.qpkx')){qHide();return}
+    const tb=t.closest('#nav .tab');
+    if(tb){
+      if(tb.classList.contains('new')||(tb.classList.contains('vault')&&S.view!=='vault'))qArm=true;      // these answer later (a name is typed / the PIN is asked): the window shows the result when the page changes
+      else qPeek();                                                              // lend the stage to the small window FIRST, so the page behind does not jump when the tab redraws it
+      return;
+    }
+    if(t.closest('#cabs .cabchip')){setTimeout(()=>qClose('cabs'),0);return}
+    if(t.closest('#sug .it')){setTimeout(()=>qClose('keep'),0);return}
+    const b=t.closest('.qpanel>.pills button');if(b&&!['snd','mus','roomBtn'].includes(b.id))setTimeout(()=>qClose('keep'),0);
+  },true);        // capture: the tabs / chips redraw themselves on click, so look at what was touched BEFORE their own handlers run
+  try{qObs=new MutationObserver(()=>{if(qArm){qArm=false;qPeek()}else if(qStg)qPkT()});qObs.observe($('#stage'),{childList:true})}catch(e){}
+  try{rdObs=new MutationObserver(()=>{if($('#reader').classList.contains('on'))qClose('keep')});rdObs.observe($('#reader'),{attributes:true,attributeFilter:['class']})}catch(e){}      // a book was opened from the small window: the reader is under the pop-up, so the pop-up goes
+  document.addEventListener('keydown',qKey,true);addEventListener('resize',qFit);
+}
+function qPkT(){const t=$('#qpkT'),on=$('#nav .tab.on span');if(t)t.textContent=on?on.textContent:'';}
+function qFit(){      // the small window gets what is left of the screen under the tabs (but never tiny, never huge)
+  const pk=$('.qpeek'),pn=$('.qpanel');if(!pk||pk.hidden||!pn)return;
+  pk.style.setProperty('--qpk','0px');const rest=pn.scrollHeight,room=Math.floor(innerHeight*.94-rest-12);
+  pk.style.setProperty('--qpk',Math.max(200,Math.min(560,room))+'px');
+}
+function qPeek(){
+  const pk=$('.qpeek'),st=$('#stage');if(!pk||!st)return;
+  if(!qStg){const ph=h('div',{class:'qph','aria-hidden':'true',style:'flex:1 1 auto;min-width:0;height:'+st.offsetHeight+'px;margin-bottom:-16px'});st.replaceWith(ph);pk.querySelector('.qpkb').append(st);qStg={ph}}
+  pk.hidden=false;qPkT();qFit();
+  const pb=pk.querySelector('.qpkb');if(pb)pb.scrollTop=0;
+  requestAnimationFrame(()=>{try{pk.scrollIntoView({block:'nearest'})}catch(e){}});
+}
+function qUnpeek(){      // the real stage goes back to the page
+  if(!qStg)return;const st=$('#stage'),pk=$('.qpeek');
+  if(st&&qStg.ph.isConnected)qStg.ph.replaceWith(st);qStg=null;if(pk)pk.hidden=true;
+}
+function qRestore(){      // after a look in the small window the page shows what it showed before
+  const p=qSnap;if(!p)return;let f;try{f=JSON.parse(p.flt)}catch(e){return}
+  if(S.view===p.view&&(p.view!=='find'||JSON.stringify(S.flt)===p.flt))return;
+  S.flt=f;qIn.value=p.q||'';qX.hidden=!qIn.value;
+  if(p.view==='find')S.view==='find'?goFind():go('find');else go(p.view);
+}
+function qHide(){const y=qSnap?qSnap.y:scrollY;qUnpeek();qRestore();requestAnimationFrame(()=>scrollTo(0,y))}
+function qKey(e){if(e.key==='Escape'&&$('.qpop')&&!(document.activeElement===qIn&&!sug.hidden)){e.stopPropagation();qClose('back')}}
+qIn.addEventListener('keydown',e=>{if(e.key==='Enter'&&$('.qpop')&&sugI<0){qArm=true;setTimeout(()=>{if(qArm&&$('.qpop')&&!document.querySelector('.ov')){qArm=false;qPeek()}},200)}});      // Enter in the search: the results show in the small window
+function qClose(m){      // m: 'back' (look only: the page shows what it showed before) · 'top' (keep what was chosen, go to the top) · 'cabs' (keep it, go to the cabinets) · 'keep' (keep it, stay where you were)
+  const pop=$('.qpop');if(!pop)return;
+  document.removeEventListener('keydown',qKey,true);removeEventListener('resize',qFit);
+  try{qObs&&qObs.disconnect();rdObs&&rdObs.disconnect()}catch(e){}qObs=rdObs=null;qArm=false;
+  try{sugClose();qIn.blur()}catch(e){}
+  const peeked=!!qStg,y=qSnap?qSnap.y:scrollY;
+  qUnpeek();
+  qMoved.reverse().forEach(([el,ph])=>{if(ph.isConnected)ph.replaceWith(el)});qMoved=[];
+  pop.remove();
+  if(m==='back'&&peeked)qRestore();
+  if(m==='top')requestAnimationFrame(()=>scrollTo({top:0,behavior:'smooth'}));
+  else if(m==='cabs')requestAnimationFrame(()=>{const c=$('#cabs');if(c)c.scrollIntoView({block:'start',behavior:'smooth'})});
+  else if(peeked)requestAnimationFrame(()=>scrollTo(0,y));
+  qSnap=null;
+}
 
 /* ---- the "find" screen: genre chips like a webtoon site + results as covers ---- */
 function findEl(){
@@ -6528,6 +6659,44 @@ $('#shSel').onclick=()=>{const l=S.sel.map(bookOf).filter(Boolean);if(l.length)m
 /* (the hidden shelf used to lock itself and close the book the moment the page was hidden: screen folded, another app in front. Now it stays as it is; it is locked again when the app is left for good — the state lives only in memory, so a closed or reloaded app starts locked) */
 $('#rclose').onclick=closeBook;
 $('#rprev').onclick=()=>stepBook(-1);$('#rnext').onclick=()=>stepBook(1);
+/* ---- the end of a chapter, like a webtoon: when the last page is on screen a card names the next chapter; keep pulling on (or tap the card) and it opens ---- */
+const NX={y0:null,x0:0,pull:0,wh:0,whT:0,busy:0,TH:90};
+function nxNext(){const b=R.book;if(!b)return null;const l=listFor(b);return l[l.indexOf(b)+1]||null}
+function nxAtEnd(){const box=$('#pages');return !!box&&box.children.length>0&&box.scrollTop+box.clientHeight>=box.scrollHeight-4}
+function nxBar(p){const c=$('#nxcard');c.style.setProperty('--p',String(p));const go=p>=1;c.classList.toggle('go',go);$('#nxh').textContent=go?'ปล่อยเพื่อไปตอนถัดไป ✨':'เลื่อนต่อลงอีกนิด (หรือแตะตรงนี้) เพื่อไปตอนถัดไป'}
+function nxPaint(){
+  const c=$('#nxcard'),rd=$('#reader'),n=rd.classList.contains('on')&&!rd.classList.contains('closing')?nxNext():null;
+  const show=!!n&&nxAtEnd()&&!(R.Z>1)&&!(typeof NT!=='undefined'&&NT.on);
+  if(show&&c.dataset.id!==n.id){c.dataset.id=n.id;$('#nxt').textContent=title(n);nxBar(0)}
+  if(!show&&c.classList.contains('on')){NX.y0=null;nxBar(0)}
+  c.classList.toggle('on',show);
+}
+function nxGo(){
+  const n=nxNext();if(!n||Date.now()-NX.busy<900)return;NX.busy=Date.now();
+  try{navigator.vibrate&&navigator.vibrate(14)}catch(e){}sfx('card');stepBook(1);
+}
+let nxRaf=0;const nxSched=()=>{if(nxRaf)return;nxRaf=requestAnimationFrame(()=>{nxRaf=0;nxPaint()})};
+{
+  const px=$('#pages');
+  px.addEventListener('scroll',nxSched,{passive:true});
+  px.addEventListener('touchstart',e=>{NX.y0=null;NX.pull=0;if(e.touches.length!==1||R.Z>1||!nxNext()||!nxAtEnd())return;NX.y0=e.touches[0].clientY;NX.x0=e.touches[0].clientX},{passive:true});
+  px.addEventListener('touchmove',e=>{
+    if(NX.y0==null)return;
+    if(e.touches.length!==1){NX.y0=null;nxBar(0);return}
+    const dy=NX.y0-e.touches[0].clientY,dx=Math.abs(e.touches[0].clientX-NX.x0);
+    if(dy<=0||dx>dy*1.3){NX.pull=0;nxBar(0);return}      // (back down, or sideways: not a pull)
+    NX.pull=dy;nxBar(Math.min(1,dy/NX.TH));
+  },{passive:true});
+  px.addEventListener('touchend',()=>{const go=NX.y0!=null&&NX.pull>=NX.TH;NX.y0=null;NX.pull=0;if(go)nxGo();else nxBar(0)},{passive:true});
+  px.addEventListener('touchcancel',()=>{NX.y0=null;NX.pull=0;nxBar(0)},{passive:true});
+  px.addEventListener('wheel',e=>{      // mouse wheel / trackpad: the same, by the amount you keep rolling at the end
+    if(e.deltaY<=0||R.Z>1||!nxNext()||!nxAtEnd()){NX.wh=0;return}
+    const now=Date.now();if(now-NX.whT>600)NX.wh=0;NX.whT=now;NX.wh+=e.deltaY;nxBar(Math.min(1,NX.wh/320));
+    if(NX.wh>=320){NX.wh=0;nxGo()}
+  },{passive:true});
+  $('#nxcard').onclick=nxGo;
+  setInterval(()=>{if($('#reader').classList.contains('on'))nxPaint()},700);
+}
 function hdPaint(){
   const b=$('#rhd'),v=S.hd;b.classList.toggle('on',v>0);b.classList.toggle('u',v===2);b.setAttribute('aria-pressed',String(v>0));
   b.textContent=(v===2?'UHD':'HD')+' 🔍';
