@@ -1178,6 +1178,24 @@ body.nb-open{overflow:hidden}
 .qpop .qpkx{border:0;border-radius:999px;padding:4px 11px;background:var(--back);color:var(--ink);box-shadow:inset 0 0 0 1px var(--muted);font-size:13px;white-space:nowrap}
 .qpop .qpkb{max-height:var(--qpk,320px);overflow:auto;overscroll-behavior:contain;padding:10px 10px 6px}
 .qpop .qpkb #stage{margin:0}
+/* ---- v64: split double pages ---- */
+.dlg.splt{width:min(520px,100%)}
+.splt .spv{position:relative;margin:2px auto 4px;width:100%;max-width:340px;background:#fff;border-radius:8px;overflow:hidden;box-shadow:0 0 0 2px var(--muted)}
+.splt .spv canvas{display:block;width:100%;height:auto}
+.splt .spv .spl{position:absolute;top:0;bottom:0;width:0;border-left:3px dashed #ff9800;box-shadow:0 0 0 1px rgba(255,255,255,.85);pointer-events:none}
+.splt .spv .spn{position:absolute;top:6px;min-width:26px;height:26px;padding:0 4px;border-radius:13px;background:#ff9800;color:#fff;font-weight:700;font-size:15px;line-height:26px;text-align:center;pointer-events:none}
+.splt .spv .spn.l{left:6px}.splt .spv .spn.r{right:6px}
+.splt .spv.off .spl{opacity:.25}.splt .spv.off .spn{display:none}
+.splt .spv .spx{position:absolute;left:0;right:0;bottom:0;padding:3px 6px;background:rgba(0,0,0,.6);color:#fff;font-size:13px;text-align:center;pointer-events:none}
+.splt .spnav{display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap;color:var(--ink);font-size:14px}
+.splt .spnav input[type=number]{width:64px;text-align:center}
+.splt .sprow{display:flex;align-items:center;gap:8px}
+.splt .sprow input[type=range]{flex:1;min-width:0}
+.splt .spp{display:flex;flex-direction:column;gap:6px}
+.splt .spp .bar{height:10px;border-radius:5px;background:rgba(127,127,127,.3);overflow:hidden}
+.splt .spp .bar i{display:block;height:100%;width:0;background:#ff9800;transition:width .2s}
+.splt.busy .spctl{opacity:.45;pointer-events:none}
+
 .qpop .pills{padding:4px 16px 2px}
 .qpop aside{width:100%;position:static;padding:6px 16px 0}
 .qpop nav{flex-direction:row;overflow-x:auto;padding-bottom:4px}
@@ -1286,7 +1304,7 @@ const $=(s,r=document)=>r.querySelector(s);
 const h=(t,a={},...c)=>{const e=document.createElement(t);for(const k in a){const v=a[k];if(v===false||v==null)continue;if(k==='class')e.className=v;else if(k.startsWith('on'))e.addEventListener(k.slice(2),v);else e.setAttribute(k,v===true?'':v)}c.flat().forEach(x=>{if(x!=null&&x!==false)e.append(x)});return e};
 
 /* ---------- state & small helpers ---------- */
-const APP_VER='v63';
+const APP_VER='v64';
 const S={cats:[],books:[],trash:[],cabs:[{id:'main',name:'ตู้หลัก',ic:'📚',tone:'oak',lock:null}],cab:'main',locked:false,cd:{},unl:new Set(),nav:null,rdN:null,del:false,dsel:[],sel:[],view:'all',reading:null,hd:0,muted:false,music:false,vaultOpen:false,flt:{q:'',tags:[],fav:false,rd:false,sort:'new'}};
 const R={tok:0,doc:null,book:null,io:null,uiT:0,job:false,W:0,Z:1,zv:0};
 let pend=null,openCtl=null;   // pend = the element a book is opening from; openCtl = the running opening animation
@@ -3316,6 +3334,9 @@ function openEditor(b){if(rmBlock())return;
     h('section',{class:'edsec',id:'edSecRd','aria-label':'การอ่านและการซ่อน'},h('h4',{},'📖 การอ่านและการซ่อน'),
       fld('ความคืบหน้าการอ่าน 📖',h('div',{},rdNote,h('div',{class:'chips'},doneBtn,clrBtn))),
       fld('ซ่อนหนังสือ 🔒',h('div',{class:'chips'},hidBtn))),
+    h('section',{class:'edsec',id:'edSecSplit','aria-label':'ผ่าหน้าคู่'},h('h4',{},'✂️ ผ่าหน้าคู่ (สแกน 2 หน้าติดกัน)'),
+      fld('ผ่าเล่มนี้ ✂️',h('div',{},h('p',{class:'note',id:'edSplitNote'},spEligible(b)?'ไฟล์สแกนที่ 1 หน้ามี 2 หน้าหนังสือติดกัน ตัดกลางให้เป็น 2 หน้า ทับไฟล์เดิมหรือแยกเป็นเล่มใหม่ก็ได้':spWhy(b)),
+        h('div',{class:'chips'},h('button',{type:'button',class:'chip',id:'edSplit',disabled:!spEligible(b),onclick:()=>{if(rmBlock())return;done();openSplitDlg([b],title(b))}},'ผ่าหน้าคู่เล่มนี้ ✂️'))))),
     h('div',{class:'fld'},h('span',{},'ย้ายชั้นหรือใส่แนว ทำทีเดียวทั้งเรื่องได้ที่ปุ่ม "✏️ แก้ไข" ใต้ป้ายชื่อชั้นหนังสือ 🗂️')),
     h('div',{class:'acts'},h('button',{class:'btn alt',onclick:reset},'คืนค่าเดิม ↩️'),h('button',{class:'btn',onclick:done},'เสร็จ ✅'))));
   document.body.append(ov);upd();paintSp();paintSn();
@@ -3874,11 +3895,196 @@ function openSeriesEditor(c){if(rmBlock())return;
     c.sec==='solo'?h('div',{class:'fld'},h('span',{},'📕 ชั้นนี้อยู่ในตู้เล่มเดี่ยว ใส่กี่เล่มก็มีชั้นเดียว (เปลี่ยนชื่อ ย้ายตู้ ซ่อน หรือลบชั้นนี้ไม่ได้)')):h('div',{class:'fld'},h('span',{},'ตู้ที่เก็บเรื่องนี้ 🗄️'),h('div',{class:'chips'},secBtns),soloNote),
     h('div',{class:'fld'},h('span',{},'ตั้งค่าชั้น'),h('div',{class:'chips'},favBtn,hideBtn)),
     h('div',{class:'fld'},h('span',{},'แนว / แท็กของทั้งเรื่อง 🏷️ (ใช้กับทุกเล่มในชั้นนี้ รวมถึงเล่มที่เพิ่มทีหลัง)'),tagPicker(sel)),
+    h('div',{class:'fld',id:'sedSplitFld'},h('span',{},'ผ่าหน้าคู่ทั้งชั้น ✂️ (หนังสือสแกนที่ 1 หน้าในไฟล์มี 2 หน้าหนังสือติดกัน)'),
+      h('div',{class:'chips'},h('button',{type:'button',class:'chip',id:'sedSplit',disabled:!mine.some(spEligible),onclick:()=>{if(rmBlock())return;openSplitDlg(mine.filter(b=>spEligible(b)&&!isHid(b)),c.name)}},'ผ่าหน้าคู่ทั้งชั้น ✂️ ('+mine.filter(b=>spEligible(b)&&!isHid(b)).length+' เล่ม)')),
+      mine.some(b=>!spEligible(b)&&!isHid(b))?h('p',{class:'note'},'เล่มที่ผ่าไม่ได้ (EPUB / CBZ / ☁️ / ตู้แชร์) จะถูกข้ามให้เอง'):null),
     others.length?h('div',{class:'pullbox'},pullHead,pullBody):h('div',{class:'fld'},h('span',{},'ตอนนี้ไม่มีหนังสือในชั้นอื่นให้ย้ายเข้ามา 📭')),
     h('div',{class:'acts sedActs'},
       h('button',{class:'btn danger sm dng',id:'sedDel',type:'button',disabled:regCats().length<2||c.sec==='solo',title:regCats().length<2?'ต้องมีอย่างน้อย 1 ชั้น':'ลบชั้นนี้ (ว่างอยู่ลบได้เลย มีหนังสือต้องใส่ PIN)',onclick:()=>{ov.remove();deleteShelf(c)}},'ลบชั้น 🗑️'),
       h('button',{class:'btn alt',onclick:()=>ov.remove()},'ยกเลิก'),h('button',{class:'btn',id:'sedSave',onclick:save},'บันทึก ✅'))));
   document.body.append(ov);if(others.length)paint();
+}
+
+
+/* ======================= v64: split double pages =======================
+   A scanned book often has two book pages side by side on ONE pdf page. This cuts such pages down the middle into two (the cut can be moved between 30 and 70 %,
+   and the order is right half first for manga or left half first), for one book (its settings) or a whole shelf ("แก้ไขทั้งเรื่อง").
+   The result either REPLACES the file (the place you had read up to moves along) or becomes a new book "…-split.pdf" beside the old one.
+   Everything is done inside this device, nothing is uploaded. Both halves of a page share the same picture inside the file, so it does not get bigger. */
+const spEligible=b=>!!b&&!b.epub&&!b.cbz&&!b.gid&&!b.miss&&!(b.pages<1);
+const spWhy=b=>b.epub?'EPUB ผ่าไม่ได้ (ผ่าได้เฉพาะ PDF)':b.cbz?'ไฟล์ CBZ ผ่าไม่ได้ (ผ่าได้เฉพาะ PDF)':b.gid?'เล่มจากตู้แชร์ ไฟล์อยู่ที่เจ้าของตู้ ผ่าไม่ได้':b.miss?'เล่ม ☁️ ยังไม่มีไฟล์ PDF':'';
+const spName=n=>/\.pdf$/i.test(n)?n.replace(/\.pdf$/i,'-split.pdf'):n+'-split.pdf';
+const spTick=()=>new Promise(r=>setTimeout(r,0));
+const spRot=p=>{try{return((p.getRotation().angle%360)+360)%360}catch(e){return 0}};
+function spBoxes(page,cut,rf){      // the two halves of a page, as boxes [x,y,w,h] in the page's own space, in READING order. cut = share of the width (as you see it) that is the LEFT half
+  const mb=page.getCropBox(),rot=spRot(page),x=mb.x,y=mb.y,w=mb.width,H=mb.height;let L,R;
+  if(rot===90){L=[x,y,w,H*cut];R=[x,y+H*cut,w,H*(1-cut)]}                  // turned clockwise: the left of what you see is the bottom of the page
+  else if(rot===180){L=[x+w*(1-cut),y,w*cut,H];R=[x,y,w*(1-cut),H]}
+  else if(rot===270){L=[x,y+H*(1-cut),w,H*cut];R=[x,y,w,H*(1-cut)]}        // turned the other way: the left of what you see is the top
+  else{L=[x,y,w*cut,H];R=[x+w*cut,y,w*(1-cut),H]}
+  return rf?[R,L]:[L,R];
+}
+async function spBuild(bytes,o){      // o = {cut: 30..70, rf: right half first, all: split every page, ovr: Map(page index → true/false)}  →  {bytes,pages,map,n}
+  const src=await PDFLib.PDFDocument.load(bytes,{ignoreEncryption:true,updateMetadata:false}),pg=src.getPages(),idx=[],plan=[],map=[];let np=0,ns=0;
+  pg.forEach((p,i)=>{
+    const b=p.getCropBox(),sw=spRot(p)%180!==0,dw=sw?b.height:b.width,dh=sw?b.width:b.height;
+    const want=o.ovr&&o.ovr.has(i)?o.ovr.get(i):(o.all||dw>dh);
+    map.push(np+1);if(want){plan.push(2);idx.push(i,i);np+=2;ns++}else{plan.push(1);idx.push(i);np+=1}
+  });
+  if(!ns)return{bytes:null,pages:pg.length,map,n:0};
+  const out=await PDFLib.PDFDocument.create(),cp=await out.copyPages(src,idx);      // ONE call: both halves of a page share its picture
+  const N=PDFLib.PDFName,cut=Math.max(.3,Math.min(.7,o.cut/100));let k=0;
+  pg.forEach((p,i)=>{
+    if(plan[i]===1){out.addPage(cp[k++]);return}
+    const bx=spBoxes(p,cut,o.rf),A=cp[k++],B=cp[k++];
+    [[A,bx[0]],[B,bx[1]]].forEach(([q,r])=>{q.setMediaBox(r[0],r[1],r[2],r[3]);q.setCropBox(r[0],r[1],r[2],r[3]);['TrimBox','BleedBox','ArtBox'].forEach(n=>q.node.delete(N.of(n)));out.addPage(q)});
+  });
+  return{bytes:await out.save(),pages:np,map,n:ns};
+}
+async function spHasAnn(id){let v=NT.mem.get(id);if(!v&&idb)v=await idbReq('kv','readonly',s=>s.get(ntKey(id)));return !!(v&&v.pages&&Object.keys(v.pages).some(k=>(v.pages[k]||[]).length))}
+async function spCover(bytes){try{const d=await pdfjsLib.getDocument({data:bytes.slice()}).promise;try{return await renderCover(d)}finally{kill(d)}}catch(e){return null}}
+const spMapPg=(map,p)=>p>0&&map.length?(map[Math.min(p,map.length)-1]||1):p;
+async function spApply(b,r,over){      // → {book, copy: true when a new book was made}
+  const blob=new Blob([r.bytes],{type:'application/pdf'}),cov=await spCover(r.bytes);
+  if(over&&!await spHasAnn(b.id)){
+    const was={pages:b.pages,size:b.size,cover:b.cover,pg:b.pg,hp:b.hp,po:b.po,hpo:b.hpo};
+    b.pages=r.pages;b.size=r.bytes.length;if(cov)b.cover=cov;
+    if(b.pg>0)b.pg=spMapPg(r.map,b.pg);if(b.hp>0)b.hp=spMapPg(r.map,b.hp);delete b.po;delete b.hpo;      // (the place you were reading moves to the same spot in the new pages)
+    mem.delete(b.id);
+    if(!await dbSave(b,blob)){Object.keys(was).forEach(k=>{if(was[k]===undefined)delete b[k];else b[k]=was[k]});throw new Error('save')}
+    return{book:b,copy:false};
+  }
+  const used=new Set(cabL(b.cab||S.cab).books.map(x=>x.name));let nm=spName(b.name),k=2;while(used.has(nm))nm=spName(b.name).replace(/\.pdf$/i,' ('+(k++)+').pdf');      // (a second split of the same book gets "(2)": two books never share a name)
+  const id=rid(),nb={id,name:nm,size:r.bytes.length,pages:r.pages,cover:cov||b.cover,cat:b.cat,cab:b.cab||S.cab,hue:hashOf(id)%360,added:(b.added||0)+.5};
+  ['hid','tags','color','ink','style'].forEach(k=>{if(b[k]!=null)nb[k]=Array.isArray(b[k])?b[k].slice():b[k]});
+  if(!await dbSave(nb,blob))throw new Error('save');
+  const L=cabL(nb.cab).books;L.push(nb);L.sort((x,y)=>(x.added||0)-(y.added||0));
+  return{book:nb,copy:true};
+}
+async function openSplitDlg(list,label,after){
+  if(rmBlock())return;
+  list=(list||[]).filter(spEligible);
+  if(!list.length){toast('ไม่มี PDF ในเครื่องให้ผ่า ✂️ (EPUB / CBZ / เล่ม ☁️ / เล่มจากตู้แชร์ ผ่าไม่ได้)',[],4200);return}
+  if(!await ready()){toast('โหลดตัวอ่าน PDF ไม่ได้ ต่อเน็ตแล้วลองใหม่ 📶',[],3500);return}
+  const one=list.length===1,st={cut:50,rf:true,all:false,over:false,bi:0,pn:1,busy:false,stop:false,touched:false},ovr=new Map();
+  let doc=null,dims=[],dimsOk=false,ltok=0,dtok=0;
+  const close=()=>{if(st.busy)return;ltok++;dtok++;kill(doc);doc=null;ov.remove()};
+  const ov=h('div',{class:'ov',onclick:e=>{if(e.target===ov)close()}});ov._done=close;
+  const cv=h('canvas',{class:'spc','aria-label':'ตัวอย่างหน้า'}),line=h('i',{class:'spl'}),nL=h('b',{class:'spn l'}),nR=h('b',{class:'spn r'}),tag=h('div',{class:'spx',hidden:true});
+  const pbox=h('div',{class:'spv'},cv,line,nL,nR,tag),info=h('p',{class:'note',id:'spInfo'},'กำลังเปิดไฟล์… ⏳');
+  const isSp=i=>ovr.has(i)?ovr.get(i):(st.all||!!dims[i]);
+  const n=()=>doc?doc.numPages:0;
+  const pnIn=h('input',{type:'number',min:'1',value:'1',id:'spPn','aria-label':'หน้าที่ดูตัวอย่าง'}),pnTot=h('span',{}),
+    prev=h('button',{type:'button',class:'chip',id:'spPrev','aria-label':'หน้าก่อน'},'◀'),next=h('button',{type:'button',class:'chip',id:'spNext','aria-label':'หน้าถัดไป'},'▶');
+  const tg=h('button',{type:'button',class:'chip',id:'spTg',hidden:!one}),tgReset=h('button',{type:'button',class:'chip',id:'spTgReset',hidden:true},'ใช้ตามรูปร่างหน้าทุกหน้า ↩️');
+  const sel=h('select',{id:'spBook','aria-label':'เลือกเล่มที่ใช้ดูตัวอย่าง'},list.map((b,i)=>h('option',{value:String(i)},title(b))));
+  const rng=h('input',{type:'range',min:'30',max:'70',step:'0.5',id:'spCut','aria-label':'ตำแหน่งเส้นตัด'}),cutT=h('b',{id:'spCutT'});rng.value='50';
+  const mk=(t,id,fn)=>h('button',{type:'button',class:'chip',id,onclick:fn},t);
+  const cm=mk('−','spCutM',()=>setCut(st.cut-.5)),cp=mk('+','spCutP',()=>setCut(st.cut+.5)),c50=mk('กึ่งกลาง','spCut50',()=>setCut(50));
+  const ordR=mk('ขวาก่อน (มังงะ) ⬅️','spOrdR',()=>{st.rf=true;paint()}),ordL=mk('ซ้ายก่อน ➡️','spOrdL',()=>{st.rf=false;paint()});
+  const allC=mk('ผ่าทุกหน้า (รวมหน้าแนวตั้ง)','spAll',()=>{st.all=!st.all;paint()});
+  const outN=mk('แยกเป็นเล่มใหม่ (เก็บเล่มเดิมไว้) 📕','spOutNew',()=>{st.over=false;paint()}),outO=mk('ทับไฟล์เดิม ⚠️','spOutOv',()=>{st.over=true;paint()});
+  const outNote=h('p',{class:'note',id:'spOutNote'});
+  const pbar=h('i',{}),ptxt=h('p',{class:'note',id:'spProg'}),prog=h('div',{class:'spp',hidden:true},h('div',{class:'bar'},pbar),ptxt);
+  const go=h('button',{class:'btn',id:'spGo',type:'button'},'หั่นเลย ✂️'),cancel=h('button',{class:'btn alt',id:'spCancel',type:'button',onclick:()=>{if(st.busy){st.stop=true;cancel.disabled=true;ptxt.textContent='กำลังหยุดหลังเล่มนี้… ⏹'}else close()}},'ยกเลิก');
+  const setCut=v=>{st.cut=Math.max(30,Math.min(70,Math.round(v*2)/2));rng.value=String(st.cut);paint()};
+  const mark=(el,on)=>{el.classList.toggle('on',on);el.setAttribute('aria-pressed',String(on))};
+  function paint(){
+    cutT.textContent='เส้นตัดอยู่ที่ '+(st.cut%1?st.cut.toFixed(1):st.cut)+'% จากซ้าย';line.style.left=st.cut+'%';
+    nL.textContent=st.rf?'2':'1';nR.textContent=st.rf?'1':'2';
+    mark(ordR,st.rf);mark(ordL,!st.rf);mark(allC,st.all);mark(outN,!st.over);mark(outO,st.over);
+    const i=st.pn-1,sp=doc?isSp(i):false;pbox.classList.toggle('off',!sp);
+    tag.hidden=!doc||sp;tag.textContent=ovr.has(i)&&!ovr.get(i)?'หน้านี้ไม่ผ่า (ตามที่เลือก)':'หน้านี้ไม่ผ่า (แนวตั้ง)';
+    tg.textContent=sp?'หน้านี้: ผ่า ✂️ (แตะเพื่อไม่ผ่า)':'หน้านี้: ไม่ผ่าน (แตะเพื่อผ่า)';mark(tg,sp);
+    tgReset.hidden=!one||!ovr.size;pnTot.textContent='จาก '+(n()||'…');pnIn.max=String(n()||1);if(document.activeElement!==pnIn)pnIn.value=String(st.pn);
+    prev.disabled=st.pn<=1;next.disabled=!doc||st.pn>=n();
+    outNote.textContent=st.over?'ทับไฟล์เดิม: ไฟล์เดิมจะหายไป ย้อนกลับไม่ได้ (ที่อ่านค้างไว้ย้ายตามให้ · เล่มที่มีโน้ตวาดไว้จะถูกแยกเป็นเล่มใหม่แทน เพื่อไม่ให้โน้ตหาย)':'จะได้เล่มใหม่ชื่อ "…-split.pdf" วางต่อจากเล่มเดิม เล่มเดิมอยู่ครบ (ลบเล่มเดิมทีหลังได้)';
+    if(!doc)return;
+    if(!dimsOk){info.textContent='กำลังตรวจรูปร่างหน้า… '+dims.length+' / '+n();return}
+    let k=0;for(let j=0;j<n();j++)if(isSp(j))k++;
+    info.textContent=(one?'':'เล่มตัวอย่างนี้ · ')+'จะผ่า '+k+' หน้า จาก '+n()+' → ได้ '+(n()+k)+' หน้า'+(one?'':' (ทั้งชั้นผ่านเฉพาะหน้าแนวนอนของแต่ละเล่ม)');
+  }
+  async function draw(){
+    const my=++dtok;if(!doc)return;
+    try{
+      const p=await doc.getPage(st.pn),v0=p.getViewport({scale:1}),vp=p.getViewport({scale:Math.min(2,760/v0.width)});
+      if(my!==dtok)return;
+      const c=document.createElement('canvas');c.width=Math.floor(vp.width);c.height=Math.floor(vp.height);
+      const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);
+      await p.render({canvasContext:x,viewport:vp}).promise;
+      if(my!==dtok)return;
+      cv.width=c.width;cv.height=c.height;cv.getContext('2d').drawImage(c,0,0);
+      const asp=c.width/c.height,room=Math.max(160,innerHeight*.42);pbox.style.maxWidth=Math.min(340,Math.round(room*asp))+'px';
+    }catch(e){}
+    paint();
+  }
+  async function load(bi){
+    const my=++ltok;kill(doc);doc=null;dims=[];dimsOk=false;ovr.clear();st.pn=1;st.touched=false;paint();
+    try{
+      const bytes=await getBytes(list[bi].id);if(!bytes)throw new Error('nofile');
+      const d=await pdfjsLib.getDocument({data:bytes.slice()}).promise;if(my!==ltok){kill(d);return}
+      doc=d;paint();draw();
+      for(let i=1;i<=d.numPages;i++){
+        if(my!==ltok){return}
+        const p=await d.getPage(i),v=p.getViewport({scale:1});dims[i-1]=v.width>v.height;
+        if(i%15===0){paint();await spTick()}
+      }
+      dimsOk=true;
+      if(!st.touched){const f=dims.findIndex(Boolean);if(f>0){st.pn=f+1;draw()}}      // (open on the first page that is a spread)
+      paint();
+    }catch(e){if(my===ltok)info.textContent='เปิดไฟล์นี้ดูตัวอย่างไม่ได้ 😢 (ลองผ่าต่อได้ ถ้าไฟล์ไม่มีรหัสผ่าน)'}
+  }
+  const goPage=v=>{if(!doc)return;st.touched=true;st.pn=Math.max(1,Math.min(n(),Math.round(+v)||1));paint();draw()};
+  prev.onclick=()=>goPage(st.pn-1);next.onclick=()=>goPage(st.pn+1);pnIn.onchange=()=>goPage(pnIn.value);
+  tg.onclick=()=>{if(!doc)return;const i=st.pn-1,want=!isSp(i);if(want===(st.all||!!dims[i]))ovr.delete(i);else ovr.set(i,want);sfx('tick');paint()};
+  tgReset.onclick=()=>{ovr.clear();sfx('uncheck');paint()};
+  rng.oninput=()=>{st.cut=+rng.value;paint()};sel.onchange=()=>{st.bi=+sel.value;load(st.bi)};
+  /* ---- the run ---- */
+  async function run(){
+    st.busy=true;st.stop=false;merging=true;ov.classList.add('busy');prog.hidden=false;go.disabled=true;cancel.textContent='หยุด ⏹';
+    const res={ok:0,added:0,none:[],fail:[],copies:0,last:null},o={cut:st.cut,rf:st.rf,all:st.all,ovr:one?new Map(ovr):null};
+    for(let i=0;i<list.length;i++){
+      if(st.stop)break;
+      const b=list[i];ptxt.textContent=(list.length>1?'เล่ม '+(i+1)+' / '+list.length+' · ':'')+title(b)+' …';pbar.style.width=Math.round(i/list.length*100)+'%';await spTick();
+      try{
+        const bytes=await getBytes(b.id);if(!bytes)throw new Error('nofile');
+        const r=await spBuild(bytes,o);
+        if(!r.n){res.none.push(b);continue}
+        const a=await spApply(b,r,st.over);res.ok++;res.added+=r.n;if(a.copy)res.copies++;res.last=a;
+      }catch(e){console.error('split',e);res.fail.push(b)}
+    }
+    pbar.style.width='100%';merging=false;st.busy=false;ov.remove();kill(doc);doc=null;ltok++;dtok++;
+    render();if(after)try{after(res)}catch(e){}
+    const parts=[];
+    if(res.ok)parts.push('ผ่าแล้ว '+res.ok+' เล่ม · เพิ่ม '+res.added+' หน้า ✂️');
+    if(res.copies&&st.over)parts.push(res.copies+' เล่มบันทึกเป็นเล่มใหม่ (มีโน้ตวาดไว้)');
+    if(res.none.length)parts.push('ข้าม '+res.none.length+' เล่ม (ไม่มีหน้าที่ต้องผ่า)');
+    if(res.fail.length)parts.push('ไม่สำเร็จ '+res.fail.length+' เล่ม (ไฟล์มีรหัสผ่านหรือเสีย?)');
+    if(st.stop&&res.ok)parts.push('หยุดกลางทาง');
+    const acts=[];if(res.ok&&res.last&&list.length===1){const lb=res.last.book;acts.push(['เปิดอ่าน 📖',()=>nav('r-'+lb.id,'push')]);if(res.last.copy&&dl)acts.push(['ดาวน์โหลด ⬇️',()=>save(lb)])}
+    sfx(res.ok?'merge':'del');toast(parts.length?parts.join(' · '):'ไม่มีอะไรให้ผ่า',acts,res.ok?9000:5000);
+  }
+  go.onclick=()=>{
+    if(st.busy)return;
+    if(st.over)confirmBox('ทับไฟล์เดิม '+(one?'เล่มนี้':list.length+' เล่ม')+'? ⚠️',[h('p',{},'ไฟล์เดิมจะถูกแทนด้วยไฟล์ที่ผ่าแล้ว ย้อนกลับไม่ได้'),h('p',{class:'note'},'ถ้าอยากเก็บไฟล์เดิมไว้ ยกเลิกแล้วเลือก "แยกเป็นเล่มใหม่" แทน')],'ทับเลย ⚠️',run);
+    else run();
+  };
+  ov.append(h('div',{class:'dlg splt',role:'dialog','aria-label':'ผ่าหน้าคู่'},
+    h('h3',{},'ผ่าหน้าคู่ ✂️'),
+    h('p',{class:'note'},one?title(list[0])+' · ตัดหน้าที่เป็นสแกน 2 หน้าติดกันให้เป็น 2 หน้า':'ทั้งชั้น "'+(label||'')+'" · '+list.length+' เล่ม (ใช้เส้นตัดและลำดับเดียวกันทุกเล่ม)'),
+    h('div',{class:'spctl',style:'display:flex;flex-direction:column;gap:12px'},
+      list.length>1?h('div',{class:'fld'},h('span',{},'ดูตัวอย่างจากเล่ม'),sel):null,
+      pbox,
+      h('div',{class:'spnav'},prev,pnIn,pnTot,next),
+      info,
+      h('div',{class:'chips',style:'justify-content:center'},tg,tgReset),
+      h('div',{class:'fld'},h('span',{},'เส้นตัด ✂️ (30–70% ใช้ค่าเดียวทั้งเล่ม)'),h('div',{class:'sprow'},cm,rng,cp),h('div',{class:'chips'},cutT,c50)),
+      h('div',{class:'fld'},h('span',{},'เรียงหน้าไหนก่อน'),h('div',{class:'chips'},ordR,ordL)),
+      h('div',{class:'fld'},h('span',{},'หน้าที่ผ่า'),h('div',{class:'chips'},allC),h('p',{class:'note'},'ปกติผ่าเฉพาะหน้าแนวนอน (กว้างกว่าสูง) หน้าแนวตั้งไม่ผ่า'+(one?' · เลือกรายหน้าได้ที่ปุ่ม "หน้านี้" ด้านบน':''))),
+      h('div',{class:'fld'},h('span',{},'บันทึกผลแบบไหน'),h('div',{class:'chips'},outN,outO),outNote)),
+    prog,
+    h('div',{class:'acts'},cancel,go)));
+  document.body.append(ov);sfx('card');paint();load(0);
 }
 
 /* ---- search: typo-tolerant (a "close enough" title is still found) ---- */
