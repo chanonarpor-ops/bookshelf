@@ -1304,7 +1304,7 @@ const $=(s,r=document)=>r.querySelector(s);
 const h=(t,a={},...c)=>{const e=document.createElement(t);for(const k in a){const v=a[k];if(v===false||v==null)continue;if(k==='class')e.className=v;else if(k.startsWith('on'))e.addEventListener(k.slice(2),v);else e.setAttribute(k,v===true?'':v)}c.flat().forEach(x=>{if(x!=null&&x!==false)e.append(x)});return e};
 
 /* ---------- state & small helpers ---------- */
-const APP_VER='v64';
+const APP_VER='v65';
 const S={cats:[],books:[],trash:[],cabs:[{id:'main',name:'ตู้หลัก',ic:'📚',tone:'oak',lock:null}],cab:'main',locked:false,cd:{},unl:new Set(),nav:null,rdN:null,del:false,dsel:[],sel:[],view:'all',reading:null,hd:0,muted:false,music:false,vaultOpen:false,flt:{q:'',tags:[],fav:false,rd:false,sort:'new'}};
 const R={tok:0,doc:null,book:null,io:null,uiT:0,job:false,W:0,Z:1,zv:0};
 let pend=null,openCtl=null;   // pend = the element a book is opening from; openCtl = the running opening animation
@@ -3689,7 +3689,19 @@ async function openReader(b){
     R.W=Math.min(820,box.clientWidth-16);const ratio=v.height/v.width;
     R.dqs={tok,q:[],run:[]};
     R.io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting&&!pz.on){R.io.unobserve(e.target);drawQ(e.target,tok)}}),{root:box,rootMargin:'900px 0px'});      // (not while the fingers are still zooming: the pages are redrawn once, when they let go)
-    for(let i=1;i<=doc.numPages;i++){const d=h('div',{class:'pg'});d.dataset.i=i;d._hr=ratio;pgSize(d);box.append(d);R.io.observe(d)}
+    /* every page's OWN shape is learned before the placeholders are laid out (a scan often has a cover, spreads and halves of slightly different widths: if all the boxes took the first page's shape, each page would jump to its real height when it was drawn and the pages would look uneven while you scroll).
+       A book with many pages is read for at most ~0.3 s here; the rest is read in the background and the boxes are corrected while the place you are reading is kept still. */
+    const NP=doc.numPages,hrs=new Array(NP+2).fill(0);hrs[1]=ratio;let nx=2;
+    if(!b.cbz){const t0=performance.now();for(;nx<=NP&&performance.now()-t0<300;nx++){try{const vv=(await doc.getPage(nx)).getViewport({scale:1});if(vv.width>0)hrs[nx]=vv.height/vv.width}catch(e){}if(tok!==R.tok)return}}else nx=NP+1;
+    for(let i=1;i<=NP;i++){const d=h('div',{class:'pg'});d.dataset.i=i;d._hr=hrs[i]||ratio;pgSize(d);box.append(d);R.io.observe(d)}
+    if(nx<=NP)(async()=>{
+      for(let i=nx;i<=NP&&tok===R.tok;i++){
+        let r=0;try{const vv=(await doc.getPage(i)).getViewport({scale:1});if(vv.width>0)r=vv.height/vv.width}catch(e){}
+        const d=box.children[i-1];
+        if(r&&d&&Math.abs((d._hr||0)-r)>.002){const above=d.offsetTop-box.offsetTop+d.offsetHeight<=box.scrollTop+1,was=d.offsetHeight;d._hr=r;pgSize(d);if(above)box.scrollTop+=d.offsetHeight-was}
+        if(i%12===0)await new Promise(f=>setTimeout(f,0));
+      }
+    })().catch(()=>{});
     pinPaint();gbInit();$('#rnote').hidden=false;ntBadge();
     const hd=isHid(b),at=(hd?(b.hp||b.pg):(b.pg||b.hp))||1;
     const want=(hd?(doc.numPages>=2&&at>=doc.numPages):b.done)?1:Math.max(1,Math.min(at,doc.numPages));        // a finished book starts from the first page again
@@ -3916,8 +3928,14 @@ const spWhy=b=>b.epub?'EPUB ผ่าไม่ได้ (ผ่าได้เ�
 const spName=n=>/\.pdf$/i.test(n)?n.replace(/\.pdf$/i,'-split.pdf'):n+'-split.pdf';
 const spTick=()=>new Promise(r=>setTimeout(r,0));
 const spRot=p=>{try{return((p.getRotation().angle%360)+360)%360}catch(e){return 0}};
+const spNorm=r=>({x:Math.min(r.x,r.x+r.width),y:Math.min(r.y,r.y+r.height),width:Math.abs(r.width),height:Math.abs(r.height)});
+function spView(p){      // the part of the page you actually SEE: where the crop box and the media box overlap (a crop box that sticks out past the media box would otherwise leave white edges in both halves)
+  const m=spNorm(p.getMediaBox());let c;try{c=spNorm(p.getCropBox())}catch(e){c=m}
+  const x0=Math.max(m.x,c.x),y0=Math.max(m.y,c.y),x1=Math.min(m.x+m.width,c.x+c.width),y1=Math.min(m.y+m.height,c.y+c.height);
+  return x1-x0>1&&y1-y0>1?{x:x0,y:y0,width:x1-x0,height:y1-y0}:m;
+}
 function spBoxes(page,cut,rf){      // the two halves of a page, as boxes [x,y,w,h] in the page's own space, in READING order. cut = share of the width (as you see it) that is the LEFT half
-  const mb=page.getCropBox(),rot=spRot(page),x=mb.x,y=mb.y,w=mb.width,H=mb.height;let L,R;
+  const mb=spView(page),rot=spRot(page),x=mb.x,y=mb.y,w=mb.width,H=mb.height;let L,R;
   if(rot===90){L=[x,y,w,H*cut];R=[x,y+H*cut,w,H*(1-cut)]}                  // turned clockwise: the left of what you see is the bottom of the page
   else if(rot===180){L=[x+w*(1-cut),y,w*cut,H];R=[x,y,w*(1-cut),H]}
   else if(rot===270){L=[x,y+H*(1-cut),w,H*cut];R=[x,y,w,H*(1-cut)]}        // turned the other way: the left of what you see is the top
@@ -3927,7 +3945,7 @@ function spBoxes(page,cut,rf){      // the two halves of a page, as boxes [x,y,w
 async function spBuild(bytes,o){      // o = {cut: 30..70, rf: right half first, all: split every page, ovr: Map(page index → true/false)}  →  {bytes,pages,map,n}
   const src=await PDFLib.PDFDocument.load(bytes,{ignoreEncryption:true,updateMetadata:false}),pg=src.getPages(),idx=[],plan=[],map=[];let np=0,ns=0;
   pg.forEach((p,i)=>{
-    const b=p.getCropBox(),sw=spRot(p)%180!==0,dw=sw?b.height:b.width,dh=sw?b.width:b.height;
+    const b=spView(p),sw=spRot(p)%180!==0,dw=sw?b.height:b.width,dh=sw?b.width:b.height;
     const want=o.ovr&&o.ovr.has(i)?o.ovr.get(i):(o.all||dw>dh);
     map.push(np+1);if(want){plan.push(2);idx.push(i,i);np+=2;ns++}else{plan.push(1);idx.push(i);np+=1}
   });
